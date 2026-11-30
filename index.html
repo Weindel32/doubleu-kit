@@ -202,6 +202,20 @@
 
     .topbar-date { font-size: 13px; color: var(--muted); font-weight: 500; }
 
+    /* Aggiorna l'app: ricarica scaricando l'ultima versione pubblicata */
+    .app-reload {
+      display: inline-flex; align-items: center; gap: 6px; min-height: 0; padding: 5px 12px;
+      border: 1px solid var(--border-2); border-radius: 999px; background: var(--surface);
+      color: var(--text-2); font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap;
+      transition: border-color .16s ease, color .16s ease, background .16s ease;
+    }
+    .app-reload svg { color: var(--brand-orange, #E87C2B); transition: transform .5s cubic-bezier(.3, 1.2, .5, 1); }
+    .app-reload:hover { border-color: var(--accent); color: var(--accent); }
+    .app-reload:hover svg { transform: rotate(180deg); }
+    .app-reload.is-busy { pointer-events: none; opacity: .7; }
+    .app-reload.is-busy svg { animation: appReloadSpin .8s linear infinite; }
+    @keyframes appReloadSpin { to { transform: rotate(360deg); } }
+    @media (prefers-reduced-motion: reduce) { .app-reload svg, .app-reload.is-busy svg { transition: none; animation: none; } }
     .topbar-badge {
       display: flex; align-items: center; gap: 6px;
       padding: 5px 11px;
@@ -1124,6 +1138,9 @@
       .topbar-title { font-size: 17px; }
       .topbar-date { display: none; }
       .topbar-badge { display: none; }
+      /* Su telefono solo l'icona, con area di tocco piena */
+      .app-reload { width: 44px; height: 44px; padding: 0; justify-content: center; border-color: transparent; background: none; }
+      .app-reload span { display: none; }
       #btnLogoutMobile { display: block !important; }
       #btnSettingsMobile { display: block !important; }
       #btnSettingsMobile.active { color: var(--text); }
@@ -2854,8 +2871,12 @@
             <span id="jsDot" style="width:7px;height:7px;border-radius:50%;background:#ccc;display:inline-block;flex-shrink:0"></span>
             <span id="jsTxt">...</span>
             <span style="opacity:.35">|</span>
-            <span id="buildTxt">build v144</span>
+            <span id="buildTxt">build v145</span>
           </div>
+          <button type="button" id="btnAppReload" class="app-reload" title="Aggiorna l'app all'ultima versione" aria-label="Aggiorna l'app">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.3-4.9L4 8"/><path d="M4 3v5h5"/><path d="M4 13a8 8 0 0 0 14.3 4.9L20 16"/><path d="M20 21v-5h-5"/></svg>
+            <span>Aggiorna</span>
+          </button>
           <button id="btnSettingsMobile" title="Impostazioni" aria-label="Impostazioni" style="display:none;background:none;border:none;cursor:pointer;padding:6px;color:var(--muted);line-height:0">
             <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
               <circle cx="10" cy="10" r="2.5"/>
@@ -4610,7 +4631,7 @@ if("serviceWorker" in navigator) {
   };
   sbloccaAuthSeIncastrata();
 
-  const BUILD = "v144";
+  const BUILD = "v145";
   const buildTxt = document.getElementById("buildTxt");
   if(buildTxt) buildTxt.textContent = "build " + BUILD;
   // Stessa versione anche in fondo alla dashboard, l'unico punto dove si legge
@@ -7333,6 +7354,32 @@ ${tabQtaPDF ? `<div class="sec scala">
     document.getElementById("unsavedSave")?.focus();
   };
   const closeUnsaved = () => { const m = document.getElementById("unsavedModal"); if(m) m.hidden = true; };
+
+  /* ─── Pulsante Aggiorna ───
+     Ricarica l'app scaricando l'ultima versione pubblicata: utile nelle app
+     installate (Dock del Mac, schermata Home) dove non c'è la barra del
+     browser. Prima chiede al service worker di controllare la versione
+     nuova, poi ricarica. Con un kit modificato e non salvato si passa dalla
+     solita finestra Salva / Esci senza salvare; la bozza resta comunque e
+     viene ripristinata dopo il ricaricamento. */
+  let appReloading = false;
+  const APP_PREV_BUILD = "doubleu_kit_prev_build";
+  const appReload = async () => {
+    const btn = document.getElementById("btnAppReload");
+    if(btn) btn.classList.add("is-busy");
+    appReloading = true;
+    try { sessionStorage.setItem(APP_PREV_BUILD, BUILD); } catch(_) {}
+    try {
+      const reg = await navigator.serviceWorker?.getRegistration?.();
+      if(reg) await Promise.race([reg.update(), new Promise(r => setTimeout(r, 4000))]);
+    } catch(_) {}
+    location.reload();
+  };
+  document.getElementById("btnAppReload")?.addEventListener("click", () => {
+    if(appReloading) return;
+    if(hasUnsavedChanges()) askUnsaved(appReload);
+    else appReload();
+  });
 
   // Chiude il kit aperto e torna all'elenco dei kit salvati. Il "Dashboard"
   // della barra laterale lascia il kit aperto come kit attivo: questo lo
@@ -13661,8 +13708,16 @@ tr:last-child td{border-bottom:none}
       });
       // Chiudendo o ricaricando la pagina il browser chiede conferma
       window.addEventListener("beforeunload", (e) => {
-        if(hasUnsavedChanges()) { e.preventDefault(); e.returnValue = ""; }
+        if(!appReloading && hasUnsavedChanges()) { e.preventDefault(); e.returnValue = ""; }
       });
+      // Dopo "Aggiorna": dice se la versione è cambiata o era già l'ultima
+      try {
+        const prev = sessionStorage.getItem(APP_PREV_BUILD);
+        if(prev) {
+          sessionStorage.removeItem(APP_PREV_BUILD);
+          setTimeout(() => toast(prev === BUILD ? `Già all'ultima versione (${BUILD})` : `App aggiornata: ${prev} → ${BUILD} ✓`, "ok", 4000), 700);
+        }
+      } catch(_) {}
       // Lo stato si aggiorna mentre si lavora: a ogni modifica e comunque
       // ogni secondo (pulsanti + e −, articoli aggiunti, cloud che arriva).
       document.getElementById("builderView")?.addEventListener("input",  () => updateSaveUI());
