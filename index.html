@@ -2127,6 +2127,19 @@
     .dash-oa-send:hover { background: var(--accent); color: #fff; box-shadow: var(--shadow-sm); }
     .dash-oa-send:hover svg { transform: translate(2px, -2px); }
     .dash-oa-send.is-loading { opacity: .55; pointer-events: none; }
+    .dash-oa-n { min-width: 18px; height: 18px; padding: 0 6px; margin-right: -4px; border-radius: 999px;
+      display: inline-flex; align-items: center; justify-content: center;
+      background: var(--brand-orange); color: #fff; font-style: normal; font-size: 11px; font-weight: 800; }
+    .oa-q.oa-q-stale { background: rgba(232,124,43,.16); color: #A4500F; }
+    .obk-grp { margin: 6px 0 -2px; font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+    .obk-grp:first-child { margin-top: 0; }
+    .obk-why.is-upd { color: #A4500F; }
+    .obk-row.is-upd.is-on .obk-flag { background: var(--brand-orange); border-color: var(--brand-orange); }
+    .obk-row.is-upd.is-on { border-color: var(--brand-orange); background: linear-gradient(90deg, rgba(232,124,43,.10), rgba(232,124,43,.03) 45%, var(--surface)); }
+    .obk-row.is-upd:not(.is-on):not(.is-off):hover .obk-flag { border-color: var(--brand-orange); color: var(--brand-orange); }
+    .obk-flag svg { width: 16px; height: 16px; }
+    .obk-row.is-upd.is-pop .obk-flag svg { animation: obkSpin .5s cubic-bezier(.3, 1.2, .5, 1); }
+    @keyframes obkSpin { from { transform: rotate(-180deg); } to { transform: none; } }
     .dash-oa-send-m { grid-column: 1 / -1; justify-self: start; margin: -2px 0 2px 14px; padding: 8px 14px; font-size: 13px; }
 
     .unsaved-card.obk-card { max-width: 620px; padding: 0; overflow: hidden; display: flex; flex-direction: column; max-height: min(90vh, 860px); }
@@ -2624,7 +2637,7 @@
       </div>
       <div class="obk-dest" id="obkDest" hidden></div>
       <div class="obk-tools">
-        <span class="obk-sec">Kit da mandare</span>
+        <span class="obk-sec">Kit del club</span>
         <button type="button" class="obk-all" id="obkAll">Spunta tutti</button>
       </div>
       <div class="obk-list" id="obkList"></div>
@@ -2841,7 +2854,7 @@
             <span id="jsDot" style="width:7px;height:7px;border-radius:50%;background:#ccc;display:inline-block;flex-shrink:0"></span>
             <span id="jsTxt">...</span>
             <span style="opacity:.35">|</span>
-            <span id="buildTxt">build v143</span>
+            <span id="buildTxt">build v144</span>
           </div>
           <button id="btnSettingsMobile" title="Impostazioni" aria-label="Impostazioni" style="display:none;background:none;border:none;cursor:pointer;padding:6px;color:var(--muted);line-height:0">
             <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
@@ -4597,7 +4610,7 @@ if("serviceWorker" in navigator) {
   };
   sbloccaAuthSeIncastrata();
 
-  const BUILD = "v143";
+  const BUILD = "v144";
   const buildTxt = document.getElementById("buildTxt");
   if(buildTxt) buildTxt.textContent = "build " + BUILD;
   // Stessa versione anche in fondo alla dashboard, l'unico punto dove si legge
@@ -9418,7 +9431,8 @@ ${tabQtaPDF ? `<div class="sec scala">
     const id = p?.oaQuote?.id;
     if(!id || !oaEmail) return "";
     const st = QUOTE_STATUS(oaQuoteInfo[id]);
-    return `<span class="oa-q oa-q-${st.cls || "none"}" title="${esc(id)}">${esc(st.label)}</span>`;
+    return `<span class="oa-q oa-q-${st.cls || "none"}" title="${esc(id)}">${esc(st.label)}</span>`
+      + (oaKitStale(p) ? `<span class="oa-q oa-q-stale" title="Kit modificato dopo l'invio: in ${esc(id)} ci sono ancora i valori precedenti">Da aggiornare</span>` : "");
   };
 
   // Stato dei preventivi collegati ai kit salvati (e a quello aperto).
@@ -9604,6 +9618,38 @@ ${tabQtaPDF ? `<div class="sec scala">
     if(!articles.length) return null;
     return { kitName: (p.projectName || "").trim() || "Kit", price: Math.round(e.revenueNet / q * 1e6) / 1e6,
       quantity: q + staff, omaggio: staff, ivaEnabled: p.applyVAT !== false, ivaRate: toNum(p.vat) || 22, articles };
+  };
+
+  /* Cosa è stato mandato (dall'impronta salvata nel kit) e se il kit è
+     cambiato da allora. Il prezzo si confronta al centesimo: i preventivi
+     mandati con meno decimali non risultano "modificati" per la sola
+     precisione. Serve alla dashboard, che non ha il kit aperto. */
+  const oaSentOf = (hash) => {
+    try {
+      const h = JSON.parse(hash || "null");
+      if(!h || typeof h !== "object") return null;
+      return { price: toNum(h.price), quantity: toNum(h.quantity), omaggio: toNum(h.omaggio),
+        ivaEnabled: h.ivaEnabled === true || h.ivaEnabled === "true", ivaRate: toNum(h.ivaRate), arts: JSON.stringify(h.articles || []) };
+    } catch(_) { return null; }
+  };
+  const oaStaleOf = (p) => {
+    const q = p?.oaQuote;
+    if(!q?.hash) return null;
+    const ex = oaExportFromPayload(p);
+    if(!ex) return null;
+    const cur = oaExportHash(ex);
+    if(cur === q.hash) return null;
+    const a = oaSentOf(q.hash), b = oaSentOf(cur);
+    if(!a || !b) return { ex, sent: null, artsChanged: false };
+    const artsChanged = a.arts !== b.arts;
+    const same = Math.abs(a.price - b.price) < 0.005 && a.quantity === b.quantity && a.omaggio === b.omaggio
+      && a.ivaEnabled === b.ivaEnabled && (!b.ivaEnabled || a.ivaRate === b.ivaRate) && !artsChanged;
+    return same ? null : { ex, sent: a, artsChanged };
+  };
+  // Kit in un preventivo ancora aperto, modificato dopo l'ultimo invio
+  const oaKitStale = (p) => {
+    const id = p?.oaQuote?.id, info = id && oaQuoteInfo[id];
+    return !!(info && !info.missing && info.status === "PREVENTIVO" && getKitStato(p) !== "ordine" && oaStaleOf(p));
   };
 
   const oaUpdateQuote = async () => {
@@ -9818,33 +9864,49 @@ ${tabQtaPDF ? `<div class="sec scala">
      preventivo, nell'ordine in cui si spunta: il primo di un preventivo
      nuovo tiene la spedizione, dagli altri si toglie e il prezzo si
      ricalcola (come "Aggiungi a preventivo"). Un solo save_order_atomic:
-     entrano tutti o nessuno. Fuori i kit già in un preventivo o in un
-     ordine, senza prezzo, a costo provvisorio o aperti con modifiche. */
+     entrano tutti o nessuno.
+     Nella stessa finestra i kit già in un preventivo aperto ma modificati
+     dopo l'invio (prezzo, margine, quantità, articoli) si spuntano per
+     riallinearli: si riscrive solo il loro blocco, come "Aggiorna
+     preventivo" del builder, un salvataggio per preventivo.
+     Fuori i kit in ordine, senza prezzo, a costo provvisorio o aperti con
+     modifiche non salvate. */
   let dashGroupsCache = [];
-  const obk = { g: null, ref: null, cl: null, kits: [], quotes: [], dest: "new", order: [], pop: null };
+  const obk = { g: null, ref: null, cl: null, kits: [], quotes: [], dest: "new", order: [], upd: [], pop: null };
   let obkLoading = false;
   const obkEl = (id) => document.getElementById(id);
   const obkCan = (g) => !!(oa && oaEmail && g?.grouped && g.kits.some(k => k.payload?.clientRef?.id));
   const obkIsOpen = (k) => k.source === "cloud" ? activeCloudId === k.cloudId : (!activeCloudId && currentKitName() === k.name);
   const obkShip = (k) => Math.max(0, toNum(k.payload?.shipCost));
   const obkGross = (ex) => ex.price * (ex.ivaEnabled ? 1 + ex.ivaRate / 100 : 1);
+  const obkStaleCount = (g) => g.kits.filter(k => oaKitStale(k.payload)).length;
+  // Motivo per cui il kit non si può spuntare ("" = si può). k._upd è
+  // valorizzato quando il kit è in un preventivo aperto e va riallineato.
   const obkBlock = (k) => {
+    k._upd = null;
     const p = k.payload || {};
     if(getKitStato(p) === "ordine") return "È già un ordine";
     const q = p.oaQuote?.id;
+    let upd = null;
     if(q) {
       const info = oaQuoteInfo[q];
       if(!info) return `Collegato a ${q}`;
-      if(!info.missing && info.status !== "ANNULLATO")
-        return info.status === "PREVENTIVO" ? `Già nel preventivo ${q}${info.lost ? " · perso" : info.standby ? " · standby" : ""}` : `Già nell'ordine ${q}`;
+      if(!info.missing && info.status !== "ANNULLATO") {
+        if(info.status !== "PREVENTIVO") return `Già nell'ordine ${q}`;
+        const tag = info.lost ? " · perso" : info.standby ? " · standby" : "";
+        if(!p.oaQuote.hash) return `Già nel preventivo ${q}${tag}`;
+        upd = oaStaleOf(p);
+        if(!upd) return `Allineato con ${q}${tag}`;
+      }
     }
     if(!oaExportFromPayload(p)) return "Senza prezzo o quantità";
     const provv = (p.items || []).filter(it => toNum(it.qty) > 0 && isProvv(it)).length;
     if(provv) return `${provv === 1 ? "1 articolo" : provv + " articoli"} a costo provvisorio: crea la scheda costo`;
     if(obkIsOpen(k) && hasUnsavedChanges()) return "Aperto nel builder con modifiche non salvate: salvalo prima";
+    k._upd = upd;
     return "";
   };
-  // Come va ogni kit spuntato in Order App, nella sua posizione
+  // Come va ogni kit nuovo spuntato in Order App, nella sua posizione
   const obkPlan = () => obk.order.map((k, i) => {
     const strip = !(obk.dest === "new" && i === 0) && obkShip(k) > 0;
     const p = strip ? { ...k.payload, shipCost: "" } : k.payload;
@@ -9873,70 +9935,102 @@ ${tabQtaPDF ? `<div class="sec scala">
     return names.length > 3 ? `${names.slice(0, 3).join(" · ")} +${names.length - 3}` : names.join(" · ");
   };
   const OBK_LOCK = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>`;
+  const OBK_SYNC = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.3-4.9L4 8"/><path d="M4 3v5h5"/><path d="M4 13a8 8 0 0 0 14.3 4.9L20 16"/><path d="M20 21v-5h-5"/></svg>`;
+
+  const obkRowHtml = (k, idx, plan, pr) => {
+    const upd = !!k._upd;
+    const pos = upd ? -1 : obk.order.indexOf(k);
+    const on = upd ? obk.upd.includes(k) : pos > -1;
+    const x = pos > -1 ? plan[pos] : null;
+    const ex = upd ? k._upd.ex : x ? x.ex : oaExportFromPayload(k.payload);
+    const err = x ? pr.rows.get(k) : "";
+    const tags = [];
+    if(upd) {
+      const sent = k._upd.sent;
+      if(sent && ex && (sent.quantity !== ex.quantity || sent.omaggio !== ex.omaggio)) tags.push(`<span class="obk-tag">Quantità ${sent.quantity - sent.omaggio} → ${ex.quantity - ex.omaggio}</span>`);
+      if(k._upd.artsChanged) tags.push(`<span class="obk-tag">Articoli cambiati</span>`);
+    }
+    if(x && obk.dest === "new" && pos === 0 && obkShip(k) > 0) tags.push(`<span class="obk-tag is-ship">Spedizione ${eur(obkShip(k))} · resta qui</span>`);
+    if(x && x.strip) tags.push(`<span class="obk-tag">Spedizione tolta · prezzo ricalcolato</span>`);
+    if(!x && !upd && !k._block && obkShip(k) > 0) tags.push(`<span class="obk-tag is-soft">Con spedizione ${eur(obkShip(k))}</span>`);
+    const paying = ex ? ex.quantity - ex.omaggio : 0;
+    // Prezzo di prima barrato: quello mandato (aggiornamento) o con la spedizione (tolta)
+    const before = upd ? (k._upd.sent && ex ? obkGross({ ...ex, price: k._upd.sent.price }) : null) : x?.was ? obkGross(x.was) : null;
+    const cls = ["obk-row", upd ? "is-upd" : "", k._block ? "is-off" : "", on ? "is-on" : "", err ? "is-err" : "",
+      obk.pop === k ? "is-pop" : "", x && pos === 0 && obk.dest === "new" ? "is-first" : ""].filter(Boolean).join(" ");
+    const flag = k._block ? OBK_LOCK : upd ? (on ? OBK_SYNC : "") : `<span class="obk-flag-n">${x ? pos + 1 : ""}</span>`;
+    return `<label class="${cls}" style="--d:${idx * 28}ms">
+      <input type="checkbox" class="obk-cb" data-i="${idx}"${on ? " checked" : ""}${k._block ? " disabled" : ""} aria-label="${esc(variantName(k))}${upd ? " (aggiorna)" : ""}">
+      <span class="obk-flag" aria-hidden="true">${flag}</span>
+      <span class="obk-main">
+        <span class="obk-name">${esc(variantName(k))}</span>
+        <span class="obk-arts">${esc(obkArts(k.payload || {})) || "—"}</span>
+        ${upd ? `<span class="obk-why is-upd">Modificato dopo l'invio · ${esc(k.payload.oaQuote.id)}, blocco «${esc(k.payload.oaQuote.kitName || variantName(k))}»</span>` : ""}
+        ${k._block ? `<span class="obk-why">${esc(k._block)}</span>` : ""}
+        ${err ? `<span class="obk-why is-bad">${esc(err)}</span>` : ""}
+        ${tags.length ? `<span class="obk-tags">${tags.join("")}</span>` : ""}
+      </span>
+      <span class="obk-num">${ex ? `${before !== null && Math.abs(before - obkGross(ex)) >= 0.005 ? `<s>${eur(before)}</s>` : ""}
+        <strong>${eur(obkGross(ex))}</strong><small>a kit · ${paying}${ex.omaggio ? ` + ${ex.omaggio} staff` : ""}</small>` : `<small>—</small>`}</span>
+    </label>`;
+  };
 
   const obkRender = () => {
     const plan = obkPlan();
     const pr = obkProblems(plan);
-    const eligible = obk.kits.filter(k => !k._block);
+    const fresh = obk.kits.filter(k => !k._block && !k._upd);
+    const stale = obk.kits.filter(k => k._upd);
+    const off   = obk.kits.filter(k => k._block);
 
     const dest = obkEl("obkDest");
-    dest.hidden = !obk.quotes.length;
-    dest.innerHTML = obk.quotes.length ? `<div class="obk-sec">Dove vanno</div><div class="obk-dest-opts">
+    dest.hidden = !(obk.quotes.length && fresh.length);
+    dest.innerHTML = dest.hidden ? "" : `<div class="obk-sec">Dove vanno i kit nuovi</div><div class="obk-dest-opts">
       <button type="button" class="obk-dest-opt${obk.dest === "new" ? " is-on" : ""}" data-dest="new" aria-pressed="${obk.dest === "new"}">
         <b>Nuovo preventivo</b><small>numero assegnato all'invio</small></button>
       ${obk.quotes.map(o => `<button type="button" class="obk-dest-opt${obk.dest === o.id ? " is-on" : ""}" data-dest="${esc(o.id)}" aria-pressed="${obk.dest === o.id}">
         <b>${esc(o.id)}</b><small>${o.kitNames?.length ? o.kitNames.map(esc).join(" · ") : "nessun kit"}${o.lost ? " · perso" : o.standby ? " · standby" : ""}</small></button>`).join("")}
-    </div>` : "";
+    </div>`;
 
-    const allOn = eligible.length && eligible.every(k => obk.order.includes(k));
+    const selectable = [...fresh, ...stale];
+    const allOn = selectable.length && fresh.every(k => obk.order.includes(k)) && stale.every(k => obk.upd.includes(k));
     const allBtn = obkEl("obkAll");
-    allBtn.hidden = !eligible.length;
+    allBtn.hidden = !selectable.length;
     allBtn.textContent = allOn ? "Togli tutti" : "Spunta tutti";
 
-    obkEl("obkList").innerHTML = obk.kits.map((k, idx) => {
-      const pos = obk.order.indexOf(k);
-      const x = pos > -1 ? plan[pos] : null;
-      const ex = x ? x.ex : oaExportFromPayload(k.payload);
-      const err = x ? pr.rows.get(k) : "";
-      const tags = [];
-      if(x && obk.dest === "new" && pos === 0 && obkShip(k) > 0) tags.push(`<span class="obk-tag is-ship">Spedizione ${eur(obkShip(k))} · resta qui</span>`);
-      if(x && x.strip) tags.push(`<span class="obk-tag">Spedizione tolta · prezzo ricalcolato</span>`);
-      if(!x && !k._block && obkShip(k) > 0) tags.push(`<span class="obk-tag is-soft">Con spedizione ${eur(obkShip(k))}</span>`);
-      const paying = ex ? ex.quantity - ex.omaggio : 0;
-      const cls = ["obk-row", k._block ? "is-off" : "", x ? "is-on" : "", err ? "is-err" : "", obk.pop === k ? "is-pop" : "", x && pos === 0 && obk.dest === "new" ? "is-first" : ""].filter(Boolean).join(" ");
-      return `<label class="${cls}" style="--d:${idx * 28}ms">
-        <input type="checkbox" class="obk-cb" data-i="${idx}"${x ? " checked" : ""}${k._block ? " disabled" : ""} aria-label="${esc(variantName(k))}">
-        <span class="obk-flag" aria-hidden="true">${k._block ? OBK_LOCK : `<span class="obk-flag-n">${x ? pos + 1 : ""}</span>`}</span>
-        <span class="obk-main">
-          <span class="obk-name">${esc(variantName(k))}</span>
-          <span class="obk-arts">${esc(obkArts(k.payload || {})) || "—"}</span>
-          ${k._block ? `<span class="obk-why">${esc(k._block)}</span>` : ""}
-          ${err ? `<span class="obk-why is-bad">${esc(err)}</span>` : ""}
-          ${tags.length ? `<span class="obk-tags">${tags.join("")}</span>` : ""}
-        </span>
-        <span class="obk-num">${ex ? `${x?.was && Math.abs(obkGross(x.was) - obkGross(ex)) >= 0.005 ? `<s>${eur(obkGross(x.was))}</s>` : ""}
-          <strong>${eur(obkGross(ex))}</strong><small>a kit · ${paying}${ex.omaggio ? ` + ${ex.omaggio} staff` : ""}</small>` : `<small>—</small>`}</span>
-      </label>`;
-    }).join("");
+    // Intestazioni solo quando c'è più di un tipo di riga
+    const kinds = [fresh, stale, off].filter(l => l.length).length;
+    const head = (t) => kinds > 1 ? `<div class="obk-grp">${t}</div>` : "";
+    const idxOf = (k) => obk.kits.indexOf(k);
+    obkEl("obkList").innerHTML =
+      (fresh.length ? head("Da mandare") + fresh.map(k => obkRowHtml(k, idxOf(k), plan, pr)).join("") : "")
+      + (stale.length ? head("Da aggiornare in Order App") + stale.map(k => obkRowHtml(k, idxOf(k), plan, pr)).join("") : "")
+      + (off.length ? head("Non selezionabili") + off.map(k => obkRowHtml(k, idxOf(k), plan, pr)).join("") : "");
 
     const ok = obkEl("obkOk");
-    const n = plan.length;
-    const blocked = !n || pr.rows.size || pr.iva || plan.some(x => !x.ex);
+    const n = plan.length, u = obk.upd.length;
+    const blocked = !(n + u) || pr.rows.size || pr.iva || plan.some(x => !x.ex);
     ok.disabled = !!blocked || oaBusy;
-    if(!oaBusy) ok.textContent = obk.dest === "new" ? (n > 1 ? `Crea preventivo con ${n} kit` : "Crea preventivo") : (n ? `Aggiungi ${n} kit a ${obk.dest}` : `Aggiungi a ${obk.dest}`);
+    if(!oaBusy) {
+      const newLbl = obk.dest === "new" ? (n > 1 ? `Crea preventivo con ${n} kit` : "Crea preventivo") : `Aggiungi ${n} kit a ${obk.dest}`;
+      ok.textContent = n && u ? `Invia ${n} e aggiorna ${u}` : u ? `Aggiorna ${u} kit in Order App` : n ? newLbl
+        : stale.length && !fresh.length ? "Aggiorna in Order App" : newLbl.replace(/ con \d+ kit| \d+ kit/, "");
+    }
     const sum = obkEl("obkSum");
-    if(!n) {
-      sum.innerHTML = `<span class="obk-sum-empty">${eligible.length ? "Spunta i kit da mandare: il numero è la loro posizione nel preventivo" : "Nessun kit di questo club si può mandare adesso"}</span>`;
+    if(!(n + u)) {
+      sum.innerHTML = `<span class="obk-sum-empty">${selectable.length
+        ? (fresh.length ? "Spunta i kit da mandare: il numero è la loro posizione nel preventivo" : "Spunta i kit da riallineare in Order App")
+        : "Nessun kit di questo club da mandare o aggiornare"}</span>`;
     } else {
-      const e0 = plan[0].ex;
-      const tot = plan.reduce((a, x) => a + (x.ex ? (x.ex.quantity - x.ex.omaggio) * obkGross(x.ex) : 0), 0);
-      sum.innerHTML = `<div class="obk-sum-main"><span class="obk-sum-n">${n}</span><span class="obk-sum-lbl">kit<br>nel preventivo</span>
-          <span class="obk-sum-tot"><strong>${eur(tot)}</strong><small>${e0?.ivaEnabled ? "IVA incl." : "senza IVA"} · solo uso interno</small></span></div>
-        ${pr.iva ? `<div class="obk-sum-bad">I kit spuntati hanno IVA diversa: in un preventivo va la stessa per tutti</div>` : ""}`;
+      const rowsEx = [...plan.map(x => x.ex), ...obk.upd.map(k => k._upd.ex)].filter(Boolean);
+      const tot = rowsEx.reduce((a, ex) => a + (ex.quantity - ex.omaggio) * obkGross(ex), 0);
+      const lbl = n && u ? `${n} nuov${n === 1 ? "o" : "i"}<br>${u} da aggiornare` : u ? "kit<br>da aggiornare" : "kit<br>nel preventivo";
+      sum.innerHTML = `<div class="obk-sum-main"><span class="obk-sum-n">${n + u}</span><span class="obk-sum-lbl">${lbl}</span>
+          <span class="obk-sum-tot"><strong>${eur(tot)}</strong><small>${rowsEx[0]?.ivaEnabled ? "IVA incl." : "senza IVA"} · kit spuntati · solo uso interno</small></span></div>
+        ${pr.iva ? `<div class="obk-sum-bad">I kit nuovi spuntati hanno IVA diversa: in un preventivo va la stessa per tutti</div>` : ""}`;
     }
   };
 
-  const obkClose = () => { obkEl("oaBatch").hidden = true; obk.g = null; obk.order = []; obk.pop = null; };
+  const obkClose = () => { obkEl("oaBatch").hidden = true; obk.g = null; obk.order = []; obk.upd = []; obk.pop = null; };
 
   const obkOpen = async (gkey, btn) => {
     if(oaBusy || obkLoading) return;
@@ -9957,18 +10051,24 @@ ${tabQtaPDF ? `<div class="sec scala">
       if(info.error) throw info.error;
       ids.forEach(id => { oaQuoteInfo[id] = { id, missing: true }; });
       (info.data || []).forEach(r => { oaQuoteInfo[r.id] = r; });
-      const kits = g.kits.map(k => { k._block = obkBlock(k); return k; });
-      Object.assign(obk, { g, ref, cl, quotes, dest: "new", order: [], pop: null,
-        kits: [...kits.filter(k => !k._block), ...kits.filter(k => k._block)] });
+      g.kits.forEach(k => { k._block = obkBlock(k); });
+      Object.assign(obk, { g, ref, cl, quotes, dest: "new", order: [], upd: [], pop: null,
+        kits: [...g.kits.filter(k => !k._block && !k._upd), ...g.kits.filter(k => k._upd), ...g.kits.filter(k => k._block)] });
       obkEl("obkTitle").textContent = cl.name;
-      const nOk = kits.filter(k => !k._block).length;
-      obkEl("obkSub").textContent = `${g.kits.length} kit salvati · ${nOk === g.kits.length ? "tutti inviabili" : `${nOk} inviabil${nOk === 1 ? "e" : "i"}`}`;
+      const nNew = obk.kits.filter(k => !k._block && !k._upd).length, nUpd = obk.kits.filter(k => k._upd).length;
+      const parts = [`${g.kits.length} kit salvati`];
+      if(nNew) parts.push(`${nNew} da mandare`);
+      if(nUpd) parts.push(`${nUpd} da aggiornare`);
+      if(!nNew && !nUpd) parts.push("niente da mandare");
+      obkEl("obkSub").textContent = parts.join(" · ");
       obkRender();
       const list = obkEl("obkList");
       list.classList.add("is-enter");
       setTimeout(() => list.classList.remove("is-enter"), 900);
       obkEl("oaBatch").hidden = false;
-      (obkEl("obkList").querySelector(".obk-cb:not(:disabled)") || obkEl("obkCancel")).focus();
+      (list.querySelector(".obk-cb:not(:disabled)") || obkEl("obkCancel")).focus();
+      // Il conteggio "da aggiornare" sul pulsante segue lo stato appena letto
+      renderDashboard();
     } catch(e) {
       console.error("Invio kit a Order App:", e);
       toast("Order App non risponde: riprova", "err", 5000);
@@ -9977,65 +10077,140 @@ ${tabQtaPDF ? `<div class="sec scala">
     if(btn) btn.classList.remove("is-loading");
   };
 
-  const obkSend = async () => {
-    const plan = obkPlan();
-    const pr = obkProblems(plan);
-    if(oaBusy || !plan.length || pr.rows.size || pr.iva || plan.some(x => !x.ex)) return;
-    const ok = obkEl("obkOk");
-    oaBusy = true; ok.disabled = true; ok.textContent = "Invio…";
-    let id = null, sent = false;
-    try {
-      const kitsNew = plan.map(x => oaNewKitRow(x.ex));
-      if(obk.dest === "new") {
-        id = await oaNextQuoteId();
-        const ex0 = plan[0].ex;
-        const p_order = {
-          id, client: obk.cl.name, client_id: obk.cl.clientId, client_city: obk.cl.city, client_country: "Italia",
-          date: new Date().toLocaleDateString("it-IT"), alert_days: 7, status: "PREVENTIVO", pieces: 0,
-          pricing_mode: "kit", iva_enabled: ex0.ivaEnabled, iva_rate: ex0.ivaRate,
-          kit_quantity: plan.length === 1 ? ex0.quantity : null,
-          discount_mode: "nessuno", discount_type: "percentuale", discount_value: 0,
-          notes: "", production_notes: "", show_total_in_client_pdf: false, order_type: "istituzionale",
-        };
-        const { error } = await oaTimeout(oa.rpc("save_order_atomic", { p_order, p_kits: kitsNew, p_payments: [] }), 15000);
-        if(error) throw error;
-        oaQuoteInfo[id] = { id, status: "PREVENTIVO", lost: false, standby: false, date: p_order.date };
-      } else {
-        id = obk.dest;
+  const obkPersist = async (k, np, now) => {
+    const open = obkIsOpen(k);
+    await aoSaveKitPayload(k, np);
+    if(open) { applyPayload(np); markSaveBase(k.source === "cloud" ? "cloud" : "local", now); }
+  };
+
+  // Kit nuovi: un preventivo nuovo o aggiunti a uno aperto, in un salvataggio.
+  // Errori già spiegati all'utente: throw null.
+  const obkSendNew = async (plan) => {
+    let id;
+    const kitsNew = plan.map(x => oaNewKitRow(x.ex));
+    if(obk.dest === "new") {
+      id = await oaNextQuoteId();
+      const ex0 = plan[0].ex;
+      const p_order = {
+        id, client: obk.cl.name, client_id: obk.cl.clientId, client_city: obk.cl.city, client_country: "Italia",
+        date: new Date().toLocaleDateString("it-IT"), alert_days: 7, status: "PREVENTIVO", pieces: 0,
+        pricing_mode: "kit", iva_enabled: ex0.ivaEnabled, iva_rate: ex0.ivaRate,
+        kit_quantity: plan.length === 1 ? ex0.quantity : null,
+        discount_mode: "nessuno", discount_type: "percentuale", discount_value: 0,
+        notes: "", production_notes: "", show_total_in_client_pdf: false, order_type: "istituzionale",
+      };
+      const { error } = await oaTimeout(oa.rpc("save_order_atomic", { p_order, p_kits: kitsNew, p_payments: [] }), 15000);
+      if(error) throw error;
+      oaQuoteInfo[id] = { id, status: "PREVENTIVO", lost: false, standby: false, date: p_order.date };
+    } else {
+      id = obk.dest;
+      const full = await oaLoadOrder(id);
+      if(!full) { toast(`Il preventivo ${id} non esiste più in Order App`, "warn", 5000); throw null; }
+      const { order, kits, arts, pays } = full;
+      oaQuoteInfo[id] = order;
+      if(order.status !== "PREVENTIVO") { toast(`${id} è già un ordine: i kit si aggiungono in Order App`, "warn", 5000); throw null; }
+      const dup = plan.find(x => kits.some(k => normName(k.name) === normName(x.ex.kitName)));
+      if(dup) { toast(`In ${id} c'è già un kit "${dup.ex.kitName}": rinominalo e riprova`, "warn", 7000); throw null; }
+      const p_kits = [...kits.map(k => oaKitRow(k, arts.filter(a => a.kit_id === k.id))), ...kitsNew];
+      const p_order = { ...order, show_total_in_client_pdf: false, kit_quantity: p_kits.length <= 1 ? order.kit_quantity : null };
+      const { error } = await oaTimeout(oa.rpc("save_order_atomic", { p_order, p_kits, p_payments: oaPayRows(pays) }), 15000);
+      if(error) throw error;
+    }
+    // Ogni kit ricorda il suo blocco: da lì si riallinea da solo, come prima
+    const now = Date.now(), fails = [];
+    for(const x of plan) {
+      const np = { ...x.p, clientRef: x.p.clientRef || obk.ref, oaQuote: {
+        id, kitName: x.ex.kitName, role: obk.dest === "new" && x.i === 0 ? "main" : "added", hash: oaExportHash(x.ex),
+        lines: x.ex.articles.map(a => ({ kbId: a.kbId, description: a.description })),
+        createdAt: now + x.i, updatedAt: now + x.i } };
+      try { await obkPersist(x.k, np, now); }
+      catch(e) { console.error("Salva collegamento kit:", e); fails.push(variantName(x.k)); }
+    }
+    return { id, fails };
+  };
+
+  // Kit da riallineare: per ogni preventivo si riscrivono solo i loro blocchi
+  // (restano SP, colori, taglie, note e articoli aggiunti a mano).
+  const obkSendUpd = async (ups) => {
+    const byQ = new Map();
+    ups.forEach(k => { const id = k.payload.oaQuote.id; if(!byQ.has(id)) byQ.set(id, []); byQ.get(id).push(k); });
+    let done = 0;
+    const errs = [], fails = [];
+    for(const [id, list] of byQ) {
+      try {
         const full = await oaLoadOrder(id);
-        if(!full) { toast(`Il preventivo ${id} non esiste più in Order App`, "warn", 5000); throw null; }
+        if(!full) { oaQuoteInfo[id] = { id, missing: true }; errs.push(`${id} non esiste più`); continue; }
         const { order, kits, arts, pays } = full;
         oaQuoteInfo[id] = order;
-        if(order.status !== "PREVENTIVO") { toast(`${id} è già un ordine: i kit si aggiungono in Order App`, "warn", 5000); throw null; }
-        const dup = plan.find(x => kits.some(k => normName(k.name) === normName(x.ex.kitName)));
-        if(dup) { toast(`In ${id} c'è già un kit "${dup.ex.kitName}": rinominalo e riprova`, "warn", 7000); throw null; }
-        const p_kits = [...kits.map(k => oaKitRow(k, arts.filter(a => a.kit_id === k.id))), ...kitsNew];
-        const p_order = { ...order, show_total_in_client_pdf: false, kit_quantity: p_kits.length <= 1 ? order.kit_quantity : null };
+        if(order.status !== "PREVENTIVO") { errs.push(`${id} è già un ordine`); continue; }
+        const items = [];
+        list.forEach(k => {
+          const q = k.payload.oaQuote;
+          const ex = oaExportFromPayload(k.payload);
+          // Mai il primo kit per ripiego: sarebbe il blocco di un altro kit
+          const target = kits.find(x => x.name === q.kitName) || (kits.length === 1 ? kits[0] : null);
+          if(!ex) errs.push(`«${variantName(k)}» senza prezzo`);
+          else if(!target || items.some(y => y.target === target)) errs.push(`in ${id} non trovo il blocco «${q.kitName || variantName(k)}» (rinominato in Order App?)`);
+          else items.push({ k, q, ex, target });
+        });
+        if(!items.length) continue;
+        const p_kits = kits.map(kk => {
+          const x = items.find(y => y.target === kk);
+          if(!x) return oaKitRow(kk, arts.filter(a => a.kit_id === kk.id));
+          const newArts = oaMergedArticles(arts.filter(a => a.kit_id === kk.id), x.ex, x.q.lines || []);
+          return { ...oaKitRow(kk, []), name: kk.name || x.ex.kitName, price: x.ex.price, quantity: x.ex.quantity,
+            omaggio: x.ex.omaggio, articles: oaKitRow(kk, newArts).articles };
+        });
+        const ex0 = items[0].ex;
+        const p_order = { ...order, iva_enabled: ex0.ivaEnabled, iva_rate: ex0.ivaRate,
+          kit_quantity: kits.length <= 1 ? ex0.quantity : order.kit_quantity };
         const { error } = await oaTimeout(oa.rpc("save_order_atomic", { p_order, p_kits, p_payments: oaPayRows(pays) }), 15000);
         if(error) throw error;
+        const now = Date.now();
+        for(const x of items) {
+          const np = { ...x.k.payload, oaQuote: { ...x.q, kitName: x.target.name || x.ex.kitName, hash: oaExportHash(x.ex),
+            lines: x.ex.articles.map(a => ({ kbId: a.kbId, description: a.description })), updatedAt: now } };
+          done++;
+          try { await obkPersist(x.k, np, now); }
+          catch(e) { console.error("Salva collegamento kit:", e); fails.push(variantName(x.k)); }
+        }
+      } catch(e) {
+        console.error("Aggiorna preventivo:", id, e);
+        errs.push(`${id} non aggiornato`);
       }
-      sent = true;
-      // Ogni kit ricorda il suo blocco: da lì si riallinea da solo, come prima
-      const now = Date.now(), fails = [];
-      for(const x of plan) {
-        const np = { ...x.p, clientRef: x.p.clientRef || obk.ref, oaQuote: {
-          id, kitName: x.ex.kitName, role: obk.dest === "new" && x.i === 0 ? "main" : "added", hash: oaExportHash(x.ex),
-          lines: x.ex.articles.map(a => ({ kbId: a.kbId, description: a.description })),
-          createdAt: now + x.i, updatedAt: now + x.i } };
-        const open = obkIsOpen(x.k);
-        try {
-          await aoSaveKitPayload(x.k, np);
-          if(open) { applyPayload(np); markSaveBase(x.k.source === "cloud" ? "cloud" : "local", now); }
-        } catch(e) { console.error("Salva collegamento kit:", e); fails.push(variantName(x.k)); }
+    }
+    return { done, errs, fails };
+  };
+
+  const obkSend = async () => {
+    const plan = obkPlan();
+    const ups = obk.upd.slice();
+    const pr = obkProblems(plan);
+    if(oaBusy || !(plan.length + ups.length) || pr.rows.size || pr.iva || plan.some(x => !x.ex)) return;
+    const ok = obkEl("obkOk");
+    oaBusy = true; ok.disabled = true; ok.textContent = "Invio…";
+    const msgs = [], warns = [];
+    let changed = false;
+    try {
+      if(plan.length) {
+        const r = await obkSendNew(plan);
+        changed = true;
+        msgs.push(obk.dest === "new" ? `Preventivo ${r.id} creato con ${plan.length} kit` : `${plan.length} kit aggiunti a ${r.id}`);
+        if(r.fails.length) warns.push(`collegamento non salvato per ${r.fails.join(", ")}: aprili e usa "Aggiungi a preventivo" → ${r.id} per non duplicarli`);
       }
-      const n = plan.length;
-      if(fails.length) toast(`${n} kit in ${id}, ma non ho salvato il collegamento di: ${fails.join(", ")}. Aprili e usa "Aggiungi a preventivo" → ${id} per non duplicarli`, "warn", 10000);
-      else toast(obk.dest === "new" ? `Preventivo ${id} creato con ${n} kit ✓` : `${n} kit aggiunti a ${id} ✓`, "ok", 5000);
+      if(ups.length) {
+        const r = await obkSendUpd(ups);
+        if(r.done) { changed = true; msgs.push(`${r.done} kit aggiornat${r.done === 1 ? "o" : "i"} in Order App`); }
+        warns.push(...r.errs);
+        if(r.fails.length) warns.push(`aggiornati ma collegamento non salvato per ${r.fails.join(", ")}`);
+      }
     } catch(e) {
-      if(e) { console.error("Invio kit a Order App:", e); toast(sent ? "Invio fatto, ma qualcosa è andato storto dopo: ricarica" : "Nessun kit inviato: riprova", "err", 6000); }
+      if(e) { console.error("Invio kit a Order App:", e); toast("Nessun kit inviato: riprova", "err", 6000); }
     }
     oaBusy = false;
-    if(sent) {
+    if(warns.length) toast(`${msgs.length ? msgs.join(" · ") + ". " : ""}Attenzione: ${warns.join("; ")}`, "warn", 10000);
+    else if(msgs.length) toast(msgs.join(" · ") + " ✓", "ok", 5000);
+    if(changed) {
       obkClose();
       renderDashboard();
       renderOaQuoteCard();
@@ -10051,8 +10226,9 @@ ${tabQtaPDF ? `<div class="sec scala">
       const i = +cb.getAttribute("data-i");
       const k = obk.kits[i];
       if(!k || k._block) return;
-      if(cb.checked) { if(!obk.order.includes(k)) obk.order.push(k); obk.pop = k; }
-      else { obk.order = obk.order.filter(x => x !== k); obk.pop = null; }
+      const key = k._upd ? "upd" : "order";
+      if(cb.checked) { if(!obk[key].includes(k)) obk[key].push(k); obk.pop = k; }
+      else { obk[key] = obk[key].filter(x => x !== k); obk.pop = null; }
       obkRender();
       obkEl("obkList").querySelector(`.obk-cb[data-i="${i}"]`)?.focus();
     });
@@ -10063,9 +10239,12 @@ ${tabQtaPDF ? `<div class="sec scala">
       obkRender();
     });
     obkEl("obkAll").addEventListener("click", () => {
-      const eligible = obk.kits.filter(k => !k._block);
-      if(eligible.every(k => obk.order.includes(k))) obk.order = [];
-      else eligible.forEach(k => { if(!obk.order.includes(k)) obk.order.push(k); });
+      const fresh = obk.kits.filter(k => !k._block && !k._upd), stale = obk.kits.filter(k => k._upd);
+      if(fresh.every(k => obk.order.includes(k)) && stale.every(k => obk.upd.includes(k))) { obk.order = []; obk.upd = []; }
+      else {
+        fresh.forEach(k => { if(!obk.order.includes(k)) obk.order.push(k); });
+        stale.forEach(k => { if(!obk.upd.includes(k)) obk.upd.push(k); });
+      }
       obk.pop = null;
       obkRender();
     });
@@ -11597,7 +11776,7 @@ ${P.steps.map(st => `<tr><td>${st.when}</td><td>${pct(st.pct)}</td><td>${eur(st.
         <td>${sum.last}</td>
         <td>${sum.ordini ? `<span class="mb-chip stato-chip stato-ordine">${sum.ordini}</span>` : ""}</td>
         <td></td>
-        <td>${obkCan(g) ? `<button type="button" class="dash-oa-send" data-obk="${esc(g.key)}" title="Manda più kit di ${esc(g.label)} in un solo preventivo di Order App"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12 20 4l-4 16-4-7z"/><path d="m12 13 8-9"/></svg><span>Order App</span></button>` : ""}</td>
+        <td>${obkCan(g) ? `<button type="button" class="dash-oa-send" data-obk="${esc(g.key)}" title="Manda più kit di ${esc(g.label)} in un solo preventivo di Order App, o riallinea quelli modificati"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12 20 4l-4 16-4-7z"/><path d="m12 13 8-9"/></svg><span>Order App</span>${obkStaleCount(g) ? `<em class="dash-oa-n" title="Kit da aggiornare in Order App">${obkStaleCount(g)}</em>` : ""}</button>` : ""}</td>
       </tr>`;
       })() : "";
       return head + g.kits.map(kit => dashRowHtml(kit, rowIdx++, g)).join("");
@@ -11722,7 +11901,7 @@ ${P.steps.map(st => `<tr><td>${st.when}</td><td>${pct(st.pct)}</td><td>${eur(st.
             <span class="dash-group-caret" aria-hidden="true">▸</span>
             <span class="dash-group-name">${esc(g.label)} ${oaBadge(g.kind)}</span>
             <span class="dash-group-meta">${dashGroupMeta(g)}</span>
-          </button>${obkCan(g) ? `<button type="button" class="dash-oa-send dash-oa-send-m" data-obk="${esc(g.key)}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12 20 4l-4 16-4-7z"/><path d="m12 13 8-9"/></svg><span>Manda più kit a Order App</span></button>` : ""}` : "";
+          </button>${obkCan(g) ? `<button type="button" class="dash-oa-send dash-oa-send-m" data-obk="${esc(g.key)}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12 20 4l-4 16-4-7z"/><path d="m12 13 8-9"/></svg><span>Kit in Order App</span>${obkStaleCount(g) ? `<em class="dash-oa-n">${obkStaleCount(g)} da aggiornare</em>` : ""}</button>` : ""}` : "";
           return head + g.kits.map(kit => dashCardHtml(kit, cardIdx++, g)).join("");
         }).join("");
         cardList.querySelectorAll(".dash-group-toggle").forEach(bindGroupToggle);
