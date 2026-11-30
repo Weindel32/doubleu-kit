@@ -2116,6 +2116,124 @@
     #dashCardList .dash-group-card { grid-column: 1 / -1; }
     .dash-kit-card.dash-grp-row { margin-left: 14px; box-shadow: inset 3px 0 0 var(--brand-orange); }
 
+    /* ─── Più kit in un solo preventivo di Order App ─── */
+    .dash-oa-send {
+      display: inline-flex; align-items: center; gap: 6px; min-height: 0; padding: 6px 12px;
+      border: 1px solid var(--accent); border-radius: 999px; background: var(--surface); color: var(--accent);
+      font-size: 12px; font-weight: 700; letter-spacing: .01em; white-space: nowrap; cursor: pointer;
+      transition: background .16s ease, color .16s ease, box-shadow .16s ease;
+    }
+    .dash-oa-send svg { color: var(--brand-orange); flex-shrink: 0; transition: transform .2s ease; }
+    .dash-oa-send:hover { background: var(--accent); color: #fff; box-shadow: var(--shadow-sm); }
+    .dash-oa-send:hover svg { transform: translate(2px, -2px); }
+    .dash-oa-send.is-loading { opacity: .55; pointer-events: none; }
+    .dash-oa-send-m { grid-column: 1 / -1; justify-self: start; margin: -2px 0 2px 14px; padding: 8px 14px; font-size: 13px; }
+
+    .unsaved-card.obk-card { max-width: 620px; padding: 0; overflow: hidden; display: flex; flex-direction: column; max-height: min(90vh, 860px); }
+    .obk-head { padding: 22px 24px 18px; background: var(--sb-bg); position: relative; }
+    .obk-head::after { content: ""; position: absolute; left: 24px; bottom: 0; width: 56px; height: 3px; background: var(--brand-orange); }
+    .obk-eyebrow { font-size: 11px; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; color: var(--brand-orange); }
+    .obk-head .unsaved-title { color: #fff; margin-top: 2px; line-height: 1.05; overflow-wrap: anywhere; }
+    .obk-sub { margin-top: 4px; font-size: 13px; color: #B9C6D6; }
+    .obk-sec { font-size: 11.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+    .obk-dest { padding: 16px 24px 0; }
+    .obk-dest .obk-sec { display: block; margin-bottom: 8px; }
+    .obk-dest-opts { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 2px; }
+    .obk-dest-opt {
+      flex: 0 0 auto; max-width: 230px; display: flex; flex-direction: column; align-items: flex-start; gap: 2px;
+      min-height: 0; padding: 9px 13px; border: 1px solid var(--border-2); border-radius: 12px;
+      background: var(--surface); color: var(--text); text-align: left; cursor: pointer;
+      transition: border-color .16s ease, background .16s ease, box-shadow .16s ease;
+    }
+    .obk-dest-opt b { font-family: var(--display); font-style: italic; font-weight: 800; font-size: 15px; text-transform: uppercase; }
+    .obk-dest-opt small { max-width: 100%; font-size: 12px; font-weight: 500; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .obk-dest-opt.is-on { border-color: var(--accent); background: var(--accent-light); box-shadow: inset 0 0 0 1px var(--accent); }
+    .obk-tools { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 24px 8px; }
+    .obk-all { min-height: 0; padding: 4px 2px; border: 0; background: none; color: var(--accent); font-size: 13px; font-weight: 700;
+      text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--brand-orange); cursor: pointer; }
+    .obk-list { flex: 1 1 auto; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding: 2px 24px 14px; }
+    .obk-head, .obk-dest, .obk-tools, .obk-foot { flex-shrink: 0; }
+    /* label e input hanno stili globali da campo modulo: qui si azzerano */
+    .obk-row {
+      position: relative; display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; gap: 14px; align-items: center;
+      flex-shrink: 0; height: auto; margin: 0; padding: 12px 16px 12px 14px; border: 1px solid var(--border); border-radius: 14px; overflow: hidden;
+      background: var(--surface); color: var(--text); cursor: pointer;
+      font-family: inherit; font-size: 14px; font-weight: 500; text-transform: none; letter-spacing: 0;
+      transition: border-color .18s ease, background .18s ease, box-shadow .18s ease;
+    }
+    .obk-row::before {
+      content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--brand-orange);
+      transform: scaleY(0); transition: transform .26s cubic-bezier(.2, .8, .2, 1);
+    }
+    .obk-row:hover { border-color: var(--border-2); }
+    .obk-row.is-on { border-color: var(--accent); background: linear-gradient(90deg, rgba(232,124,43,.07), rgba(10,65,116,.05) 45%, var(--surface)); box-shadow: var(--shadow-sm); }
+    .obk-row.is-on::before { transform: scaleY(1); }
+    .obk-row.is-err { border-color: var(--bad-bd); }
+    .obk-row.is-err::before { background: var(--bad); }
+    .obk-row.is-off { cursor: not-allowed; background: var(--surface-2); border-style: dashed; }
+    .obk-row.is-off .obk-name, .obk-row.is-off .obk-arts, .obk-row.is-off .obk-num { opacity: .5; }
+    .obk-row:has(.obk-cb:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .obk-cb { position: absolute; width: 1px; height: 1px; margin: 0; padding: 0; opacity: 0; pointer-events: none; }
+    /* Il flag: anello vuoto, poi sigillo navy con la posizione nel preventivo.
+       Il primo (spedizione) ha in più un anello arancio. */
+    .obk-flag {
+      position: relative; width: 34px; height: 34px; border-radius: 50%;
+      display: inline-flex; align-items: center; justify-content: center;
+      border: 1.5px solid var(--border-2); background: var(--surface); color: var(--accent);
+      transition: background .2s ease, border-color .2s ease, box-shadow .25s ease, color .2s ease;
+    }
+    .obk-flag-n { font-family: var(--display); font-style: italic; font-weight: 800; font-size: 17px; line-height: 1; padding-right: 1px; }
+    .obk-row:not(.is-on):not(.is-off):hover .obk-flag { border-color: var(--accent); }
+    .obk-row:not(.is-on):not(.is-off):hover .obk-flag::after { content: "+"; font-size: 19px; font-weight: 600; line-height: 1; }
+    .obk-row.is-on .obk-flag { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .obk-row.is-on.is-first .obk-flag { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--brand-orange); }
+    .obk-row.is-pop .obk-flag { animation: obkPop .42s cubic-bezier(.3, 1.6, .5, 1); }
+    .obk-row.is-off .obk-flag { border-style: dashed; background: transparent; color: var(--muted-2); }
+    .obk-row.is-off .obk-flag svg { width: 15px; height: 15px; }
+    .obk-main { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+    .obk-name { font-family: var(--display); font-style: italic; font-weight: 800; font-size: 17px; line-height: 1.1;
+      text-transform: uppercase; letter-spacing: .01em; overflow-wrap: anywhere; }
+    .obk-arts { font-size: 12.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .obk-why { font-size: 12px; font-weight: 600; color: var(--muted); }
+    .obk-why.is-bad { color: var(--bad); }
+    .obk-tags { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 2px; }
+    .obk-tag { padding: 2px 8px; border-radius: 999px; background: var(--surface-3); color: var(--text-2); font-size: 11px; font-weight: 700; }
+    .obk-tag.is-ship { background: rgba(232,124,43,.14); color: #A4500F; }
+    .obk-tag.is-soft { background: var(--surface-2); color: var(--muted); }
+    .obk-num { display: flex; flex-direction: column; align-items: flex-end; gap: 1px; text-align: right; }
+    .obk-num strong { font-family: var(--display); font-weight: 800; font-size: 19px; font-variant-numeric: tabular-nums; }
+    .obk-num s { font-size: 12px; color: var(--muted); }
+    .obk-num small { font-size: 11.5px; color: var(--muted); white-space: nowrap; }
+    .obk-foot { padding: 14px 24px 20px; border-top: 1px solid var(--border); background: var(--surface); }
+    .obk-foot .unsaved-actions { margin-top: 12px; }
+    .obk-sum { min-height: 40px; display: flex; flex-direction: column; justify-content: center; }
+    .obk-sum-main { display: flex; align-items: center; gap: 10px; }
+    .obk-sum-n { min-width: 26px; font-family: var(--display); font-style: italic; font-weight: 800; font-size: 36px; line-height: 1; color: var(--accent); }
+    .obk-sum-lbl { font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); line-height: 1.25; }
+    .obk-sum-tot { margin-left: auto; display: flex; flex-direction: column; text-align: right; }
+    .obk-sum-tot strong { font-family: var(--display); font-weight: 800; font-size: 24px; font-variant-numeric: tabular-nums; }
+    .obk-sum-tot small { font-size: 11.5px; color: var(--muted); }
+    .obk-sum-empty { font-size: 13px; color: var(--muted); }
+    .obk-sum-bad { margin-top: 6px; font-size: 12.5px; font-weight: 600; color: var(--bad); }
+    .obk-note { margin: 8px 0 0; font-size: 12px; color: var(--muted); }
+    #obkOk { background: var(--brand-orange); color: var(--sb-bg); }
+    #obkOk:disabled { opacity: .45; cursor: not-allowed; }
+    .obk-list.is-enter .obk-row { animation: obkIn .34s cubic-bezier(.2, .8, .2, 1) both; animation-delay: var(--d, 0ms); }
+    @keyframes obkIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+    @keyframes obkPop { 0% { transform: scale(.7); } 60% { transform: scale(1.12); } 100% { transform: scale(1); } }
+    @media (prefers-reduced-motion: reduce) {
+      .obk-list.is-enter .obk-row, .obk-row.is-pop .obk-flag { animation: none; }
+      .obk-row, .obk-row::before, .obk-flag { transition: none; }
+    }
+    @media (max-width: 560px) {
+      .unsaved-card.obk-card { max-height: 94vh; }
+      .obk-head, .obk-dest, .obk-tools, .obk-list, .obk-foot { padding-left: 16px; padding-right: 16px; }
+      .obk-head::after { left: 16px; }
+      .obk-row { grid-template-columns: 30px minmax(0, 1fr) auto; gap: 10px; padding: 11px 12px; }
+      .obk-flag { width: 30px; height: 30px; }
+      .obk-arts { white-space: normal; }
+    }
+
     /* ─── Tessuti: peso da scheda tecnica e grammatura commerciale ─── */
     .mat-peso-wrap { display: flex; gap: 8px; }
     .mat-peso-wrap input { flex: 1 1 auto; min-width: 0; }
@@ -2496,6 +2614,31 @@
     </div>
   </div>
 
+  <!-- Più kit dello stesso club in un solo preventivo di Order App -->
+  <div class="unsaved-modal" id="oaBatch" hidden>
+    <div class="unsaved-card obk-card" role="dialog" aria-modal="true" aria-labelledby="obkTitle">
+      <div class="obk-head">
+        <div class="obk-eyebrow">Invio a Order App</div>
+        <div class="unsaved-title" id="obkTitle"></div>
+        <div class="obk-sub" id="obkSub"></div>
+      </div>
+      <div class="obk-dest" id="obkDest" hidden></div>
+      <div class="obk-tools">
+        <span class="obk-sec">Kit da mandare</span>
+        <button type="button" class="obk-all" id="obkAll">Spunta tutti</button>
+      </div>
+      <div class="obk-list" id="obkList"></div>
+      <div class="obk-foot">
+        <div class="obk-sum" id="obkSum"></div>
+        <p class="obk-note">Taglie e codici SP li completi in Order App. Nel PDF del cliente va il prezzo di ogni kit, non il totale.</p>
+        <div class="unsaved-actions">
+          <button type="button" class="ghost" id="obkCancel">Annulla</button>
+          <button type="button" class="primary" id="obkOk">Crea preventivo</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Conferme dell'app (al posto delle finestre grigie del browser) -->
   <div class="unsaved-modal" id="appConfirm" hidden>
     <div class="unsaved-card app-confirm-card" role="dialog" aria-modal="true" aria-labelledby="appConfirmTitle">
@@ -2698,7 +2841,7 @@
             <span id="jsDot" style="width:7px;height:7px;border-radius:50%;background:#ccc;display:inline-block;flex-shrink:0"></span>
             <span id="jsTxt">...</span>
             <span style="opacity:.35">|</span>
-            <span id="buildTxt">build v142</span>
+            <span id="buildTxt">build v143</span>
           </div>
           <button id="btnSettingsMobile" title="Impostazioni" aria-label="Impostazioni" style="display:none;background:none;border:none;cursor:pointer;padding:6px;color:var(--muted);line-height:0">
             <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
@@ -4454,7 +4597,7 @@ if("serviceWorker" in navigator) {
   };
   sbloccaAuthSeIncastrata();
 
-  const BUILD = "v142";
+  const BUILD = "v143";
   const buildTxt = document.getElementById("buildTxt");
   if(buildTxt) buildTxt.textContent = "build " + BUILD;
   // Stessa versione anche in fondo alla dashboard, l'unico punto dove si legge
@@ -9316,18 +9459,20 @@ ${tabQtaPDF ? `<div class="sec scala">
     throw new Error("Numero preventivo non disponibile");
   };
 
-  const oaClientFields = () => {
-    const r = resolveRef(clientRef);
+  // Club per Order App: di default quello del kit aperto, oppure un
+  // riferimento passato (invio di più kit salvati dalla dashboard).
+  const oaClientFields = (ref = clientRef, fallbackName = null) => {
+    const r = resolveRef(ref);
     let clientId = null, city = null;
-    if(clientRef?.src === "client") {
-      clientId = clientRef.id;
-      city = oaClients.find(c => c.id === clientRef.id)?.city || null;
-    } else if(clientRef?.src === "prospect") {
-      const p = oaProspects.find(x => x.id === clientRef.id);
+    if(ref?.src === "client") {
+      clientId = ref.id;
+      city = oaClients.find(c => c.id === ref.id)?.city || null;
+    } else if(ref?.src === "prospect") {
+      const p = oaProspects.find(x => x.id === ref.id);
       clientId = p?.client_id || r?.clientId || null;
       city = p?.city || (r?.clientId ? oaClients.find(c => c.id === r.clientId)?.city : null) || null;
     }
-    return { name: r?.name || clientRef?.name || clientName.value.trim(), clientId, city };
+    return { name: r?.name || ref?.name || (fallbackName ?? clientName.value.trim()), clientId, city };
   };
 
   // Ordine completo da Order App: save_order_atomic riscrive tutti i kit e i
@@ -9535,8 +9680,7 @@ ${tabQtaPDF ? `<div class="sec scala">
   // Preventivi ancora aperti del club del kit, con i kit che contengono già.
   // Si cerca per anagrafica e anche per nome: un preventivo creato a mano in
   // Order App può avere solo il nome del club, senza collegamento.
-  const oaOpenQuotesForClient = async (extraId = null) => {
-    const cl = oaClientFields();
+  const oaOpenQuotesForClient = async (extraId = null, cl = oaClientFields()) => {
     const cols = "id,client,client_id,date,status,lost,standby";
     const likeName = String(cl.name || "").trim().replace(/[\\%_]/g, (c) => "\\" + c);
     const reqs = [];
@@ -9666,6 +9810,270 @@ ${tabQtaPDF ? `<div class="sec scala">
     showView("builder"); goToStep(1);
     setTimeout(() => projectName.focus(), 50);
   };
+
+  /* ─── Più kit dello stesso club in un solo preventivo ───
+     Dalla dashboard, sul gruppo del club: si spuntano i kit salvati e vanno
+     tutti nello stesso preventivo di Order App (nuovo o uno già aperto del
+     club), un blocco per kit. Il numero sul flag è la posizione nel
+     preventivo, nell'ordine in cui si spunta: il primo di un preventivo
+     nuovo tiene la spedizione, dagli altri si toglie e il prezzo si
+     ricalcola (come "Aggiungi a preventivo"). Un solo save_order_atomic:
+     entrano tutti o nessuno. Fuori i kit già in un preventivo o in un
+     ordine, senza prezzo, a costo provvisorio o aperti con modifiche. */
+  let dashGroupsCache = [];
+  const obk = { g: null, ref: null, cl: null, kits: [], quotes: [], dest: "new", order: [], pop: null };
+  let obkLoading = false;
+  const obkEl = (id) => document.getElementById(id);
+  const obkCan = (g) => !!(oa && oaEmail && g?.grouped && g.kits.some(k => k.payload?.clientRef?.id));
+  const obkIsOpen = (k) => k.source === "cloud" ? activeCloudId === k.cloudId : (!activeCloudId && currentKitName() === k.name);
+  const obkShip = (k) => Math.max(0, toNum(k.payload?.shipCost));
+  const obkGross = (ex) => ex.price * (ex.ivaEnabled ? 1 + ex.ivaRate / 100 : 1);
+  const obkBlock = (k) => {
+    const p = k.payload || {};
+    if(getKitStato(p) === "ordine") return "È già un ordine";
+    const q = p.oaQuote?.id;
+    if(q) {
+      const info = oaQuoteInfo[q];
+      if(!info) return `Collegato a ${q}`;
+      if(!info.missing && info.status !== "ANNULLATO")
+        return info.status === "PREVENTIVO" ? `Già nel preventivo ${q}${info.lost ? " · perso" : info.standby ? " · standby" : ""}` : `Già nell'ordine ${q}`;
+    }
+    if(!oaExportFromPayload(p)) return "Senza prezzo o quantità";
+    const provv = (p.items || []).filter(it => toNum(it.qty) > 0 && isProvv(it)).length;
+    if(provv) return `${provv === 1 ? "1 articolo" : provv + " articoli"} a costo provvisorio: crea la scheda costo`;
+    if(obkIsOpen(k) && hasUnsavedChanges()) return "Aperto nel builder con modifiche non salvate: salvalo prima";
+    return "";
+  };
+  // Come va ogni kit spuntato in Order App, nella sua posizione
+  const obkPlan = () => obk.order.map((k, i) => {
+    const strip = !(obk.dest === "new" && i === 0) && obkShip(k) > 0;
+    const p = strip ? { ...k.payload, shipCost: "" } : k.payload;
+    return { k, i, p, strip, ex: oaExportFromPayload(p), was: strip ? oaExportFromPayload(k.payload) : null };
+  });
+  const obkProblems = (plan) => {
+    const rows = new Map();
+    const seen = new Map();
+    plan.forEach(x => {
+      const n = normName(x.ex?.kitName);
+      if(seen.has(n)) {
+        const t = `Stesso nome di «${variantName(seen.get(n))}»: rinomina uno dei due`;
+        rows.set(x.k, t); rows.set(seen.get(n), t);
+      } else seen.set(n, x.k);
+    });
+    const q = obk.dest !== "new" ? obk.quotes.find(o => o.id === obk.dest) : null;
+    if(q) plan.forEach(x => {
+      if((q.kitNames || []).some(n => normName(n) === normName(x.ex?.kitName))) rows.set(x.k, `In ${q.id} c'è già un kit «${x.ex.kitName}»: rinominalo`);
+    });
+    const e0 = plan[0]?.ex;
+    const iva = e0 && plan.some(x => x.ex.ivaEnabled !== e0.ivaEnabled || (x.ex.ivaEnabled && x.ex.ivaRate !== e0.ivaRate));
+    return { rows, iva };
+  };
+  const obkArts = (p) => {
+    const names = [...new Set((p.items || []).filter(it => toNum(it.qty) > 0).map(it => String(it.article || "").trim()).filter(Boolean))];
+    return names.length > 3 ? `${names.slice(0, 3).join(" · ")} +${names.length - 3}` : names.join(" · ");
+  };
+  const OBK_LOCK = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>`;
+
+  const obkRender = () => {
+    const plan = obkPlan();
+    const pr = obkProblems(plan);
+    const eligible = obk.kits.filter(k => !k._block);
+
+    const dest = obkEl("obkDest");
+    dest.hidden = !obk.quotes.length;
+    dest.innerHTML = obk.quotes.length ? `<div class="obk-sec">Dove vanno</div><div class="obk-dest-opts">
+      <button type="button" class="obk-dest-opt${obk.dest === "new" ? " is-on" : ""}" data-dest="new" aria-pressed="${obk.dest === "new"}">
+        <b>Nuovo preventivo</b><small>numero assegnato all'invio</small></button>
+      ${obk.quotes.map(o => `<button type="button" class="obk-dest-opt${obk.dest === o.id ? " is-on" : ""}" data-dest="${esc(o.id)}" aria-pressed="${obk.dest === o.id}">
+        <b>${esc(o.id)}</b><small>${o.kitNames?.length ? o.kitNames.map(esc).join(" · ") : "nessun kit"}${o.lost ? " · perso" : o.standby ? " · standby" : ""}</small></button>`).join("")}
+    </div>` : "";
+
+    const allOn = eligible.length && eligible.every(k => obk.order.includes(k));
+    const allBtn = obkEl("obkAll");
+    allBtn.hidden = !eligible.length;
+    allBtn.textContent = allOn ? "Togli tutti" : "Spunta tutti";
+
+    obkEl("obkList").innerHTML = obk.kits.map((k, idx) => {
+      const pos = obk.order.indexOf(k);
+      const x = pos > -1 ? plan[pos] : null;
+      const ex = x ? x.ex : oaExportFromPayload(k.payload);
+      const err = x ? pr.rows.get(k) : "";
+      const tags = [];
+      if(x && obk.dest === "new" && pos === 0 && obkShip(k) > 0) tags.push(`<span class="obk-tag is-ship">Spedizione ${eur(obkShip(k))} · resta qui</span>`);
+      if(x && x.strip) tags.push(`<span class="obk-tag">Spedizione tolta · prezzo ricalcolato</span>`);
+      if(!x && !k._block && obkShip(k) > 0) tags.push(`<span class="obk-tag is-soft">Con spedizione ${eur(obkShip(k))}</span>`);
+      const paying = ex ? ex.quantity - ex.omaggio : 0;
+      const cls = ["obk-row", k._block ? "is-off" : "", x ? "is-on" : "", err ? "is-err" : "", obk.pop === k ? "is-pop" : "", x && pos === 0 && obk.dest === "new" ? "is-first" : ""].filter(Boolean).join(" ");
+      return `<label class="${cls}" style="--d:${idx * 28}ms">
+        <input type="checkbox" class="obk-cb" data-i="${idx}"${x ? " checked" : ""}${k._block ? " disabled" : ""} aria-label="${esc(variantName(k))}">
+        <span class="obk-flag" aria-hidden="true">${k._block ? OBK_LOCK : `<span class="obk-flag-n">${x ? pos + 1 : ""}</span>`}</span>
+        <span class="obk-main">
+          <span class="obk-name">${esc(variantName(k))}</span>
+          <span class="obk-arts">${esc(obkArts(k.payload || {})) || "—"}</span>
+          ${k._block ? `<span class="obk-why">${esc(k._block)}</span>` : ""}
+          ${err ? `<span class="obk-why is-bad">${esc(err)}</span>` : ""}
+          ${tags.length ? `<span class="obk-tags">${tags.join("")}</span>` : ""}
+        </span>
+        <span class="obk-num">${ex ? `${x?.was && Math.abs(obkGross(x.was) - obkGross(ex)) >= 0.005 ? `<s>${eur(obkGross(x.was))}</s>` : ""}
+          <strong>${eur(obkGross(ex))}</strong><small>a kit · ${paying}${ex.omaggio ? ` + ${ex.omaggio} staff` : ""}</small>` : `<small>—</small>`}</span>
+      </label>`;
+    }).join("");
+
+    const ok = obkEl("obkOk");
+    const n = plan.length;
+    const blocked = !n || pr.rows.size || pr.iva || plan.some(x => !x.ex);
+    ok.disabled = !!blocked || oaBusy;
+    if(!oaBusy) ok.textContent = obk.dest === "new" ? (n > 1 ? `Crea preventivo con ${n} kit` : "Crea preventivo") : (n ? `Aggiungi ${n} kit a ${obk.dest}` : `Aggiungi a ${obk.dest}`);
+    const sum = obkEl("obkSum");
+    if(!n) {
+      sum.innerHTML = `<span class="obk-sum-empty">${eligible.length ? "Spunta i kit da mandare: il numero è la loro posizione nel preventivo" : "Nessun kit di questo club si può mandare adesso"}</span>`;
+    } else {
+      const e0 = plan[0].ex;
+      const tot = plan.reduce((a, x) => a + (x.ex ? (x.ex.quantity - x.ex.omaggio) * obkGross(x.ex) : 0), 0);
+      sum.innerHTML = `<div class="obk-sum-main"><span class="obk-sum-n">${n}</span><span class="obk-sum-lbl">kit<br>nel preventivo</span>
+          <span class="obk-sum-tot"><strong>${eur(tot)}</strong><small>${e0?.ivaEnabled ? "IVA incl." : "senza IVA"} · solo uso interno</small></span></div>
+        ${pr.iva ? `<div class="obk-sum-bad">I kit spuntati hanno IVA diversa: in un preventivo va la stessa per tutti</div>` : ""}`;
+    }
+  };
+
+  const obkClose = () => { obkEl("oaBatch").hidden = true; obk.g = null; obk.order = []; obk.pop = null; };
+
+  const obkOpen = async (gkey, btn) => {
+    if(oaBusy || obkLoading) return;
+    if(!oa || !oaEmail) { toast("Collega Order App da Impostazioni", "warn", 5000); return; }
+    const g = dashGroupsCache.find(x => x.key === gkey);
+    if(!g) return;
+    const ref = g.kits.map(k => k.payload?.clientRef).find(r => r?.id);
+    if(!ref) { toast("Il club non è collegato all'anagrafica Order App: sceglilo nel kit", "warn", 6000); return; }
+    const cl = oaClientFields(ref, g.label);
+    obkLoading = true;
+    if(btn) btn.classList.add("is-loading");
+    try {
+      const ids = [...new Set(g.kits.map(k => k.payload?.oaQuote?.id).filter(Boolean))];
+      const [quotes, info] = await Promise.all([
+        oaOpenQuotesForClient(null, cl),
+        ids.length ? oaTimeout(oa.from("orders").select("id,status,lost,standby,date").in("id", ids), 12000) : Promise.resolve({ data: [] }),
+      ]);
+      if(info.error) throw info.error;
+      ids.forEach(id => { oaQuoteInfo[id] = { id, missing: true }; });
+      (info.data || []).forEach(r => { oaQuoteInfo[r.id] = r; });
+      const kits = g.kits.map(k => { k._block = obkBlock(k); return k; });
+      Object.assign(obk, { g, ref, cl, quotes, dest: "new", order: [], pop: null,
+        kits: [...kits.filter(k => !k._block), ...kits.filter(k => k._block)] });
+      obkEl("obkTitle").textContent = cl.name;
+      const nOk = kits.filter(k => !k._block).length;
+      obkEl("obkSub").textContent = `${g.kits.length} kit salvati · ${nOk === g.kits.length ? "tutti inviabili" : `${nOk} inviabil${nOk === 1 ? "e" : "i"}`}`;
+      obkRender();
+      const list = obkEl("obkList");
+      list.classList.add("is-enter");
+      setTimeout(() => list.classList.remove("is-enter"), 900);
+      obkEl("oaBatch").hidden = false;
+      (obkEl("obkList").querySelector(".obk-cb:not(:disabled)") || obkEl("obkCancel")).focus();
+    } catch(e) {
+      console.error("Invio kit a Order App:", e);
+      toast("Order App non risponde: riprova", "err", 5000);
+    }
+    obkLoading = false;
+    if(btn) btn.classList.remove("is-loading");
+  };
+
+  const obkSend = async () => {
+    const plan = obkPlan();
+    const pr = obkProblems(plan);
+    if(oaBusy || !plan.length || pr.rows.size || pr.iva || plan.some(x => !x.ex)) return;
+    const ok = obkEl("obkOk");
+    oaBusy = true; ok.disabled = true; ok.textContent = "Invio…";
+    let id = null, sent = false;
+    try {
+      const kitsNew = plan.map(x => oaNewKitRow(x.ex));
+      if(obk.dest === "new") {
+        id = await oaNextQuoteId();
+        const ex0 = plan[0].ex;
+        const p_order = {
+          id, client: obk.cl.name, client_id: obk.cl.clientId, client_city: obk.cl.city, client_country: "Italia",
+          date: new Date().toLocaleDateString("it-IT"), alert_days: 7, status: "PREVENTIVO", pieces: 0,
+          pricing_mode: "kit", iva_enabled: ex0.ivaEnabled, iva_rate: ex0.ivaRate,
+          kit_quantity: plan.length === 1 ? ex0.quantity : null,
+          discount_mode: "nessuno", discount_type: "percentuale", discount_value: 0,
+          notes: "", production_notes: "", show_total_in_client_pdf: false, order_type: "istituzionale",
+        };
+        const { error } = await oaTimeout(oa.rpc("save_order_atomic", { p_order, p_kits: kitsNew, p_payments: [] }), 15000);
+        if(error) throw error;
+        oaQuoteInfo[id] = { id, status: "PREVENTIVO", lost: false, standby: false, date: p_order.date };
+      } else {
+        id = obk.dest;
+        const full = await oaLoadOrder(id);
+        if(!full) { toast(`Il preventivo ${id} non esiste più in Order App`, "warn", 5000); throw null; }
+        const { order, kits, arts, pays } = full;
+        oaQuoteInfo[id] = order;
+        if(order.status !== "PREVENTIVO") { toast(`${id} è già un ordine: i kit si aggiungono in Order App`, "warn", 5000); throw null; }
+        const dup = plan.find(x => kits.some(k => normName(k.name) === normName(x.ex.kitName)));
+        if(dup) { toast(`In ${id} c'è già un kit "${dup.ex.kitName}": rinominalo e riprova`, "warn", 7000); throw null; }
+        const p_kits = [...kits.map(k => oaKitRow(k, arts.filter(a => a.kit_id === k.id))), ...kitsNew];
+        const p_order = { ...order, show_total_in_client_pdf: false, kit_quantity: p_kits.length <= 1 ? order.kit_quantity : null };
+        const { error } = await oaTimeout(oa.rpc("save_order_atomic", { p_order, p_kits, p_payments: oaPayRows(pays) }), 15000);
+        if(error) throw error;
+      }
+      sent = true;
+      // Ogni kit ricorda il suo blocco: da lì si riallinea da solo, come prima
+      const now = Date.now(), fails = [];
+      for(const x of plan) {
+        const np = { ...x.p, clientRef: x.p.clientRef || obk.ref, oaQuote: {
+          id, kitName: x.ex.kitName, role: obk.dest === "new" && x.i === 0 ? "main" : "added", hash: oaExportHash(x.ex),
+          lines: x.ex.articles.map(a => ({ kbId: a.kbId, description: a.description })),
+          createdAt: now + x.i, updatedAt: now + x.i } };
+        const open = obkIsOpen(x.k);
+        try {
+          await aoSaveKitPayload(x.k, np);
+          if(open) { applyPayload(np); markSaveBase(x.k.source === "cloud" ? "cloud" : "local", now); }
+        } catch(e) { console.error("Salva collegamento kit:", e); fails.push(variantName(x.k)); }
+      }
+      const n = plan.length;
+      if(fails.length) toast(`${n} kit in ${id}, ma non ho salvato il collegamento di: ${fails.join(", ")}. Aprili e usa "Aggiungi a preventivo" → ${id} per non duplicarli`, "warn", 10000);
+      else toast(obk.dest === "new" ? `Preventivo ${id} creato con ${n} kit ✓` : `${n} kit aggiunti a ${id} ✓`, "ok", 5000);
+    } catch(e) {
+      if(e) { console.error("Invio kit a Order App:", e); toast(sent ? "Invio fatto, ma qualcosa è andato storto dopo: ricarica" : "Nessun kit inviato: riprova", "err", 6000); }
+    }
+    oaBusy = false;
+    if(sent) {
+      obkClose();
+      renderDashboard();
+      renderOaQuoteCard();
+    } else obkRender();
+  };
+
+  (() => {
+    const modal = obkEl("oaBatch");
+    if(!modal) return;
+    obkEl("obkList").addEventListener("change", (e) => {
+      const cb = e.target.closest(".obk-cb");
+      if(!cb) return;
+      const i = +cb.getAttribute("data-i");
+      const k = obk.kits[i];
+      if(!k || k._block) return;
+      if(cb.checked) { if(!obk.order.includes(k)) obk.order.push(k); obk.pop = k; }
+      else { obk.order = obk.order.filter(x => x !== k); obk.pop = null; }
+      obkRender();
+      obkEl("obkList").querySelector(`.obk-cb[data-i="${i}"]`)?.focus();
+    });
+    obkEl("obkDest").addEventListener("click", (e) => {
+      const b = e.target.closest("[data-dest]");
+      if(!b) return;
+      obk.dest = b.getAttribute("data-dest"); obk.pop = null;
+      obkRender();
+    });
+    obkEl("obkAll").addEventListener("click", () => {
+      const eligible = obk.kits.filter(k => !k._block);
+      if(eligible.every(k => obk.order.includes(k))) obk.order = [];
+      else eligible.forEach(k => { if(!obk.order.includes(k)) obk.order.push(k); });
+      obk.pop = null;
+      obkRender();
+    });
+    obkEl("obkCancel").addEventListener("click", () => { if(!oaBusy) obkClose(); });
+    obkEl("obkOk").addEventListener("click", obkSend);
+    modal.addEventListener("click", (e) => { if(e.target === modal && !oaBusy) obkClose(); });
+    modal.addEventListener("keydown", (e) => { if(e.key === "Escape" && !oaBusy) obkClose(); });
+  })();
 
   /* ─── Totale del preventivo, solo per uso interno ───
      Stesso calcolo del builder, rifatto dal kit salvato: serve a sommare
@@ -11127,6 +11535,7 @@ ${P.steps.map(st => `<tr><td>${st.when}</td><td>${pct(st.pct)}</td><td>${eur(st.
        visualizzazione cambia: i KPI qui sopra sono già calcolati su tutti i
        kit, e i pulsanti puntano alla posizione nella lista riordinata. */
     const groups = groupDashRows(rows.filter(k => getKitStato(k.payload) !== "consegnato"));
+    dashGroupsCache = groups;
     rows.length = 0;
     groups.forEach(g => rows.push(...g.kits));
     refreshClientList();
@@ -11188,14 +11597,18 @@ ${P.steps.map(st => `<tr><td>${st.when}</td><td>${pct(st.pct)}</td><td>${eur(st.
         <td>${sum.last}</td>
         <td>${sum.ordini ? `<span class="mb-chip stato-chip stato-ordine">${sum.ordini}</span>` : ""}</td>
         <td></td>
-        <td></td>
+        <td>${obkCan(g) ? `<button type="button" class="dash-oa-send" data-obk="${esc(g.key)}" title="Manda più kit di ${esc(g.label)} in un solo preventivo di Order App"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12 20 4l-4 16-4-7z"/><path d="m12 13 8-9"/></svg><span>Order App</span></button>` : ""}</td>
       </tr>`;
       })() : "";
       return head + g.kits.map(kit => dashRowHtml(kit, rowIdx++, g)).join("");
     }).join("");
     tbody.querySelectorAll(".dash-group-toggle").forEach(bindGroupToggle);
     tbody.querySelectorAll("tr.dash-group").forEach(tr => tr.addEventListener("click", (e) => {
-      if(!e.target.closest(".dash-group-toggle")) tr.querySelector(".dash-group-toggle")?.click();
+      if(!e.target.closest(".dash-group-toggle, .dash-oa-send")) tr.querySelector(".dash-group-toggle")?.click();
+    }));
+    tbody.querySelectorAll(".dash-oa-send").forEach(b => b.addEventListener("click", (e) => {
+      e.stopPropagation();
+      obkOpen(b.getAttribute("data-obk"), b);
     }));
 
     function dashRowHtml(kit, i, g) {
@@ -11309,10 +11722,11 @@ ${P.steps.map(st => `<tr><td>${st.when}</td><td>${pct(st.pct)}</td><td>${eur(st.
             <span class="dash-group-caret" aria-hidden="true">▸</span>
             <span class="dash-group-name">${esc(g.label)} ${oaBadge(g.kind)}</span>
             <span class="dash-group-meta">${dashGroupMeta(g)}</span>
-          </button>` : "";
+          </button>${obkCan(g) ? `<button type="button" class="dash-oa-send dash-oa-send-m" data-obk="${esc(g.key)}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12 20 4l-4 16-4-7z"/><path d="m12 13 8-9"/></svg><span>Manda più kit a Order App</span></button>` : ""}` : "";
           return head + g.kits.map(kit => dashCardHtml(kit, cardIdx++, g)).join("");
         }).join("");
         cardList.querySelectorAll(".dash-group-toggle").forEach(bindGroupToggle);
+        cardList.querySelectorAll(".dash-oa-send").forEach(b => b.addEventListener("click", () => obkOpen(b.getAttribute("data-obk"), b)));
 
         function dashCardHtml(kit, i, g) {
           const member = g.grouped;
