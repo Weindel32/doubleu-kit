@@ -2871,7 +2871,7 @@
             <span id="jsDot" style="width:7px;height:7px;border-radius:50%;background:#ccc;display:inline-block;flex-shrink:0"></span>
             <span id="jsTxt">...</span>
             <span style="opacity:.35">|</span>
-            <span id="buildTxt">build v145</span>
+            <span id="buildTxt">build v146</span>
           </div>
           <button type="button" id="btnAppReload" class="app-reload" title="Aggiorna l'app all'ultima versione" aria-label="Aggiorna l'app">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.3-4.9L4 8"/><path d="M4 3v5h5"/><path d="M4 13a8 8 0 0 0 14.3 4.9L20 16"/><path d="M20 21v-5h-5"/></svg>
@@ -4631,7 +4631,7 @@ if("serviceWorker" in navigator) {
   };
   sbloccaAuthSeIncastrata();
 
-  const BUILD = "v145";
+  const BUILD = "v146";
   const buildTxt = document.getElementById("buildTxt");
   if(buildTxt) buildTxt.textContent = "build " + BUILD;
   // Stessa versione anche in fondo alla dashboard, l'unico punto dove si legge
@@ -7084,6 +7084,22 @@ ${tabQtaPDF ? `<div class="sec scala">
   // Solo la lettura più recente può scrivere in pagina: una vecchia che
   // scade in ritardo non deve poter smentire un caricamento già riuscito.
   let letturaGenerazione = 0;
+  /* Link diretto a un kit: ?kit=<id> (lo usa la scheda cliente dell'Order
+     App). Si apre una volta sola, alla prima lettura del cloud riuscita,
+     come il pulsante "Carica" della dashboard; il parametro si toglie
+     subito dall'indirizzo, così un ricaricamento non riapre il kit. */
+  let kitDaLink = new URLSearchParams(location.search).get("kit");
+  if(kitDaLink) history.replaceState(null, "", location.pathname);
+  const apriKitDaLink = () => {
+    if(!kitDaLink) return;
+    const id = kitDaLink; kitDaLink = null;
+    const proj = cloudProjects.find(p => p.id === id);
+    if(!proj){ toast("Kit non trovato: potrebbe essere stato eliminato", "warn", 5000); return; }
+    activeCloudId = proj.id; applyPayload(proj.data); markSaveBase("cloud");
+    toast("Kit cloud caricato ☁", "ok");
+    if(isIphoneLayout()) startUnifiedFlow(false);
+    else { showView("builder"); goToStep(1); }
+  };
 
   const loadProjectsFromCloud = async (...args) => {
     if(letturaInCorso) return letturaInCorso;
@@ -7185,7 +7201,7 @@ ${tabQtaPDF ? `<div class="sec scala">
       // Una lettura lenta (o quella di riserva) arriva quando la dashboard è
       // già stata disegnata vuota: senza ridisegnarla i kit resterebbero
       // caricati in memoria ma invisibili.
-      if(sonoLaPiuRecente()) renderDashboard();
+      if(sonoLaPiuRecente()) { renderDashboard(); apriKitDaLink(); }
     } catch(err) {
       console.error("Cloud load exception:", err);
       if(!sonoLaPiuRecente()) return;
