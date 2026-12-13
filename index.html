@@ -2871,7 +2871,7 @@
             <span id="jsDot" style="width:7px;height:7px;border-radius:50%;background:#ccc;display:inline-block;flex-shrink:0"></span>
             <span id="jsTxt">...</span>
             <span style="opacity:.35">|</span>
-            <span id="buildTxt">build v146</span>
+            <span id="buildTxt">build v147</span>
           </div>
           <button type="button" id="btnAppReload" class="app-reload" title="Aggiorna l'app all'ultima versione" aria-label="Aggiorna l'app">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.3-4.9L4 8"/><path d="M4 3v5h5"/><path d="M4 13a8 8 0 0 0 14.3 4.9L20 16"/><path d="M20 21v-5h-5"/></svg>
@@ -4631,7 +4631,7 @@ if("serviceWorker" in navigator) {
   };
   sbloccaAuthSeIncastrata();
 
-  const BUILD = "v146";
+  const BUILD = "v147";
   const buildTxt = document.getElementById("buildTxt");
   if(buildTxt) buildTxt.textContent = "build " + BUILD;
   // Stessa versione anche in fondo alla dashboard, l'unico punto dove si legge
@@ -5917,6 +5917,10 @@ if("serviceWorker" in navigator) {
   // Ultimo esito del calcolo, condiviso col PDF perché mostri gli stessi
   // numeri che si vedono a schermo.
   let ultimoCalcolo = null;
+  /* Risultato economico del kit, salvato insieme al progetto sul cloud perché
+     l'Order App possa mostrare il margine senza rifare questo calcolo. Si
+     riempie solo qui in calc(), con gli stessi numeri mostrati a schermo. */
+  let ultimoRisultato = null;
 
   /* Margine reale e prezzo per atleta vivevano solo nell'analisi live dello
      step Prezzi. Qui vengono rispecchiati nel Riepilogo — copiati, non
@@ -6048,6 +6052,7 @@ if("serviceWorker" in navigator) {
         if(el) el.textContent = "";
       });
       ultimoCalcolo = null;
+      ultimoRisultato = null;
       kCostAthlete.textContent    = "—";
       kPriceAthlete.textContent   = "—";
       setText("kPriceAthleteNet", "—");
@@ -6174,6 +6179,15 @@ if("serviceWorker" in navigator) {
         : `${dProfit > 0 ? "+" : "−"}${eur(Math.abs(dProfit))} di profitto sul preventivato · ${marginCons >= realMargin ? "+" : "−"}${(Math.abs(marginCons - realMargin) * 100).toFixed(1)} punti`);
       setBox(boxCons, marginCons >= realMargin - 0.0005 ? "good" : "bad");
     }
+
+    const r2 = (n) => Math.round(n * 100) / 100;
+    ultimoRisultato = {
+      v: 1,
+      ricavoNetto: r2(revenueNet), costoTotale: r2(totalCost), utile: r2(profit),
+      margine: Math.round(realMargin * 10000) / 10000,
+      consuntivo: ordine ? { utile: r2(profitCons), margine: Math.round(marginCons * 10000) / 10000 } : null,
+      prezzoUnitario: r2(pricePerAthlete), quantita: qtyBase, ivaApplicata: vatOn, prezzoOfferto: usingOffer,
+    };
 
     /* ─── Prezzo e margine per singola referenza ───
        Il prezzo dell'ordine è uno solo. Attribuire a ogni riga un prezzo
@@ -7283,6 +7297,32 @@ ${tabQtaPDF ? `<div class="sec scala">
     }
     return val;
   });
+  /* Risultato da salvare con il kit aperto: si ricalcola sullo stato a schermo
+     (lo stesso che finisce nel payload). Un errore qui non deve mai impedire
+     il salvataggio: in quel caso il kit si salva senza risultato. */
+  const conRisultato = (p) => {
+    try {
+      calc();
+      return ultimoRisultato ? { ...p, risultato: { ...ultimoRisultato, calcolatoIl: new Date().toISOString() } } : p;
+    } catch(e) { console.error("Risultato non calcolato:", e); return p; }
+  };
+  /* Scritture che non passano dal kit aperto (sincronizzazione con Order App,
+     analisi): il risultato salvato resta solo se i dati economici non sono
+     cambiati, altrimenti si toglie e torna al prossimo salvataggio. Meglio
+     nessun margine che un margine vecchio. */
+  const economia = (x) => {
+    const n = normalizeKit(x || {});
+    delete n.oaQuote; delete n.clientRef; delete n.clientName; delete n.projectName; delete n.stato;
+    return stableJson(n);
+  };
+  const mantieniRisultato = (prev, next) => {
+    try {
+      const { risultato, ...resto } = next;
+      const old = risultato || prev?.risultato;
+      return old && prev && economia(prev) === economia(next) ? { ...resto, risultato: old } : resto;
+    } catch(e) { console.error("Risultato non verificato:", e); const { risultato, ...resto } = next; return resto; }
+  };
+
   // Stessi valori predefiniti di applyPayload, per confrontare un kit salvato
   // con quello che il builder mostra dopo averlo aperto.
   const normalizeKit = (p) => ({
@@ -7441,7 +7481,7 @@ ${tabQtaPDF ? `<div class="sec scala">
     store[name]   = { payload: p, savedAt: Date.now() };
     setStore(store);
 
-    const cloudOk = await saveProjectToCloud(p, name);
+    const cloudOk = await saveProjectToCloud(conRisultato(p), name);
     if(cloudOk){
       // Una volta sul cloud, la copia locale con lo stesso nome è solo un
       // doppione: se resta, la dashboard mostra due righe identiche (una
@@ -11197,6 +11237,7 @@ ${P.steps.map(st => `<tr><td>${st.when}</td><td>${pct(st.pct)}</td><td>${eur(st.
      è nei builder: con una simulazione aperta ci si ferma. */
   const aoSaveKitPayload = async (k, p) => {
     if(k.source === "cloud" && k.cloudId && supabase) {
+      p = mantieniRisultato(cloudProjects.find(x => x.id === k.cloudId)?.data, p);
       const { error } = await supabase.from("projects").update({ data: p }).eq("id", k.cloudId);
       if(error) throw error;
       const row = cloudProjects.find(x => x.id === k.cloudId);
