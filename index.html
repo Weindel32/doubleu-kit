@@ -2871,7 +2871,7 @@
             <span id="jsDot" style="width:7px;height:7px;border-radius:50%;background:#ccc;display:inline-block;flex-shrink:0"></span>
             <span id="jsTxt">...</span>
             <span style="opacity:.35">|</span>
-            <span id="buildTxt">build v147</span>
+            <span id="buildTxt">build v148</span>
           </div>
           <button type="button" id="btnAppReload" class="app-reload" title="Aggiorna l'app all'ultima versione" aria-label="Aggiorna l'app">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.3-4.9L4 8"/><path d="M4 3v5h5"/><path d="M4 13a8 8 0 0 0 14.3 4.9L20 16"/><path d="M20 21v-5h-5"/></svg>
@@ -4631,7 +4631,7 @@ if("serviceWorker" in navigator) {
   };
   sbloccaAuthSeIncastrata();
 
-  const BUILD = "v147";
+  const BUILD = "v148";
   const buildTxt = document.getElementById("buildTxt");
   if(buildTxt) buildTxt.textContent = "build " + BUILD;
   // Stessa versione anche in fondo alla dashboard, l'unico punto dove si legge
@@ -6184,8 +6184,8 @@ if("serviceWorker" in navigator) {
     ultimoRisultato = {
       v: 1,
       ricavoNetto: r2(revenueNet), costoTotale: r2(totalCost), utile: r2(profit),
-      margine: Math.round(realMargin * 10000) / 10000,
-      consuntivo: ordine ? { utile: r2(profitCons), margine: Math.round(marginCons * 10000) / 10000 } : null,
+      margine: Math.round(realMargin * 1e6) / 1e6,
+      consuntivo: ordine ? { utile: r2(profitCons), margine: Math.round(marginCons * 1e6) / 1e6 } : null,
       prezzoUnitario: r2(pricePerAthlete), quantita: qtyBase, ivaApplicata: vatOn, prezzoOfferto: usingOffer,
     };
 
@@ -7208,6 +7208,7 @@ ${tabQtaPDF ? `<div class="sec scala">
       cloudSettingsRow = all.find(p => p.name === CLOUD_SETTINGS_NAME) || cloudSettingsRow;
       cloudProjects = all.filter(p => !SPECIAL_ROW_NAMES.includes(p.name));
       if(typeof oaRefreshQuotes === "function") setTimeout(oaRefreshQuotes, 0);
+      setTimeout(completaRisultati, 1500);
       mergeCatalogFromCloud();
       applyCloudSettings();
       if(cloudProjects.length > 0) toast(`☁ ${cloudProjects.length} kit caricati`, "ok");
@@ -10408,6 +10409,52 @@ ${tabQtaPDF ? `<div class="sec scala">
       // Prezzo minimo di trattativa del kit (IVA come nel builder)
       minPrice: (vatOn ? (variable + staffCost + fixed + ship) / (1 - mMin) * (1 + vatRate) : (variable + staffCost + fixed + ship) / (1 - mMin)) / q,
       ...scen(1), low: scen(0.8) };
+  };
+
+  /* ─── Risultato economico di un kit salvato, senza aprirlo ───
+     Stesso contenuto del risultato scritto al salvataggio dal kit aperto
+     (conRisultato), ma da kitEconomics e kitConsDelta, le funzioni di
+     dashboard e archivio. Serve a completare i kit salvati prima della
+     build v147, che non hanno il risultato e che l'Order App mostra senza
+     margine finché non si risalvano. */
+  const risultatoDaPayload = (p) => {
+    const e = kitEconomics(p);
+    if(!e) return null;
+    const r2 = (n) => Math.round(n * 100) / 100;
+    const r4 = (n) => Math.round(n * 1e6) / 1e6;
+    const ordine = p?.stato === "ordine" || p?.stato === "consegnato";
+    const utileCons = e.profit - kitConsDelta(p);
+    return {
+      v: 1,
+      ricavoNetto: r2(e.revenueNet), costoTotale: r2(e.totalCost), utile: r2(e.profit),
+      margine: r4(e.margin),
+      consuntivo: ordine ? { utile: r2(utileCons), margine: r4(e.revenueNet > 0 ? utileCons / e.revenueNet : 0) } : null,
+      prezzoUnitario: r2(e.price), quantita: e.qty, ivaApplicata: e.vatOn,
+      prezzoOfferto: !!(p?.useOffer && toNum(p?.offerPrice) > 0),
+    };
+  };
+  /* Una volta per apertura dell'app: i kit collegati all'Order App senza
+     risultato lo ricevono. Prima di scrivere si rilegge la riga e si scrive
+     solo se è ancora quella letta (nessun salvataggio nel frattempo); si
+     aggiunge solo "risultato", il resto del kit resta com'è. Un errore
+     qui non tocca niente: il kit resta senza risultato fino al prossimo
+     tentativo. */
+  let risultatiCompletati = false;
+  const completaRisultati = async () => {
+    if(risultatiCompletati || !supabase) return;
+    risultatiCompletati = true;
+    const daFare = cloudProjects.filter(k => k?.id && k.data?.oaQuote?.id && !k.data.risultato && Array.isArray(k.data.items));
+    for(const k of daFare){
+      try {
+        const r = risultatoDaPayload(k.data);
+        if(!r) continue;
+        const { data: ora, error: errLettura } = await supabase.from("projects").select("data").eq("id", k.id).limit(1);
+        if(errLettura || !ora?.[0] || stableJson(ora[0].data) !== stableJson(k.data)) continue;
+        const data = { ...k.data, risultato: { ...r, calcolatoIl: new Date().toISOString() } };
+        const { error } = await supabase.from("projects").update({ data }).eq("id", k.id).select("id");
+        if(!error) k.data = data;
+      } catch(e) { console.warn("Risultato non completato:", k?.name, e); }
+    }
   };
 
   /* Differenza di costo fra consuntivo e preventivato di un kit salvato
