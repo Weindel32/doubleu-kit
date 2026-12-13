@@ -2871,7 +2871,7 @@
             <span id="jsDot" style="width:7px;height:7px;border-radius:50%;background:#ccc;display:inline-block;flex-shrink:0"></span>
             <span id="jsTxt">...</span>
             <span style="opacity:.35">|</span>
-            <span id="buildTxt">build v150</span>
+            <span id="buildTxt">build v151</span>
           </div>
           <button type="button" id="btnAppReload" class="app-reload" title="Aggiorna l'app all'ultima versione" aria-label="Aggiorna l'app">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.3-4.9L4 8"/><path d="M4 3v5h5"/><path d="M4 13a8 8 0 0 0 14.3 4.9L20 16"/><path d="M20 21v-5h-5"/></svg>
@@ -4631,7 +4631,7 @@ if("serviceWorker" in navigator) {
   };
   sbloccaAuthSeIncastrata();
 
-  const BUILD = "v150";
+  const BUILD = "v151";
   const buildTxt = document.getElementById("buildTxt");
   if(buildTxt) buildTxt.textContent = "build " + BUILD;
   // Stessa versione anche in fondo alla dashboard, l'unico punto dove si legge
@@ -6929,7 +6929,7 @@ ${tabQtaPDF ? `<div class="sec scala">
 
   const payload = () => ({
     clientName: clientName.value || "",
-    clientRef: clientRef || null,
+    clientRef: kitRef({ clientName: clientName.value, clientRef }),
     oaQuote: oaQuote || null,
     projectName: projectName.value || "",
     qtyEst: qtyEst.value || "",
@@ -6953,7 +6953,7 @@ ${tabQtaPDF ? `<div class="sec scala">
 
   const applyPayload = (p) => {
     clientName.value  = p.clientName  || "";
-    clientRef         = p.clientRef   || null;
+    clientRef         = kitRef(p);
     oaQuote           = p.oaQuote     || null;
     oaPendingAdd      = null;
     updateClientLink();
@@ -7327,7 +7327,7 @@ ${tabQtaPDF ? `<div class="sec scala">
   // Stessi valori predefiniti di applyPayload, per confrontare un kit salvato
   // con quello che il builder mostra dopo averlo aperto.
   const normalizeKit = (p) => ({
-    clientName: p.clientName || "", clientRef: p.clientRef || null, oaQuote: p.oaQuote || null, projectName: p.projectName || "", qtyEst: p.qtyEst || "",
+    clientName: p.clientName || "", clientRef: kitRef(p), oaQuote: p.oaQuote || null, projectName: p.projectName || "", qtyEst: p.qtyEst || "",
     margin: p.margin ?? "0.50", vat: p.vat ?? "22", discount: p.discount ?? "0", minMargin: p.minMargin ?? "35",
     offerPrice: p.offerPrice ?? "", useOffer: !!p.useOffer,
     priceIncludesVAT: p.priceIncludesVAT !== undefined ? !!p.priceIncludesVAT : true,
@@ -8786,12 +8786,12 @@ ${tabQtaPDF ? `<div class="sec scala">
     // ancora collegato ma con lo stesso nome finisce nello stesso gruppo.
     const byName = new Map();
     list.forEach(k => {
-      const r = resolveRef(k.payload?.clientRef);
+      const r = resolveRef(kitRef(k.payload));
       if(r) { byName.set(normName(r.name), r); byName.set(normName(k.payload?.clientName), r); }
     });
     const map = new Map();
     list.forEach(k => {
-      const r = resolveRef(k.payload?.clientRef) || byName.get(normName(k.payload?.clientName)) || null;
+      const r = resolveRef(kitRef(k.payload)) || byName.get(normName(k.payload?.clientName)) || null;
       const key = r ? r.key : (normName(k.payload?.clientName) || "__senza_cliente__");
       if(!map.has(key)) map.set(key, { key, label: "", kind: null, kits: [] });
       const g = map.get(key);
@@ -8978,6 +8978,17 @@ ${tabQtaPDF ? `<div class="sec scala">
     const covSmall = A.length <= B.length ? ma / A.length : mb / B.length;
     const covBig   = A.length <= B.length ? mb / B.length : ma / A.length;
     return covSmall === 1 ? Math.max(0.8, covBig) : (ma + mb) / (A.length + B.length);
+  };
+  /* Club collegato a un kit, solo se è coerente con il nome cliente scritto
+     nel kit. Un collegamento a un club che non c'entra (Snauwaert legato a
+     CT Acquaviva) non conta: il kit torna "da collegare" e al salvataggio
+     il riferimento sbagliato si toglie. Nomi abbreviati o con varianti
+     (Eco Village → TENNIS ECO VILLAGE) restano collegati. */
+  const kitRef = (p) => {
+    const r = p?.clientRef;
+    if(!r?.id) return null;
+    const cn = String(p.clientName || "").trim();
+    return !cn || nameSim(cn, r.name) >= 0.6 ? r : null;
   };
 
   // Da riferimento salvato nel kit a club attuale in Order App. Una
@@ -9310,7 +9321,7 @@ ${tabQtaPDF ? `<div class="sec scala">
     const map = new Map();
     allSavedKits().forEach(k => {
       const cn = (k.payload.clientName || "").trim();
-      if(!cn || k.payload.clientRef) return;
+      if(!cn || kitRef(k.payload)) return;
       const key = normName(cn);
       if(!map.has(key)) map.set(key, { key, label: cn.replace(/\s+/g, " "), kits: [] });
       map.get(key).kits.push(k);
@@ -10068,7 +10079,7 @@ ${tabQtaPDF ? `<div class="sec scala">
   const obk = { g: null, ref: null, cl: null, kits: [], quotes: [], dest: "new", order: [], upd: [], pop: null };
   let obkLoading = false;
   const obkEl = (id) => document.getElementById(id);
-  const obkCan = (g) => !!(oa && oaEmail && g?.grouped && g.kits.some(k => k.payload?.clientRef?.id));
+  const obkCan = (g) => !!(oa && oaEmail && g?.grouped && g.kits.some(k => kitRef(k.payload)));
   const obkIsOpen = (k) => k.source === "cloud" ? activeCloudId === k.cloudId : (!activeCloudId && currentKitName() === k.name);
   const obkShip = (k) => Math.max(0, toNum(k.payload?.shipCost));
   const obkGross = (ex) => ex.price * (ex.ivaEnabled ? 1 + ex.ivaRate / 100 : 1);
@@ -10230,7 +10241,7 @@ ${tabQtaPDF ? `<div class="sec scala">
     if(!oa || !oaEmail) { toast("Collega Order App da Impostazioni", "warn", 5000); return; }
     const g = dashGroupsCache.find(x => x.key === gkey);
     if(!g) return;
-    const ref = g.kits.map(k => k.payload?.clientRef).find(r => r?.id);
+    const ref = g.kits.map(k => kitRef(k.payload)).find(Boolean);
     if(!ref) { toast("Il club non è collegato all'anagrafica Order App: sceglilo nel kit", "warn", 6000); return; }
     const cl = oaClientFields(ref, g.label);
     obkLoading = true;
@@ -10312,7 +10323,7 @@ ${tabQtaPDF ? `<div class="sec scala">
     // Ogni kit ricorda il suo blocco: da lì si riallinea da solo, come prima
     const now = Date.now(), fails = [];
     for(const x of plan) {
-      const np = { ...x.p, clientRef: x.p.clientRef || obk.ref, oaQuote: {
+      const np = { ...x.p, clientRef: kitRef(x.p) || obk.ref, oaQuote: {
         id, kitName: x.ex.kitName, role: obk.dest === "new" && x.i === 0 ? "main" : "added", hash: oaExportHash(x.ex),
         lines: x.ex.articles.map(a => ({ kbId: a.kbId, description: a.description })),
         createdAt: now + x.i, updatedAt: now + x.i } };
@@ -11517,7 +11528,7 @@ ${P.steps.map(st => `<tr><td>${st.when}</td><td>${pct(st.pct)}</td><td>${eur(st.
      tutti i builder dell'analisi (il primo resta il kit principale) e i
      builder si ricollegano al nuovo numero. */
   const aoRecreateQuote = async (oldId, plan, moves, outside) => {
-    const ref = plan.map(x => x.r.k.payload.clientRef).find(Boolean);
+    const ref = plan.map(x => kitRef(x.r.k.payload)).find(Boolean);
     if(!ref) { toast("I builder non hanno il club dall'anagrafica Order App: sceglilo nel kit", "warn", 6000); return; }
     const ordered = [...plan].sort((a, b) => (a.r.k.payload.oaQuote?.role === "main" ? 0 : 1) - (b.r.k.payload.oaQuote?.role === "main" ? 0 : 1)
       || (a.r.k.payload.oaQuote?.createdAt || 0) - (b.r.k.payload.oaQuote?.createdAt || 0));
