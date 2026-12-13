@@ -2871,7 +2871,7 @@
             <span id="jsDot" style="width:7px;height:7px;border-radius:50%;background:#ccc;display:inline-block;flex-shrink:0"></span>
             <span id="jsTxt">...</span>
             <span style="opacity:.35">|</span>
-            <span id="buildTxt">build v151</span>
+            <span id="buildTxt">build v152</span>
           </div>
           <button type="button" id="btnAppReload" class="app-reload" title="Aggiorna l'app all'ultima versione" aria-label="Aggiorna l'app">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.3-4.9L4 8"/><path d="M4 3v5h5"/><path d="M4 13a8 8 0 0 0 14.3 4.9L20 16"/><path d="M20 21v-5h-5"/></svg>
@@ -4631,7 +4631,7 @@ if("serviceWorker" in navigator) {
   };
   sbloccaAuthSeIncastrata();
 
-  const BUILD = "v151";
+  const BUILD = "v152";
   const buildTxt = document.getElementById("buildTxt");
   if(buildTxt) buildTxt.textContent = "build " + BUILD;
   // Stessa versione anche in fondo alla dashboard, l'unico punto dove si legge
@@ -8934,7 +8934,7 @@ ${tabQtaPDF ? `<div class="sec scala">
      nome; se in Order App il blocco è stato rinominato, per gli articoli che
      il builder ci aveva mandato, purché un solo blocco li contenga. Mai un
      blocco già preso da un altro kit (taken: blocchi o nomi da escludere). */
-  const oaFindTarget = (kits, arts, q, taken = []) => {
+  const oaFindTarget = (kits, arts, q, taken = [], cats0 = []) => {
     const isTaken = (k) => taken.some(t => t === k || (typeof t === "string" && normName(t) === normName(k.name)));
     const free = kits.filter(k => !isTaken(k));
     const byName = free.find(k => k.name === q?.kitName) || free.find(k => normName(k.name) === normName(q?.kitName));
@@ -8943,7 +8943,13 @@ ${tabQtaPDF ? `<div class="sec scala">
     const sent = new Set((q?.lines || []).map(l => normName(l.description)).filter(Boolean));
     if(!sent.size) return null;
     const hits = free.filter(k => (arts || []).some(a => a.kit_id === k.id && sent.has(normName(a.description))));
-    return hits.length === 1 ? hits[0] : null;
+    if(hits.length === 1) return hits[0];
+    if(hits.length > 1) return null;
+    // Rinominati sia il blocco sia gli articoli: l'unico blocco rimasto, se
+    // ha almeno un articolo della stessa categoria del kit.
+    const cats = new Set((cats0 || []).map(normName).filter(Boolean));
+    if(free.length === 1 && cats.size && (arts || []).some(a => a.kit_id === free[0].id && cats.has(normName(a.category)))) return free[0];
+    return null;
   };
   // Nomi dei blocchi che altri kit del builder hanno nello stesso preventivo
   const oaOtherBlocks = (id, own) => allSavedKits()
@@ -9792,20 +9798,43 @@ ${tabQtaPDF ? `<div class="sec scala">
   // Articoli di un kit Order App riscritti dal Kit Builder: quelli già
   // mandati si riconoscono (per kbId o nome) e tengono SP, colori, taglie e
   // note; quelli aggiunti a mano in Order App restano.
+  /* Articoli del blocco dopo un aggiornamento dal Kit Builder: quelli già
+     mandati si riconoscono per nome (attuale o mandato), e tengono SP,
+     colore, taglie e note di Order App. Un articolo rinominato in Order App
+     non ha più quel nome: si riconosce se è l'unico rimasto della stessa
+     categoria (o l'unico rimasto in assoluto) e tiene il nome nuovo, invece
+     di restare come "aggiunto a mano" accanto a un doppione. Gli articoli
+     aggiunti a mano in Order App restano. */
   const oaMergedArticles = (oldArts, ex, sentLines) => {
-    const sentByKb = new Set((sentLines || []).map(l => normName(l.description)));
+    const lines = sentLines || [];
+    const sentByKb = new Set(lines.map(l => normName(l.description)));
     const used = new Set();
     const matchFor = (a) => {
-      const sent = (sentLines || []).find(l => l.kbId === a.kbId);
+      const sent = lines.find(l => l.kbId === a.kbId);
       const names = [sent && normName(sent.description), normName(a.description)].filter(Boolean);
       return oldArts.find(o => !used.has(o.id) && names.includes(normName(o.description))) || null;
     };
-    const out = ex.articles.map(a => {
+    const found = ex.articles.map(a => {
       const m = matchFor(a);
       if(m) used.add(m.id);
-      return oaArticleRow(a, m || {});
+      return m;
     });
-    oldArts.filter(o => !used.has(o.id) && !sentByKb.has(normName(o.description))).forEach(o => out.push(o));
+    // Rinominati: solo articoli già mandati (gli altri in Order App non ci sono mai stati)
+    const free = () => oldArts.filter(o => !used.has(o.id) && !sentByKb.has(normName(o.description)));
+    const renamed = new Set();
+    const waiting = () => ex.articles.map((a, i) => i).filter(i => !found[i] && lines.some(l => l.kbId === ex.articles[i].kbId));
+    waiting().forEach(i => {
+      const same = free().filter(o => normName(o.category) === normName(ex.articles[i].category));
+      if(same.length === 1) { found[i] = same[0]; used.add(same[0].id); renamed.add(i); }
+    });
+    const rest = waiting(), restOld = free();
+    if(rest.length === 1 && restOld.length === 1) { found[rest[0]] = restOld[0]; used.add(restOld[0].id); renamed.add(rest[0]); }
+    const out = ex.articles.map((a, i) => {
+      const row = oaArticleRow(a, found[i] || {});
+      if(renamed.has(i)) row.description = found[i].description;
+      return row;
+    });
+    free().forEach(o => out.push(o));
     return out;
   };
   // Come oaExport, ma da un kit salvato (non quello aperto nel builder)
@@ -9887,27 +9916,14 @@ ${tabQtaPDF ? `<div class="sec scala">
       // Con più kit nel preventivo si aggiorna solo il proprio: mai il primo
       // per ripiego, sarebbe il kit di un altro builder.
       // Gli altri kit del builder legati allo stesso preventivo hanno i loro blocchi.
-      const target = oaFindTarget(kits, arts, oaQuote, oaOtherBlocks(id, oaQuote.kitName));
+      const target = oaFindTarget(kits, arts, oaQuote, oaOtherBlocks(id, oaQuote.kitName), ex.articles.map(a => a.category));
       if(!target && kits.length) {
         toast(`In ${id} non trovo il blocco di questo kit ("${oaQuote.kitName}"): rinominalo come in Kit Builder e riprova`, "warn", 7000);
         throw null;
       }
       const oldArts = arts.filter(a => target && a.kit_id === target.id);
-      const sentByKb = new Set((oaQuote.lines || []).map(l => normName(l.description)));
-      const used = new Set();
-      const matchFor = (a) => {
-        const sent = (oaQuote.lines || []).find(l => l.kbId === a.kbId);
-        const names = [sent && normName(sent.description), normName(a.description)].filter(Boolean);
-        return oldArts.find(o => !used.has(o.id) && names.includes(normName(o.description))) || null;
-      };
-      const newArts = ex.articles.map(a => {
-        const m = matchFor(a);
-        if(m) used.add(m.id);
-        return oaArticleRow(a, m || {});
-      });
       // Articoli aggiunti a mano in Order App (non mandati dal Kit Builder): restano.
-      oldArts.filter(o => !used.has(o.id) && !sentByKb.has(normName(o.description)))
-        .forEach(o => newArts.push(o));
+      const newArts = oaMergedArticles(oldArts, ex, oaQuote.lines);
       const p_kits = kits.map(k => k === target
         ? { ...oaKitRow(k, []), __kb: true, name: k.name || ex.kitName, price: ex.price, quantity: ex.quantity, omaggio: ex.omaggio, articles: oaKitRow(k, newArts).articles }
         : oaKitRow(k, arts.filter(a => a.kit_id === k.id)));
@@ -10352,7 +10368,7 @@ ${tabQtaPDF ? `<div class="sec scala">
           const q = k.payload.oaQuote;
           const ex = oaExportFromPayload(k.payload);
           // Mai il primo kit per ripiego: sarebbe il blocco di un altro kit
-          const target = oaFindTarget(kits, arts, q, [...items.map(y => y.target), ...oaOtherBlocks(id, q.kitName)]);
+          const target = oaFindTarget(kits, arts, q, [...items.map(y => y.target), ...oaOtherBlocks(id, q.kitName)], ex ? ex.articles.map(a => a.category) : []);
           if(!ex) errs.push(`«${variantName(k)}» senza prezzo`);
           else if(!target) errs.push(`in ${id} non trovo il blocco «${q.kitName || variantName(k)}» (rinominato in Order App?)`);
           else items.push({ k, q, ex, target });
