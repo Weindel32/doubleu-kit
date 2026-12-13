@@ -2871,7 +2871,7 @@
             <span id="jsDot" style="width:7px;height:7px;border-radius:50%;background:#ccc;display:inline-block;flex-shrink:0"></span>
             <span id="jsTxt">...</span>
             <span style="opacity:.35">|</span>
-            <span id="buildTxt">build v149</span>
+            <span id="buildTxt">build v150</span>
           </div>
           <button type="button" id="btnAppReload" class="app-reload" title="Aggiorna l'app all'ultima versione" aria-label="Aggiorna l'app">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.3-4.9L4 8"/><path d="M4 3v5h5"/><path d="M4 13a8 8 0 0 0 14.3 4.9L20 16"/><path d="M20 21v-5h-5"/></svg>
@@ -4631,7 +4631,7 @@ if("serviceWorker" in navigator) {
   };
   sbloccaAuthSeIncastrata();
 
-  const BUILD = "v149";
+  const BUILD = "v150";
   const buildTxt = document.getElementById("buildTxt");
   if(buildTxt) buildTxt.textContent = "build " + BUILD;
   // Stessa versione anche in fondo alla dashboard, l'unico punto dove si legge
@@ -9647,9 +9647,78 @@ ${tabQtaPDF ? `<div class="sec scala">
     due_mode: p.due_mode, due_offset_days: p.due_offset_days, paid_date: p.paid_date, paid_date_verified: p.paid_date_verified,
   }));
   const oaNewKitRow = (ex) => ({
-    name: ex.kitName, price: ex.price, quantity: ex.quantity, omaggio: ex.omaggio,
+    __kb: true, name: ex.kitName, price: ex.price, quantity: ex.quantity, omaggio: ex.omaggio,
     discount_type: "percentuale", discount_value: 0, articles: ex.articles.map(a => oaArticleRow(a)),
   });
+
+  /* Modo di prezzo del preventivo in Order App. Vale per tutto il preventivo:
+     se ogni blocco ha un solo articolo va ad "articolo singolo" (nel PDF prezzo
+     unitario × pezzi, niente "kit"); se anche un blocco ha più articoli, a kit.
+     I blocchi restano gli stessi e tengono prezzo, quantità e omaggi anche da
+     kit, così si può passare da un modo all'altro senza perdere niente.
+     Il prezzo che conta: per i blocchi appena scritti dal Kit Builder (__kb)
+     quello del kit; per gli altri quello del modo in cui era il preventivo. */
+  const oaPezzi = (a) => {
+    const ad = a.sizes_adult || {}, kd = a.sizes_kids || {};
+    const n = Object.entries(ad).filter(([k]) => !k.startsWith("__")).reduce((s, [, v]) => s + (toNum(v) || 0), 0)
+      + Object.values(kd).reduce((s, v) => s + (toNum(v) || 0), 0) + (toNum(ad.__uni) || 0);
+    return n > 0 ? n : (toNum(ad.__qty) || 0);
+  };
+  const oaFitMode = (p_order, p_kits) => {
+    const was = p_order.pricing_mode === "singolo" ? "singolo" : "kit";
+    const kitView = (k) => {
+      if(k.__kb || was === "kit") return { price: toNum(k.price), quantity: toNum(k.quantity), omaggio: toNum(k.omaggio) };
+      if(k.articles.length !== 1) return null;
+      const a = k.articles[0];
+      return { price: toNum(a.price), quantity: oaPezzi(a), omaggio: toNum(a.omaggio) };
+    };
+    // Un blocco del Kit Builder con un solo articolo (non tutto in omaggio) sta
+    // bene ad articolo singolo; uno di Order App già ad articolo singolo pure,
+    // con quanti articoli vuole; uno a kit solo se ha un articolo.
+    const singleOk = (k) => k.__kb
+      ? k.articles.length === 1 && !(String(k.articles[0].notes || "") === "Omaggio" && toNum(k.articles[0].omaggio) >= oaPezzi(k.articles[0]))
+      : (was === "singolo" || k.articles.length === 1);
+    const singolo = p_kits.length > 0 && p_kits.every(singleOk);
+    const views = p_kits.map(kitView);
+    if(!singolo && views.some(v => !v)) {
+      const e = new Error("mixed"); e.userMsg = "Il preventivo è ad articolo singolo e ha blocchi con più articoli: un kit con più articoli va in un preventivo a kit."; throw e;
+    }
+    const kits = p_kits.map((k, i) => {
+      const { __kb, ...row } = k;
+      const v = views[i];
+      if(!v || (!__kb && was === "singolo" && singolo)) return row;
+      row.price = v.price; row.quantity = v.quantity || null; row.omaggio = v.omaggio;
+      if(!singolo) return row;
+      if(!__kb && was === "singolo") return row;
+      // Prezzo per pezzo: stesso incasso del kit diviso i pezzi pagati.
+      const a = { ...row.articles[0], sizes_adult: { ...(row.articles[0].sizes_adult || {}) } };
+      const kitPaid = Math.max(0, v.quantity - v.omaggio);
+      const ricavo = v.price * kitPaid;
+      // Senza pezzi l'articolo varrebbe zero: prende la quantità del kit.
+      if(!(oaPezzi(a) > 0)) { a.sizes_adult.__qty = v.quantity || 1; a.omaggio = __kb ? toNum(a.omaggio) : v.omaggio; }
+      else if(__kb && v.omaggio > 0 && kitPaid > 0) {
+        // Kit allo staff in omaggio: pezzi in più, in omaggio sull'articolo.
+        const base = toNum(a.sizes_adult.__qty);
+        const staff = Math.round(v.omaggio * base / kitPaid);
+        a.sizes_adult.__qty = base + staff;
+        a.omaggio = toNum(a.omaggio) + staff;
+      }
+      const paid = oaPezzi(a) - toNum(a.omaggio);
+      a.price = paid > 0 ? Math.round(ricavo / paid * 1e6) / 1e6 : v.price;
+      row.articles = [a];
+      return row;
+    });
+    const order = { ...p_order, pricing_mode: singolo ? "singolo" : "kit" };
+    if(singolo) order.kit_quantity = null;
+    else if(was === "singolo") order.kit_quantity = kits.length === 1 ? kits[0].quantity : null;
+    return { p_order: order, p_kits: kits };
+  };
+  const oaSaveOrder = (p_order, p_kits, p_payments) => {
+    let fit;
+    try { fit = oaFitMode(p_order, p_kits); }
+    catch(e) { if(e?.userMsg) { toast(e.userMsg, "warn", 8000); throw null; } throw e; }
+    return oa.rpc("save_order_atomic", { ...fit, p_payments });
+  };
 
   let oaBusy = false;
   const oaCreateQuote = async () => {
@@ -9690,7 +9759,7 @@ ${tabQtaPDF ? `<div class="sec scala">
         show_total_in_client_pdf: false, order_type: "istituzionale",
       };
       const p_kits = [oaNewKitRow(ex)];
-      const { error } = await oaTimeout(oa.rpc("save_order_atomic", { p_order, p_kits, p_payments: [] }), 15000);
+      const { error } = await oaTimeout(oaSaveOrder(p_order, p_kits, []), 15000);
       if(error) throw error;
       oaQuote = {
         id, kitName: ex.kitName, role: "main", hash: oaExportHash(ex),
@@ -9829,13 +9898,13 @@ ${tabQtaPDF ? `<div class="sec scala">
       oldArts.filter(o => !used.has(o.id) && !sentByKb.has(normName(o.description)))
         .forEach(o => newArts.push(o));
       const p_kits = kits.map(k => k === target
-        ? { ...oaKitRow(k, []), name: k.name || ex.kitName, price: ex.price, quantity: ex.quantity, omaggio: ex.omaggio, articles: oaKitRow(k, newArts).articles }
+        ? { ...oaKitRow(k, []), __kb: true, name: k.name || ex.kitName, price: ex.price, quantity: ex.quantity, omaggio: ex.omaggio, articles: oaKitRow(k, newArts).articles }
         : oaKitRow(k, arts.filter(a => a.kit_id === k.id)));
       if(!target) p_kits.push(oaNewKitRow(ex));
       const p_order = { ...order, iva_enabled: ex.ivaEnabled, iva_rate: ex.ivaRate,
         kit_quantity: kits.length <= 1 ? ex.quantity : order.kit_quantity };
       const p_payments = oaPayRows(pays);
-      const { error } = await oaTimeout(oa.rpc("save_order_atomic", { p_order, p_kits, p_payments }), 15000);
+      const { error } = await oaTimeout(oaSaveOrder(p_order, p_kits, p_payments), 15000);
       if(error) throw error;
       oaQuote = { ...oaQuote, kitName: target?.name || ex.kitName, hash: oaExportHash(ex),
         lines: ex.articles.map(a => ({ kbId: a.kbId, description: a.description })), updatedAt: Date.now() };
@@ -9941,7 +10010,7 @@ ${tabQtaPDF ? `<div class="sec scala">
       }
       const p_kits = [...kits.map(k => oaKitRow(k, arts.filter(a => a.kit_id === k.id))), oaNewKitRow(ex)];
       const p_order = { ...order, show_total_in_client_pdf: false };
-      const { error } = await oaTimeout(oa.rpc("save_order_atomic", { p_order, p_kits, p_payments: oaPayRows(pays) }), 15000);
+      const { error } = await oaTimeout(oaSaveOrder(p_order, p_kits, oaPayRows(pays)), 15000);
       if(error) throw error;
       sent = true;
       oaQuote = {
@@ -10223,7 +10292,7 @@ ${tabQtaPDF ? `<div class="sec scala">
         discount_mode: "nessuno", discount_type: "percentuale", discount_value: 0,
         notes: "", production_notes: "", show_total_in_client_pdf: false, order_type: "istituzionale",
       };
-      const { error } = await oaTimeout(oa.rpc("save_order_atomic", { p_order, p_kits: kitsNew, p_payments: [] }), 15000);
+      const { error } = await oaTimeout(oaSaveOrder(p_order, kitsNew, []), 15000);
       if(error) throw error;
       oaQuoteInfo[id] = { id, status: "PREVENTIVO", lost: false, standby: false, date: p_order.date };
     } else {
@@ -10237,7 +10306,7 @@ ${tabQtaPDF ? `<div class="sec scala">
       if(dup) { toast(`In ${id} c'è già un kit "${dup.ex.kitName}": rinominalo e riprova`, "warn", 7000); throw null; }
       const p_kits = [...kits.map(k => oaKitRow(k, arts.filter(a => a.kit_id === k.id))), ...kitsNew];
       const p_order = { ...order, show_total_in_client_pdf: false, kit_quantity: p_kits.length <= 1 ? order.kit_quantity : null };
-      const { error } = await oaTimeout(oa.rpc("save_order_atomic", { p_order, p_kits, p_payments: oaPayRows(pays) }), 15000);
+      const { error } = await oaTimeout(oaSaveOrder(p_order, p_kits, oaPayRows(pays)), 15000);
       if(error) throw error;
     }
     // Ogni kit ricorda il suo blocco: da lì si riallinea da solo, come prima
@@ -10282,13 +10351,13 @@ ${tabQtaPDF ? `<div class="sec scala">
           const x = items.find(y => y.target === kk);
           if(!x) return oaKitRow(kk, arts.filter(a => a.kit_id === kk.id));
           const newArts = oaMergedArticles(arts.filter(a => a.kit_id === kk.id), x.ex, x.q.lines || []);
-          return { ...oaKitRow(kk, []), name: kk.name || x.ex.kitName, price: x.ex.price, quantity: x.ex.quantity,
+          return { ...oaKitRow(kk, []), __kb: true, name: kk.name || x.ex.kitName, price: x.ex.price, quantity: x.ex.quantity,
             omaggio: x.ex.omaggio, articles: oaKitRow(kk, newArts).articles };
         });
         const ex0 = items[0].ex;
         const p_order = { ...order, iva_enabled: ex0.ivaEnabled, iva_rate: ex0.ivaRate,
           kit_quantity: kits.length <= 1 ? ex0.quantity : order.kit_quantity };
-        const { error } = await oaTimeout(oa.rpc("save_order_atomic", { p_order, p_kits, p_payments: oaPayRows(pays) }), 15000);
+        const { error } = await oaTimeout(oaSaveOrder(p_order, p_kits, oaPayRows(pays)), 15000);
         if(error) throw error;
         const now = Date.now();
         for(const x of items) {
@@ -11403,7 +11472,7 @@ ${P.steps.map(st => `<tr><td>${st.when}</td><td>${pct(st.pct)}</td><td>${eur(st.
         const x = plan.find(y => y.target === k);
         if(!x) return oaKitRow(k, arts.filter(a => a.kit_id === k.id));
         const newArts = oaMergedArticles(x.srcArts, x.ex, x.r.k.payload.oaQuote?.lines || []);
-        return { ...oaKitRow(k, []), name: k.name || x.ex.kitName, price: x.ex.price, quantity: x.ex.quantity, omaggio: x.ex.omaggio, articles: oaKitRow(k, newArts).articles };
+        return { ...oaKitRow(k, []), __kb: true, name: k.name || x.ex.kitName, price: x.ex.price, quantity: x.ex.quantity, omaggio: x.ex.omaggio, articles: oaKitRow(k, newArts).articles };
       });
       ordered.filter(x => !x.target).forEach(x => {
         const row = oaNewKitRow(x.ex);
@@ -11413,7 +11482,7 @@ ${P.steps.map(st => `<tr><td>${st.when}</td><td>${pct(st.pct)}</td><td>${eur(st.
       });
       const p_order = { ...order, iva_enabled: ivaEx.ivaEnabled, iva_rate: ivaEx.ivaRate,
         kit_quantity: p_kits.length <= 1 ? plan[0].ex.quantity : null };
-      const { error } = await oaTimeout(oa.rpc("save_order_atomic", { p_order, p_kits, p_payments: oaPayRows(pays) }), 15000);
+      const { error } = await oaTimeout(oaSaveOrder(p_order, p_kits, oaPayRows(pays)), 15000);
       if(error) throw error;
       for(const oid of others) {
         const { error: de } = await oaTimeout(oa.from("orders").delete().eq("id", oid), 12000);
@@ -11484,7 +11553,7 @@ ${P.steps.map(st => `<tr><td>${st.when}</td><td>${pct(st.pct)}</td><td>${eur(st.
         discount_mode: "nessuno", discount_type: "percentuale", discount_value: 0,
         notes: "", production_notes: "", show_total_in_client_pdf: false, order_type: "istituzionale",
       };
-      const { error } = await oaTimeout(oa.rpc("save_order_atomic", { p_order, p_kits: ordered.map(x => oaNewKitRow(x.ex)), p_payments: [] }), 15000);
+      const { error } = await oaTimeout(oaSaveOrder(p_order, ordered.map(x => oaNewKitRow(x.ex)), []), 15000);
       if(error) throw error;
       const now = Date.now(), cur = currentKitName();
       for(const [i, x] of ordered.entries()) {
