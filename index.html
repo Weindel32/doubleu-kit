@@ -2438,6 +2438,39 @@
       #cmpList .cmp-open { flex: 1; justify-content: center; }
     }
 
+    /* ═══ Archivio ═══ */
+    .ar-head { display: flex; align-items: center; justify-content: space-between; gap: 10px 16px; flex-wrap: wrap; margin-bottom: 12px; }
+    .ar-head input { flex: 0 1 300px; min-width: 200px; margin: 0; }
+    #arList.ar-list { gap: 0; }
+    #arList .ar-row {
+      grid-template-columns: minmax(0, 1fr) 150px 150px 250px; gap: 16px;
+      border: none; border-bottom: 1px solid var(--border); border-radius: 0; padding: 13px 6px; cursor: pointer;
+    }
+    #arList .ar-row:hover { background: var(--surface-2); }
+    #arList .ar-row:first-child { border-top: 2px solid var(--text); }
+    #arList .ar-mrg { text-align: right; }
+    .ar-mrg-val { font-family: var(--display); font-weight: 800; font-size: 18px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .ar-mrg-val span { font-family: var(--font); font-size: 13px; font-weight: 600; color: var(--muted); margin-left: 4px; }
+    .ar-mrg-val.good { color: var(--good); } .ar-mrg-val.warn { color: var(--warn); }
+    .ar-mrg-val.low, .ar-mrg-val.bad { color: var(--bad); }
+    #arList .ar-acts { justify-content: flex-end; align-items: center; gap: 6px; }
+    #arList .ar-reopen { border-color: transparent; background: transparent; color: var(--muted); font-size: 12.5px; padding: 6px 8px; }
+    #arList .ar-reopen:hover { color: var(--text); border-color: var(--border-2); }
+    #arList .ar-open { display: inline-flex; align-items: center; gap: 4px; font-weight: 700; padding: 6px 14px; }
+    #arList .ar-row:hover .ar-open { background: var(--sb-bg); border-color: var(--sb-bg); color: #FFFFFF; }
+    @media (max-width: 1100px) {
+      #arList .ar-row { grid-template-columns: minmax(0, 1fr) 140px 140px; }
+      #arList .ar-acts { grid-column: 1 / -1; }
+    }
+    @media (max-width: 640px) {
+      .ar-head input { flex: 1 1 100%; }
+      #arList .ar-row { grid-template-columns: 1fr 1fr; gap: 8px 12px; padding: 14px 2px; }
+      #arList .ar-id { grid-column: 1 / -1; }
+      #arList .ar-amt { text-align: left; }
+      #arList .ar-acts { justify-content: space-between; }
+      #arList .ar-open { flex: 1; justify-content: center; max-width: 160px; }
+    }
+
     /* Pannello "Analisi live": testata navy, numeri da tabellone */
     .kpi-panel .card { padding: 0 0 16px; overflow: hidden; }
     .kpi-panel .card > .card-title {
@@ -3290,7 +3323,7 @@
             <span id="jsDot" style="width:7px;height:7px;border-radius:50%;background:#ccc;display:inline-block;flex-shrink:0"></span>
             <span id="jsTxt">...</span>
             <span style="opacity:.35">|</span>
-            <span id="buildTxt">build v163</span>
+            <span id="buildTxt">build v164</span>
           </div>
           <button type="button" id="btnAppReload" class="app-reload" title="Aggiorna l'app all'ultima versione" aria-label="Aggiorna l'app">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.3-4.9L4 8"/><path d="M4 3v5h5"/><path d="M4 13a8 8 0 0 0 14.3 4.9L20 16"/><path d="M20 21v-5h-5"/></svg>
@@ -4676,26 +4709,29 @@
             </div>
           </div>
 
-          <div class="dash-kpis">
-            <div class="kpi dk-navy">
-              <div class="lbl">Ordini consegnati</div>
-              <div class="val" id="arCount">—</div>
-              <div class="note">In archivio</div>
+          <div class="dash-kpis an-kpis3">
+            <div class="kpi dk-orange">
+              <div class="lbl">Margine a consuntivo</div>
+              <div class="val" id="arMargin">—</div>
+              <div class="note" id="arMarginNote">Profitto reale ÷ imponibile</div>
             </div>
             <div class="kpi dk-mid">
               <div class="lbl">Fatturato</div>
               <div class="val" id="arGross">—</div>
-              <div class="note">Totale ordini consegnati</div>
+              <div class="note" id="arGrossNote">IVA inclusa, ordini consegnati</div>
             </div>
-            <div class="kpi dk-orange">
-              <div class="lbl">Margine a consuntivo</div>
-              <div class="val" id="arMargin">—</div>
-              <div class="note" id="arMarginNote">Profitto reale ÷ ricavo</div>
+            <div class="kpi dk-light">
+              <div class="lbl">Ordini consegnati</div>
+              <div class="val" id="arCount">—</div>
+              <div class="note" id="arCountNote">In archivio</div>
             </div>
           </div>
 
           <div class="card">
-            <input type="search" id="arSearch" placeholder="Cerca club o kit" autocomplete="off" style="margin-bottom:12px">
+            <div class="ar-head">
+              <div class="card-title" style="margin:0">Ordini chiusi <span class="hint" style="font-weight:400" id="arListCount"></span></div>
+              <input type="search" id="arSearch" placeholder="Cerca club o kit" autocomplete="off">
+            </div>
             <div class="ar-list" id="arList"></div>
           </div>
         </div>
@@ -5072,7 +5108,7 @@ if("serviceWorker" in navigator) {
   };
   sbloccaAuthSeIncastrata();
 
-  const BUILD = "v163";
+  const BUILD = "v164";
   const buildTxt = document.getElementById("buildTxt");
   if(buildTxt) buildTxt.textContent = "build " + BUILD;
   // Stessa versione anche in fondo alla dashboard, l'unico punto dove si legge
@@ -12923,38 +12959,53 @@ ${P.steps.map(st => `<tr><td>${st.when}</td><td>${pct(st.pct)}</td><td>${eur(st.
     const totProf  = conStats.reduce((a, k) => a + k.profitCons, 0);
     const totPrev  = conStats.reduce((a, k) => a + k.stats.profit, 0);
     setText("arCount", String(all.length));
+    const clubs = new Set(all.map(k => String(k.payload?.clientName || "").trim().toLowerCase()).filter(Boolean));
+    setText("arCountNote", all.length ? `${clubs.size} ${clubs.size === 1 ? "club" : "club diversi"}` : "In archivio");
     setText("arGross", conStats.length ? eur(conStats.reduce((a, k) => a + k.stats.invoiceTotal, 0)) : "—");
+    setText("arGrossNote", totNet > 0 ? `Imponibile ${eur(totNet)}` : "IVA inclusa, ordini consegnati");
     setText("arMargin", totNet > 0 ? (totProf / totNet * 100).toFixed(1) + "%" : "—");
-    setText("arMarginNote", totNet > 0 && Math.abs(totProf - totPrev) >= 0.005
-      ? `Preventivato ${(totPrev / totNet * 100).toFixed(1)}% · ${totProf > totPrev ? "+" : "−"}${eur(Math.abs(totProf - totPrev))}`
-      : "Profitto reale ÷ ricavo");
+    setText("arMarginNote", totNet > 0
+      ? `${eur(totProf)} di margine${Math.abs(totProf - totPrev) >= 0.005 ? ` · preventivato ${(totPrev / totNet * 100).toFixed(1)}%` : ""}`
+      : "Profitto reale ÷ imponibile");
 
     const txt = arSearchText.trim().toLowerCase();
     arKitsCache = all.filter(k => !txt
       || k.name.toLowerCase().includes(txt)
       || String(k.payload?.clientName || "").toLowerCase().includes(txt));
 
+    setText("arListCount", txt && all.length ? `· ${arKitsCache.length} di ${all.length}` : "");
+    // Il badge "Consegnato" su ogni riga era ovvio (qui ci sono solo quelli):
+    // al suo posto margine in € e % colorati sullo stato, e gli atleti.
     listEl.innerHTML = arKitsCache.length ? arKitsCache.map((k, i) => {
       const st     = k.stats;
       const club   = (k.payload?.clientName || "").trim();
       const date   = k.date ? new Date(k.date).toLocaleDateString("it-IT") : "—";
       const scarto = st && Math.abs(k.profitCons - st.profit) >= 0.005;
-      return `<div class="ar-row">
-        <div>
-          <div class="dash-kit-name">${esc(k.name)} ${statoBadgeHtml("consegnato")}</div>
-          <div class="dash-kit-sub">${club ? esc(club) + " · " : ""}salvato il ${date}</div>
+      const cls    = st ? (KIT_STATES[kitState(k.marginCons, k.profitCons, st.minMargin, st.target)]?.cls || "") : "";
+      return `<div class="ar-row" data-ar-row="${i}">
+        <div class="ar-id">
+          <div class="dash-kit-name">${esc(k.name)}</div>
+          <div class="dash-kit-sub">${club ? esc(club) + " · " : ""}${st ? `${Math.round(st.qtyBase)} atleti · ` : ""}salvato il ${date}</div>
         </div>
         <div class="ar-amt">${st
           ? `<div class="dash-amt">${eur(st.invoiceTotal)}</div>
-             <div class="dash-amt-sub">margine ${(k.marginCons * 100).toFixed(1)}%${scarto ? ` a consuntivo · prev. ${(st.margin * 100).toFixed(1)}%` : ""}</div>`
+             <div class="dash-amt-sub">IVA incl.</div>`
           : `<span class="dash-amt-none">—</span>`}</div>
+        <div class="ar-mrg">${st
+          ? `<div class="ar-mrg-val ${cls}">${(k.marginCons * 100).toFixed(1)}% <span>${eur(k.profitCons)}</span></div>
+             <div class="dash-amt-sub">${scarto ? `a consuntivo · prev. ${(st.margin * 100).toFixed(1)}%` : "margine"}</div>`
+          : ""}</div>
         <div class="ar-acts">
-          <button type="button" class="secondary" data-ar-open="${i}">Apri</button>
-          <button type="button" class="ghost" data-ar-reopen="${i}" title="Torna fra gli ordini in corso">Riporta a Ordine</button>
+          <button type="button" class="ghost ar-reopen" data-ar-reopen="${i}" title="Torna fra gli ordini in corso">↩ Riporta a Ordine</button>
+          <button type="button" class="secondary ar-open" data-ar-open="${i}">Apri <span aria-hidden="true">›</span></button>
         </div>
       </div>`;
     }).join("") : `<div class="hint">${all.length ? "Nessun ordine consegnato corrisponde alla ricerca." : "Nessun ordine consegnato. Un kit va in Archivio quando lo segni come Consegnato."}</div>`;
 
+    listEl.querySelectorAll("[data-ar-row]").forEach(row => row.addEventListener("click", (e) => {
+      if(e.target.closest("button, a, input")) return;
+      row.querySelector("[data-ar-open]")?.click();
+    }));
     listEl.querySelectorAll("[data-ar-open]").forEach(btn => btn.addEventListener("click", () => {
       const k = arKitsCache[+btn.getAttribute("data-ar-open")];
       if(!k) return;
