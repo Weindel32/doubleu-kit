@@ -2651,6 +2651,35 @@
       .mat-span2 { grid-column: auto; }
     }
 
+    /* ═══ Esportazioni ═══ */
+    .exp-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+    .exp-card { padding-bottom: 8px; }
+    .exp-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; min-height: 36px; }
+    .exp-ctx { padding: 12px 14px; border-radius: 10px; background: var(--surface-2); margin-bottom: 6px; }
+    .exp-ctx-name { font-weight: 800; font-size: 15px; color: var(--text); }
+    .exp-ctx-sub { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+    .exp-ctx-sub:empty { display: none; }
+    .exp-empty { display: none; font-size: 13px; color: var(--muted); padding: 10px 2px 4px; }
+    .exp-card.is-empty .exp-empty { display: block; }
+    .exp-card.is-empty .exp-ctx-name { color: var(--muted); }
+    .exp-card.is-empty .exp-row { opacity: .55; }
+    .exp-line { display: flex; align-items: center; gap: 10px; }
+    #esportazioniView .exp-line select { flex: 1; min-width: 0; margin: 0; }
+    .exp-line-count { font-size: 12.5px; font-weight: 700; color: var(--text-2); white-space: nowrap; }
+    .exp-row { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; gap: 14px; align-items: center; padding: 14px 0; border-bottom: 1px solid var(--border); }
+    .exp-row:last-child { border-bottom: none; }
+    .exp-ico { width: 40px; height: 40px; border-radius: 10px; background: var(--surface-2); color: var(--accent); display: flex; align-items: center; justify-content: center; }
+    .exp-title { font-size: 14px; font-weight: 700; color: var(--text); }
+    .exp-desc { font-size: 12.5px; color: var(--muted); line-height: 1.45; margin-top: 2px; }
+    #esportazioniView .exp-row button { min-width: 118px; justify-content: center; white-space: nowrap; }
+    #esportazioniView .exp-row button:disabled { cursor: not-allowed; }
+    @media (max-width: 1100px) { .exp-grid { grid-template-columns: minmax(0, 1fr); } }
+    @media (max-width: 560px) {
+      .exp-row { grid-template-columns: 36px minmax(0, 1fr); gap: 4px 12px; }
+      .exp-ico { width: 36px; height: 36px; grid-row: 1 / span 2; align-self: start; }
+      #esportazioniView .exp-row button { grid-column: 2; justify-self: start; margin-top: 8px; }
+    }
+
     /* Pannello "Analisi live": testata navy, numeri da tabellone */
     .kpi-panel .card { padding: 0 0 16px; overflow: hidden; }
     .kpi-panel .card > .card-title {
@@ -3503,7 +3532,7 @@
             <span id="jsDot" style="width:7px;height:7px;border-radius:50%;background:#ccc;display:inline-block;flex-shrink:0"></span>
             <span id="jsTxt">...</span>
             <span style="opacity:.35">|</span>
-            <span id="buildTxt">build v167</span>
+            <span id="buildTxt">build v168</span>
           </div>
           <button type="button" id="btnAppReload" class="app-reload" title="Aggiorna l'app all'ultima versione" aria-label="Aggiorna l'app">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.3-4.9L4 8"/><path d="M4 3v5h5"/><path d="M4 13a8 8 0 0 0 14.3 4.9L20 16"/><path d="M20 21v-5h-5"/></svg>
@@ -4920,64 +4949,84 @@
           <div class="dash-header">
             <div>
               <div class="dash-welcome">Esportazioni</div>
-              <div class="dash-sub">Esporta il kit attivo o il listino catalogo in diversi formati.</div>
+              <div class="dash-sub">Il preventivo del kit attivo da mandare al cliente, o il listino del catalogo.</div>
             </div>
           </div>
 
-          <div class="export-grid">
-            <div class="export-card">
-              <div class="export-icon">
-                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <!-- Due blocchi distinti: cosa esce dal kit attivo (e quale kit è)
+               e cosa esce dal catalogo. Prima erano quattro schede uguali
+               senza dire su quale kit agivano. -->
+          <div class="exp-grid">
+            <div class="card exp-card" id="expKitCard">
+              <div class="exp-head">
+                <div class="card-title" style="margin:0">Kit attivo</div>
+                <button class="ghost" id="btnExpGoBuilder" type="button">Apri nel builder →</button>
+              </div>
+              <div class="exp-ctx">
+                <div class="exp-ctx-name" id="expKitName">—</div>
+                <div class="exp-ctx-sub" id="expKitSub"></div>
+              </div>
+              <div class="exp-empty" id="expKitEmpty">Il kit attivo è vuoto: aprine uno dall'Archivio o componilo nel builder, poi torna qui.</div>
+              <div class="exp-rows">
+              <div class="exp-row">
+                <div class="exp-ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
                   <polyline points="6 9 6 2 18 2 18 9"/>
                   <path d="M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2"/>
                   <rect x="6" y="14" width="12" height="8"/>
-                </svg>
+                </svg></div>
+                <div class="exp-txt"><div class="exp-title">Stampa / PDF</div><div class="exp-desc">Il riepilogo completo del kit, dalla finestra di stampa: scegli «Salva come PDF».</div></div>
+                <button class="primary exp-kit-btn" id="btnExportPDF" type="button">Stampa / PDF</button>
               </div>
-              <div class="export-title">Stampa / PDF</div>
-              <div class="export-desc">Genera un PDF del riepilogo completo del kit tramite la finestra di stampa del browser.</div>
-              <button class="primary" id="btnExportPDF">Stampa / Salva PDF</button>
-            </div>
-            <div class="export-card">
-              <div class="export-icon">
-                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <div class="exp-row">
+                <div class="exp-ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
                   <path d="M16 4h2a2 2 0 012 2v14a2 2 0 01-2 2H6a2 2 0 01-2-2V6a2 2 0 012-2h2"/>
                   <rect x="8" y="2" width="8" height="4" rx="1"/>
                   <line x1="9" y1="12" x2="15" y2="12"/>
                   <line x1="9" y1="16" x2="13" y2="16"/>
-                </svg>
+                </svg></div>
+                <div class="exp-txt"><div class="exp-title">Copia riepilogo</div><div class="exp-desc">Il testo del preventivo negli appunti, da incollare in email o WhatsApp.</div></div>
+                <button class="secondary exp-kit-btn" id="btnExportCopy" type="button">Copia</button>
               </div>
-              <div class="export-title">Copia riepilogo</div>
-              <div class="export-desc">Copia il testo del preventivo negli appunti, pronto da incollare in email o documento.</div>
-              <button class="secondary" id="btnExportCopy">Copia negli appunti</button>
-            </div>
-            <div class="export-card">
-              <div class="export-icon">
-                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <div class="exp-row">
+                <div class="exp-ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
                   <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/>
                   <polyline points="14 2 14 8 20 8"/>
                   <line x1="8" y1="13" x2="16" y2="13"/>
                   <line x1="8" y1="17" x2="12" y2="17"/>
-                </svg>
+                </svg></div>
+                <div class="exp-txt"><div class="exp-title">Articoli in CSV</div><div class="exp-desc">Codice, articolo, linea, costi, quantità e subtotale, per Excel o Google Sheets.</div></div>
+                <button class="secondary exp-kit-btn" id="btnExportCSV" type="button">Scarica CSV</button>
               </div>
-              <div class="export-title">Export CSV</div>
-              <div class="export-desc">Scarica la lista articoli del kit come file CSV, importabile in Excel o Google Sheets.</div>
-              <button class="secondary" id="btnExportCSV">Scarica CSV</button>
+              </div>
             </div>
-            <div class="export-card">
-              <div class="export-icon">
-                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+
+            <div class="card exp-card">
+              <div class="exp-head">
+                <div class="card-title" style="margin:0">Listino catalogo</div>
+              </div>
+              <div class="exp-ctx exp-line">
+                <label class="lbl" for="exportCatalogLine" style="margin:0">Linea</label>
+                <select id="exportCatalogLine"></select>
+                <span class="exp-line-count" id="expCatCount"></span>
+              </div>
+              <div class="exp-rows">
+              <div class="exp-row">
+                <div class="exp-ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
                   <path d="M4 19.5A2.5 2.5 0 016.5 17H20"/>
                   <path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/>
-                </svg>
+                </svg></div>
+                <div class="exp-txt"><div class="exp-title">Listino in CSV</div><div class="exp-desc">Codice, nome, tipo, genere, linea, categoria, costo base, extra e totale.</div></div>
+                <button class="secondary" id="btnExportCatalogCSV" type="button">Scarica CSV</button>
               </div>
-              <div class="export-title">Listino catalogo</div>
-              <div class="export-desc">Esporta gli articoli del catalogo (codice, nome, costo), filtrati per linea, in CSV o PDF.</div>
-              <div style="margin-bottom:10px">
-                <select id="exportCatalogLine" style="width:100%"></select>
+              <div class="exp-row">
+                <div class="exp-ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="6 9 6 2 18 2 18 9"/>
+                  <path d="M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2"/>
+                  <rect x="6" y="14" width="12" height="8"/>
+                </svg></div>
+                <div class="exp-txt"><div class="exp-title">Listino in PDF</div><div class="exp-desc">La stessa tabella impaginata, da stampare o salvare in PDF.</div></div>
+                <button class="secondary" id="btnExportCatalogPDF" type="button">Apri PDF</button>
               </div>
-              <div style="display:flex;gap:8px">
-                <button class="secondary" id="btnExportCatalogCSV" style="flex:1">CSV</button>
-                <button class="secondary" id="btnExportCatalogPDF" style="flex:1">PDF</button>
               </div>
             </div>
           </div>
@@ -5288,7 +5337,7 @@ if("serviceWorker" in navigator) {
   };
   sbloccaAuthSeIncastrata();
 
-  const BUILD = "v167";
+  const BUILD = "v168";
   const buildTxt = document.getElementById("buildTxt");
   if(buildTxt) buildTxt.textContent = "build " + BUILD;
   // Stessa versione anche in fondo alla dashboard, l'unico punto dove si legge
@@ -9376,6 +9425,7 @@ ${tabQtaPDF ? `<div class="sec scala">
       costo:        renderCostoView,
       materiali:    renderMateriali,
       impostazioni: renderImpostazioni,
+      esportazioni: () => renderEsportazioni(),
     };
     if(renderFns[view]) renderFns[view]();
   };
@@ -14520,6 +14570,24 @@ ${P.steps.map(st => `<tr><td>${st.when}</td><td>${pct(st.pct)}</td><td>${eur(st.
 
   const _btnAnalisiGoBuilder = document.getElementById("btnAnalisiGoBuilder");
   if(_btnAnalisiGoBuilder) _btnAnalisiGoBuilder.addEventListener("click", () => showView("builder"));
+
+  // Dice su quale kit agiscono gli export, e li spegne se il kit è vuoto
+  const renderEsportazioni = () => {
+    const pname = projectName.value.trim(), cname = clientName.value.trim();
+    const n = items.length;
+    const pezzi = items.reduce((t, it) => t + toNum(it.qty), 0);
+    setText("expKitName", [cname, pname].filter(Boolean).join(" – ") || "Kit senza nome");
+    setText("expKitSub", n ? `${n} articol${n === 1 ? "o" : "i"} · ${pezzi} pezzi` : "");
+    document.getElementById("expKitCard")?.classList.toggle("is-empty", !n);
+    document.querySelectorAll("#expKitCard .exp-kit-btn").forEach(b => { b.disabled = !n; });
+    renderExpCatCount();
+  };
+  const renderExpCatCount = () => {
+    const n = catalogForExport().rows.length;
+    setText("expCatCount", `${n} articol${n === 1 ? "o" : "i"}`);
+  };
+  document.getElementById("exportCatalogLine")?.addEventListener("change", renderExpCatCount);
+  document.getElementById("btnExpGoBuilder")?.addEventListener("click", () => showView("builder"));
 
   const _btnExportPDF = document.getElementById("btnExportPDF");
   if(_btnExportPDF) _btnExportPDF.addEventListener("click", () => printPDF());
