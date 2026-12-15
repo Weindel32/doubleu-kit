@@ -2680,6 +2680,43 @@
       #esportazioniView .exp-row button { grid-column: 2; justify-self: start; margin-top: 8px; }
     }
 
+    /* ═══ Impostazioni ═══ */
+    .set-grid { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 16px; align-items: start; }
+    .set-main, .set-side { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+    .set-card { margin: 0; }
+    #setForm .co-sec { margin: 16px 0 0; padding-bottom: 6px; border-bottom: 1px solid var(--border); }
+    .set-row { display: grid; grid-template-columns: minmax(0, 1fr) 240px; gap: 16px; align-items: center; padding: 11px 0; border-bottom: 1px solid var(--border); }
+    #impostazioniView .set-txt label { display: block; font-size: 14px; font-weight: 700; color: var(--text); text-transform: none; letter-spacing: 0; margin: 0; }
+    .set-desc { font-size: 12.5px; color: var(--muted); margin-top: 2px; line-height: 1.4; }
+    .set-ctl { display: flex; justify-content: flex-end; }
+    #impostazioniView .set-ctl select { margin: 0; width: 100%; }
+    .set-pct { width: 120px; }
+    #impostazioniView .set-pct input { margin: 0; text-align: right; padding-right: 28px; font-weight: 600; font-variant-numeric: tabular-nums; }
+    .set-switch { position: relative; display: inline-block; width: 44px; height: 26px; cursor: pointer; margin: 0; }
+    .set-switch input { position: absolute; opacity: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+    .set-switch span { position: absolute; inset: 0; border-radius: 99px; background: var(--border-2); transition: background .15s; pointer-events: none; }
+    .set-switch span::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #FFFFFF; box-shadow: 0 1px 3px rgba(0,0,0,.2); transition: transform .15s; }
+    .set-switch input:checked + span { background: var(--good); }
+    .set-switch input:checked + span::after { transform: translateX(18px); }
+    .set-switch input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .set-foot { display: flex; align-items: center; justify-content: flex-end; gap: 12px; padding-top: 14px; }
+    .set-dirty { font-size: 12.5px; font-weight: 700; color: #9A4A0C; }
+    #setForm:not(.is-dirty) #btnSaveSettings { opacity: .55; }
+    .set-info-row { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 13px; }
+    .set-info-row:last-child { border-bottom: none; }
+    .set-info-row span { color: var(--muted); }
+    .set-info-row b { color: var(--text); text-align: right; overflow-wrap: anywhere; }
+    .set-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+    .set-btns button { flex: 1 1 auto; justify-content: center; white-space: nowrap; }
+    @media (max-width: 1100px) { .set-grid { grid-template-columns: minmax(0, 1fr); } }
+    @media (max-width: 560px) {
+      .set-row { grid-template-columns: minmax(0, 1fr) auto; gap: 10px; }
+      .set-row:first-of-type .set-ctl, .set-row:has(select) { grid-template-columns: minmax(0, 1fr); }
+      .set-pct { width: 96px; }
+      .set-foot { flex-direction: column; align-items: stretch; }
+      .set-dirty:empty { display: none; }
+    }
+
     /* Pannello "Analisi live": testata navy, numeri da tabellone */
     .kpi-panel .card { padding: 0 0 16px; overflow: hidden; }
     .kpi-panel .card > .card-title {
@@ -3532,7 +3569,7 @@
             <span id="jsDot" style="width:7px;height:7px;border-radius:50%;background:#ccc;display:inline-block;flex-shrink:0"></span>
             <span id="jsTxt">...</span>
             <span style="opacity:.35">|</span>
-            <span id="buildTxt">build v168</span>
+            <span id="buildTxt">build v169</span>
           </div>
           <button type="button" id="btnAppReload" class="app-reload" title="Aggiorna l'app all'ultima versione" aria-label="Aggiorna l'app">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.3-4.9L4 8"/><path d="M4 3v5h5"/><path d="M4 13a8 8 0 0 0 14.3 4.9L20 16"/><path d="M20 21v-5h-5"/></svg>
@@ -5037,23 +5074,22 @@
           <div class="dash-header">
             <div>
               <div class="dash-welcome">Impostazioni</div>
-              <div class="dash-sub">Valori predefiniti per i nuovi preventivi, backup dei dati e stato account.</div>
+              <div class="dash-sub">I valori di partenza dei nuovi preventivi, il collegamento a Order App, backup e stato dell'app.</div>
             </div>
           </div>
 
-          <div class="card" style="margin-bottom:16px" id="oaCard">
-            <div class="card-title">Collegamento Order App</div>
-            <div class="hint" style="margin-bottom:14px">Con Order App collegata, il campo Cliente cerca tra clienti, trattative e Prospect Finder, e ogni kit resta legato al suo club. Si accede con le credenziali di Order App; la password non viene salvata.</div>
-            <div id="oaBox"></div>
-          </div>
-
-          <div class="card" style="margin-bottom:16px">
-            <div class="card-title">Predefiniti nuovi preventivi</div>
-            <div class="hint" style="margin-bottom:14px">Questi valori vengono applicati ogni volta che crei un nuovo preventivo. Il singolo preventivo può sempre modificarli.</div>
-            <div class="row2" style="margin-bottom:12px">
-              <div>
-                <label>Margine target</label>
-                <select id="setMargin">
+          <!-- A sinistra ciò che si tocca (predefiniti, Order App), a destra
+               manutenzione e stato: prima era una colonna unica di cinque
+               schede con lo stesso peso. -->
+          <div class="set-grid">
+            <div class="set-main">
+              <div class="card set-card" id="setForm">
+                <div class="card-title">Predefiniti nuovi preventivi</div>
+                <div class="hint" style="margin:-4px 0 6px">Si applicano a ogni nuovo preventivo; il singolo preventivo può sempre cambiarli.</div>
+                <div class="co-sec">Prezzo e margine</div>
+                <div class="set-row">
+                  <div class="set-txt"><label for="setMargin">Margine target</label><div class="set-desc">Il margine con cui il builder propone il prezzo.</div></div>
+                  <div class="set-ctl"><select id="setMargin">
                   <option value="0.30">Promotional 30%</option>
                   <option value="0.35">Promotional 35%</option>
                   <option value="0.40">Promotional 40%</option>
@@ -5063,71 +5099,74 @@
                   <option value="0.65">Online 65%</option>
                   <option value="0.72">Limited 72%</option>
                   <option value="0.75">Limited Drop 75%</option>
-                </select>
-              </div>
-              <div>
-                <label>Margine minimo accettabile %</label>
-                <input id="setMinMargin" inputmode="decimal" autocomplete="off">
-              </div>
-            </div>
-            <div class="row2" style="margin-bottom:12px">
-              <div>
-                <label>Sconto trattativa %</label>
-                <input id="setDiscount" inputmode="decimal" autocomplete="off">
-              </div>
-              <div>
-                <label>Budget omaggi % del fatturato</label>
-                <input id="setGiftPct" inputmode="decimal" autocomplete="off">
-                <div class="hint">Capi omaggio per lo staff, a costo, su ogni ordine. Mai sotto il margine minimo.</div>
-              </div>
-            </div>
-            <div class="row3" style="margin-bottom:16px">
-              <div>
-                <label>Acconto %</label>
-                <input id="setDeposit" inputmode="decimal" autocomplete="off">
-              </div>
-              <div>
-                <label>Buffer sicurezza %</label>
-                <input id="setBuffer" inputmode="decimal" autocomplete="off">
-              </div>
-              <div>
-                <label>IVA predefinita</label>
-                <div class="toggle">
-                  <input type="checkbox" id="setApplyVAT">
-                  <div>
-                    <div class="toggle-lbl">IVA 22% — Italia</div>
-                    <div class="hint" style="margin:0">OFF → Estero / Reverse charge</div>
-                  </div>
+                </select></div>
+                </div>
+                <div class="set-row">
+                  <div class="set-txt"><label for="setMinMargin">Margine minimo</label><div class="set-desc">Sotto questa soglia il preventivo viene segnalato.</div></div>
+                  <div class="set-ctl"><span class="co-amt set-pct"><input id="setMinMargin" inputmode="decimal" autocomplete="off"><span>%</span></span></div>
+                </div>
+                <div class="set-row">
+                  <div class="set-txt"><label for="setDiscount">Sconto trattativa</label><div class="set-desc">Sconto di partenza sul prezzo proposto.</div></div>
+                  <div class="set-ctl"><span class="co-amt set-pct"><input id="setDiscount" inputmode="decimal" autocomplete="off"><span>%</span></span></div>
+                </div>
+                <div class="co-sec">Incasso</div>
+                <div class="set-row">
+                  <div class="set-txt"><label for="setDeposit">Acconto</label><div class="set-desc">Quota chiesta alla conferma dell'ordine.</div></div>
+                  <div class="set-ctl"><span class="co-amt set-pct"><input id="setDeposit" inputmode="decimal" autocomplete="off"><span>%</span></span></div>
+                </div>
+                <div class="set-row">
+                  <div class="set-txt"><label for="setBuffer">Buffer sicurezza</label><div class="set-desc">Scorta sui costi: alza il prezzo minimo sostenibile.</div></div>
+                  <div class="set-ctl"><span class="co-amt set-pct"><input id="setBuffer" inputmode="decimal" autocomplete="off"><span>%</span></span></div>
+                </div>
+                <div class="co-sec">Omaggi e IVA</div>
+                <div class="set-row">
+                  <div class="set-txt"><label for="setGiftPct">Budget omaggi</label><div class="set-desc">Capi staff a costo, in % del fatturato. Mai sotto il margine minimo.</div></div>
+                  <div class="set-ctl"><span class="co-amt set-pct"><input id="setGiftPct" inputmode="decimal" autocomplete="off"><span>%</span></span></div>
+                </div>
+                <div class="set-row">
+                  <div class="set-txt"><label for="setApplyVAT">IVA 22% — Italia</label><div class="set-desc">Spento: estero / reverse charge.</div></div>
+                  <div class="set-ctl"><label class="set-switch"><input type="checkbox" id="setApplyVAT"><span></span></label></div>
+                </div>
+                <div class="set-foot">
+                  <span class="set-dirty" id="setDirty"></span>
+                  <button class="primary" id="btnSaveSettings" type="button">Salva predefiniti</button>
                 </div>
               </div>
-            </div>
-            <button class="primary" id="btnSaveSettings">Salva predefiniti</button>
-          </div>
 
-          <div class="card" style="margin-bottom:16px">
-            <div class="card-title">Dati &amp; backup</div>
-            <div class="hint" style="margin-bottom:14px">Il backup include kit locali, catalogo articoli e impostazioni. I kit sul cloud sono già al sicuro nel tuo account.</div>
-            <div style="display:flex;gap:8px;flex-wrap:wrap">
-              <button class="secondary" id="btnExportBackup">⬇ Esporta backup</button>
-              <button class="secondary" id="btnImportBackup">⬆ Importa backup</button>
-              <input type="file" id="backupFileInput" accept=".json,application/json" style="display:none">
+              <div class="card set-card" id="oaCard">
+                <div class="card-title">Collegamento Order App</div>
+                <div class="hint" style="margin:-4px 0 14px">Con Order App collegata il campo Cliente cerca tra clienti, trattative e Prospect Finder, e ogni kit resta legato al suo club. Credenziali di Order App; la password non viene salvata.</div>
+                <div id="oaBox"></div>
+              </div>
             </div>
-          </div>
 
-          <div class="card" style="margin-bottom:16px">
-            <div class="card-title">Diagnostica cloud</div>
-            <div class="hint" style="margin-bottom:14px">Serve quando i kit non si caricano: prova la stessa lettura per tre strade diverse e dice quale si blocca. <strong>Ripara</strong> azzera service worker e cache di questo indirizzo (i kit sul cloud non vengono toccati).</div>
-            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">
-              <button class="primary" id="btnDiagnostica">▶ Esegui diagnostica</button>
-              <button class="secondary" id="btnRiparaApp">⟳ Ripara e ricarica</button>
-              <button class="secondary" id="btnCopiaDiagnostica" style="display:none">⧉ Copia esito</button>
+            <div class="set-side">
+              <div class="card set-card">
+                <div class="card-title">Account e stato</div>
+                <div class="set-info" id="settingsInfo"></div>
+              </div>
+
+              <div class="card set-card">
+                <div class="card-title">Dati e backup</div>
+                <div class="hint" style="margin:-4px 0 12px">Kit locali, catalogo e impostazioni in un file. I kit sul cloud sono già al sicuro nel tuo account.</div>
+                <div class="set-btns">
+                  <button class="secondary" id="btnExportBackup" type="button">⬇ Esporta backup</button>
+                  <button class="secondary" id="btnImportBackup" type="button">⬆ Importa backup</button>
+                  <input type="file" id="backupFileInput" accept=".json,application/json" style="display:none">
+                </div>
+              </div>
+
+              <div class="card set-card">
+                <div class="card-title">Diagnostica cloud</div>
+                <div class="hint" style="margin:-4px 0 12px">Se i kit non si caricano: prova la lettura per tre strade e dice quale si blocca. <strong>Ripara</strong> azzera service worker e cache di questo indirizzo (i kit sul cloud non si toccano).</div>
+                <div class="set-btns">
+                  <button class="secondary" id="btnDiagnostica" type="button">▶ Esegui diagnostica</button>
+                  <button class="secondary" id="btnRiparaApp" type="button">⟳ Ripara e ricarica</button>
+                  <button class="secondary" id="btnCopiaDiagnostica" type="button" style="display:none">⧉ Copia esito</button>
+                </div>
+                <pre id="diagnosticaOut" style="display:none;white-space:pre-wrap;word-break:break-word;font-size:12px;line-height:1.5;background:var(--bg-2);border:1px solid var(--border);border-radius:var(--r-sm);padding:12px;margin:12px 0 0"></pre>
+              </div>
             </div>
-            <pre id="diagnosticaOut" style="display:none;white-space:pre-wrap;word-break:break-word;font-size:12px;line-height:1.5;background:var(--bg-2);border:1px solid var(--border);border-radius:var(--r-sm);padding:12px;margin:0"></pre>
-          </div>
-
-          <div class="card">
-            <div class="card-title">Account &amp; stato</div>
-            <table class="dash-table" style="display:table"><tbody id="settingsInfo"></tbody></table>
           </div>
         </div><!-- /impostazioniView -->
 
@@ -5337,7 +5376,7 @@ if("serviceWorker" in navigator) {
   };
   sbloccaAuthSeIncastrata();
 
-  const BUILD = "v168";
+  const BUILD = "v169";
   const buildTxt = document.getElementById("buildTxt");
   if(buildTxt) buildTxt.textContent = "build " + BUILD;
   // Stessa versione anche in fondo alla dashboard, l'unico punto dove si legge
@@ -9033,9 +9072,24 @@ ${tabQtaPDF ? `<div class="sec scala">
         ["Articoli in catalogo", getCatalog().length],
         ["Connessione cloud", supabase ? "✓ Attiva" : "✕ Non disponibile"],
         ["Versione app", document.getElementById("buildTxt")?.textContent || "—"],
-      ].map(([l,v]) => `<tr class="soglia-row"><td>${l}</td><td>${v}</td></tr>`).join("");
+      ].map(([l,v]) => `<div class="set-info-row"><span>${l}</span><b>${v}</b></div>`).join("");
     }
+    setSnapshot = setFormValues();
+    refreshSetDirty();
   };
+
+  // Modifiche non salvate: senza, si cambiava un valore e si usciva
+  // convinti di averlo salvato.
+  const setFormValues = () => ["setMargin","setMinMargin","setDiscount","setDeposit","setBuffer","setGiftPct"]
+    .map(id => document.getElementById(id)?.value ?? "").join("|") + "|" + !!document.getElementById("setApplyVAT")?.checked;
+  let setSnapshot = "";
+  const refreshSetDirty = () => {
+    const dirty = !!setSnapshot && setFormValues() !== setSnapshot;
+    const d = document.getElementById("setDirty");
+    if(d) d.textContent = dirty ? "Modifiche non salvate" : "";
+    document.getElementById("setForm")?.classList.toggle("is-dirty", dirty);
+  };
+  ["input","change"].forEach(ev => document.getElementById("setForm")?.addEventListener(ev, refreshSetDirty));
 
   /* ─── Backup: esporta/importa dati locali ─── */
   const exportBackup = () => {
@@ -14407,6 +14461,8 @@ ${P.steps.map(st => `<tr><td>${st.when}</td><td>${pct(st.pct)}</td><td>${eur(st.
       giftPct:    document.getElementById("setGiftPct").value || "3",
     });
     toast("Predefiniti salvati ✓ — verranno usati per i nuovi preventivi", "ok");
+    setSnapshot = setFormValues();
+    refreshSetDirty();
   });
 
   /* ─── Diagnostica cloud ───
