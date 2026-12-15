@@ -2693,9 +2693,29 @@
     .ao-card-nums strong { display: block; font-size: 17px; margin-top: 2px; font-variant-numeric: tabular-nums; white-space: nowrap; }
     .ao-card-nums strong.good { color: var(--good); } .ao-card-nums strong.warn { color: var(--warn); } .ao-card-nums strong.bad { color: var(--bad); }
     .ao-card-nums small { display: block; font-size: 11.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
-    .ao-card-warn { font-size: 12.5px; font-weight: 600; padding: 7px 10px; border-radius: 8px; background: rgba(232, 124, 43, .12); }
-    .ao-card-act { display: flex; justify-content: flex-end; }
-    .ao-card-act .ghost { font-size: 12px; padding: 4px 10px; color: var(--bad); }
+    /* Lista analisi: barra di stato a sinistra (verde a target, gialla
+       sotto target, rossa sotto il minimo), nota in fondo alla scheda,
+       eliminazione come icona discreta. */
+    .ao-card { box-shadow: inset 3px 0 0 var(--st-c, transparent); }
+    .ao-card.st-good { --st-c: var(--good); }
+    .ao-card.st-warn { --st-c: var(--warn); }
+    .ao-card.st-bad  { --st-c: var(--bad); }
+    .ao-card:hover, .ao-card:focus-visible { box-shadow: inset 3px 0 0 var(--st-c, transparent), 0 4px 16px rgba(0, 29, 57, .08); }
+    .ao-card-head { min-width: 0; }
+    .ao-card-tools { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .ao-card-del {
+      width: 30px; height: 30px; padding: 0; border-radius: 8px; border: 1px solid transparent; background: transparent;
+      color: var(--muted-2, #9AA5B4); display: flex; align-items: center; justify-content: center; cursor: pointer; min-height: 0;
+    }
+    .ao-card-del:hover, .ao-card-del:focus-visible { color: var(--bad); background: var(--bad-bg, rgba(200,40,40,.08)); border-color: var(--bad-bd, rgba(200,40,40,.3)); }
+    .ao-card-nums .ao-low { color: var(--text); }
+    .ao-card-nums span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .ao-card-nums small.ao-tgt { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; }
+    .ao-card-note { margin-top: auto; font-size: 12px; font-weight: 600; color: var(--muted); padding-top: 10px; border-top: 1px dashed var(--border); }
+    .ao-card-note.bad { color: var(--bad); border-top-style: solid; }
+    .ao-card.is-broken { background: var(--surface-2); border-style: dashed; }
+    .ao-card.is-broken .ao-card-name { color: var(--muted); }
+    .ao-card.is-broken .ao-card-note { margin-top: 0; }
     @media (max-width: 700px) {
       .ao-row { grid-template-columns: auto minmax(0, 1fr) auto; }
       .ao-row-st { display: none; }
@@ -3121,7 +3141,7 @@
             <span id="jsDot" style="width:7px;height:7px;border-radius:50%;background:#ccc;display:inline-block;flex-shrink:0"></span>
             <span id="jsTxt">...</span>
             <span style="opacity:.35">|</span>
-            <span id="buildTxt">build v157</span>
+            <span id="buildTxt">build v158</span>
           </div>
           <button type="button" id="btnAppReload" class="app-reload" title="Aggiorna l'app all'ultima versione" aria-label="Aggiorna l'app">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.3-4.9L4 8"/><path d="M4 3v5h5"/><path d="M4 13a8 8 0 0 0 14.3 4.9L20 16"/><path d="M20 21v-5h-5"/></svg>
@@ -4900,7 +4920,7 @@ if("serviceWorker" in navigator) {
   };
   sbloccaAuthSeIncastrata();
 
-  const BUILD = "v157";
+  const BUILD = "v158";
   const buildTxt = document.getElementById("buildTxt");
   if(buildTxt) buildTxt.textContent = "build " + BUILD;
   // Stessa versione anche in fondo alla dashboard, l'unico punto dove si legge
@@ -12061,22 +12081,44 @@ ${P.steps.map(st => `<tr><td>${st.when}</td><td>${pct(st.pct)}</td><td>${eur(st.
       return;
     }
     const pct = (v) => (v * 100).toFixed(1) + "%";
-    box.innerHTML = `<div class="ao-cards">${aoSaved.map((row, i) => {
-      const L = aoLiveSummary(row);
+    const pct0 = (v) => (v * 100).toFixed(0) + "%";
+    /* Schede delle analisi salvate. Il nome è il titolo; sotto solo quando
+       è stata aggiornata e quanti builder ha (il club si ripete solo se il
+       nome non lo contiene già). Fatturato sempre come imponibile, così
+       le schede si confrontano fra loro anche se alcune sono IVA inclusa e
+       altre no. Le analisi senza più club o builder finiscono in fondo,
+       spente, con l'indicazione di ricostruirle. */
+    const trashSvg = `<svg width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h12M8 6V4.5h4V6M6 6l.8 10h6.4L14 6"/></svg>`;
+    const cards = aoSaved.map((row, i) => ({ row, i, L: aoLiveSummary(row) }))
+      .map((c, pos) => ({ ...c, pos, broken: !c.L.S }))
+      .sort((a, b) => (a.broken - b.broken) || (a.pos - b.pos));
+    box.innerHTML = `<div class="ao-cards">${cards.map(({ row, i, L, broken }) => {
       const st = L.S ? (L.S.margin + 5e-4 >= L.S.target ? "good" : L.S.margin + 5e-4 >= L.S.mMin ? "warn" : "bad") : "";
-      return `<div class="ao-card" data-ao-open="${i}" role="button" tabindex="0">
+      const name  = String(row.name || "");
+      const club  = String(row.club_label || "").trim();
+      const showClub = club && !name.toLowerCase().includes(club.toLowerCase());
+      const when  = new Date(row.updated_at || row.created_at).toLocaleDateString("it-IT");
+      const sub   = [showClub ? esc(club) : "", `Aggiornata il ${when}`, `${L.n} builder`].filter(Boolean).join(" · ");
+      const note  = broken
+        ? `<div class="ao-card-note bad">${L.g ? "Nessun builder dell'analisi è ancora disponibile" : "Club non più trovato fra i builder salvati"}${L.missing ? ` · ${L.missing} builder spariti` : ""}: da ricostruire</div>`
+        : (L.changed || L.missing)
+          ? `<div class="ao-card-note">⚠ ${L.changed ? `${L.changed} builder modificat${L.changed === 1 ? "o" : "i"} dopo il salvataggio, numeri ricalcolati` : ""}${L.changed && L.missing ? " · " : ""}${L.missing ? `${L.missing} builder non più trovat${L.missing === 1 ? "o" : "i"}` : ""}</div>`
+          : "";
+      return `<div class="ao-card${broken ? " is-broken" : ` st-${st}`}" data-ao-open="${i}" role="button" tabindex="0">
         <div class="ao-card-top">
-          <div><div class="ao-card-name">${esc(row.name)}</div>
-            <div class="ao-card-sub">${esc(row.club_label || "")} · ${new Date(row.updated_at || row.created_at).toLocaleDateString("it-IT")} · ${L.n} builder</div></div>
-          ${L.simulating ? `<span class="ao-tag">Simulazione</span>` : ""}
+          <div class="ao-card-head"><div class="ao-card-name">${esc(name)}</div>
+            <div class="ao-card-sub">${sub}</div></div>
+          <div class="ao-card-tools">
+            ${L.simulating ? `<span class="ao-tag">Simulazione</span>` : ""}
+            <button type="button" class="ao-card-del" data-ao-del="${i}" title="Elimina analisi" aria-label="Elimina analisi ${esc(name)}">${trashSvg}</button>
+          </div>
         </div>
         ${L.S ? `<div class="ao-card-nums">
-            <div><span>Margine</span><strong class="${st}">${pct(L.S.margin)}</strong><small>${eur(L.S.prof)}</small></div>
-            <div><span>Fatturato</span><strong>${eur(L.S.inv)}</strong><small>${L.S.vatOn ? "IVA incl." : "senza IVA"}</small></div>
-            <div><span>A −20%</span><strong>${pct(L.S.lmargin)}</strong><small>${eur(L.S.lprof)}</small></div>
-          </div>` : `<div class="hint">${L.g ? "Nessun builder dell'analisi è ancora disponibile." : "Club non trovato fra i builder salvati."}</div>`}
-        ${L.changed || L.missing ? `<div class="ao-card-warn">⚠ ${L.changed ? `${L.changed} builder modificat${L.changed === 1 ? "o" : "i"} dopo il salvataggio` : ""}${L.changed && L.missing ? " · " : ""}${L.missing ? `${L.missing} non più trovat${L.missing === 1 ? "o" : "i"}` : ""}</div>` : ""}
-        <div class="ao-card-act"><button type="button" class="ghost" data-ao-del="${i}">Elimina</button></div>
+            <div><span>Margine</span><strong class="${st}">${pct(L.S.margin)}</strong><small>${eur(L.S.prof)}</small><small class="ao-tgt">target ${pct0(L.S.target)}</small></div>
+            <div><span>Imponibile</span><strong>${eur(L.S.rev)}</strong><small>${L.S.vatOn ? `lordo ${eur(L.S.inv)}` : "senza IVA"}</small></div>
+            <div><span title="Margine se il club ordina il 20% di pezzi in meno">Con −20% pezzi</span><strong class="ao-low">${pct(L.S.lmargin)}</strong><small>${eur(L.S.lprof)}</small></div>
+          </div>` : ""}
+        ${note}
       </div>`;
     }).join("")}</div>`;
     box.querySelectorAll("[data-ao-open]").forEach(el => {
