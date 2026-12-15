@@ -2717,6 +2717,65 @@
       .set-dirty:empty { display: none; }
     }
 
+    /* ═══ Guida ═══ */
+    .gd-wrap { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 16px; align-items: start; }
+    .gd-toc { position: sticky; top: 18px; padding: 14px; display: flex; flex-direction: column; gap: 2px; }
+    .gd-toc-ttl { font-size: 10.5px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 0 0 6px 8px; }
+    #guidaView .gd-toc button { background: transparent; border: none; text-align: left; justify-content: flex-start; padding: 7px 8px; border-radius: 8px;
+      font-size: 13px; font-weight: 600; color: var(--text-2); min-height: 0; }
+    #guidaView .gd-toc button:hover { background: var(--surface-2); color: var(--text); }
+    .gd-body { display: flex; flex-direction: column; gap: 16px; min-width: 0; max-width: 860px; }
+    .gd-sec { margin: 0; scroll-margin-top: 16px; }
+    .gd-sec h2 { font-family: var(--display); font-style: italic; font-weight: 800; text-transform: uppercase; font-size: 20px; color: var(--text); margin: 0 0 10px; }
+    .gd-sec h3 { font-size: 15px; font-weight: 800; color: var(--text); margin: 20px 0 6px; }
+    .gd-sec p, .gd-sec li { font-size: 14px; line-height: 1.6; color: var(--text-2); }
+    .gd-sec p { margin: 0 0 10px; }
+    .gd-sec ul, .gd-sec ol { margin: 0 0 10px; padding-left: 20px; }
+    .gd-sec li { margin-bottom: 5px; }
+    .gd-sec b { color: var(--text); }
+    .gd-flow { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; margin: 12px 0 14px; }
+    .gd-flow > div { position: relative; background: var(--surface-2); border-radius: 10px; padding: 10px 12px; }
+    .gd-flow > div:not(:last-child)::after { content: "→"; position: absolute; right: -9px; top: 50%; transform: translateY(-50%); color: var(--muted); font-weight: 800; z-index: 1; }
+    .gd-flow b { display: block; font-size: 13.5px; color: var(--text); }
+    .gd-flow span { font-size: 11.5px; color: var(--muted); }
+    .gd-note { background: var(--surface-2); border-left: 3px solid var(--accent); border-radius: 0 10px 10px 0; padding: 10px 14px; font-size: 13.5px; line-height: 1.55; color: var(--text-2); margin: 10px 0; }
+    .gd-ex { border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; margin: 10px 0 14px; background: var(--surface); }
+    .gd-ex-ttl { font-size: 11px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: #9A4A0C; margin-bottom: 6px; }
+    .gd-ex-foot { font-size: 13px !important; color: var(--muted) !important; margin: 8px 0 0 !important; }
+    .gd-calc, .gd-tbl { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    .gd-calc td { padding: 6px 0; border-bottom: 1px solid var(--border); color: var(--text-2); vertical-align: top; }
+    .gd-calc td:last-child { text-align: right; font-weight: 700; color: var(--text); white-space: nowrap; padding-left: 12px; font-variant-numeric: tabular-nums; }
+    .gd-calc tr:last-child td { border-bottom: none; }
+    .gd-calc tr.sub td { background: var(--surface-2); }
+    .gd-calc tr.sub td:first-child { padding-left: 8px; } .gd-calc tr.sub td:last-child { padding-right: 8px; }
+    .gd-calc tr.tot td { font-weight: 800; color: var(--text); font-size: 14.5px; border-top: 2px solid var(--text); }
+    .gd-tbl th { text-align: left; font-size: 10.5px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); padding: 6px 10px 6px 0; border-bottom: 1px solid var(--border); }
+    .gd-tbl td { padding: 8px 10px 8px 0; border-bottom: 1px solid var(--border); color: var(--text-2); vertical-align: top; line-height: 1.45; }
+    .gd-tbl td:first-child { white-space: nowrap; color: var(--text); font-weight: 600; }
+    .gd-states { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 8px 0 6px; }
+    .gd-states > div { background: var(--surface-2); border-radius: 10px; padding: 9px 12px; font-size: 13px; color: var(--text-2); }
+    .gd-states b { margin-right: 6px; }
+    .gd-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 8px; vertical-align: middle; }
+    .gd-sec details { border-bottom: 1px solid var(--border); padding: 10px 0; }
+    .gd-sec details summary { cursor: pointer; font-size: 14px; font-weight: 700; color: var(--text); list-style: none; }
+    .gd-sec details summary::-webkit-details-marker { display: none; }
+    .gd-sec details summary::before { content: "+"; display: inline-block; width: 18px; color: var(--accent); font-weight: 800; }
+    .gd-sec details[open] summary::before { content: "−"; }
+    .gd-sec details p { margin: 8px 0 2px 18px; }
+    @media (max-width: 1100px) {
+      .gd-wrap { grid-template-columns: minmax(0, 1fr); }
+      .gd-toc { position: static; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .gd-toc-ttl { grid-column: 1 / -1; }
+    }
+    @media (max-width: 640px) {
+      .gd-flow { grid-template-columns: minmax(0, 1fr); }
+      .gd-flow > div:not(:last-child)::after { content: "↓"; right: auto; left: 50%; top: auto; bottom: -13px; transform: translateX(-50%); }
+      .gd-states { grid-template-columns: minmax(0, 1fr); }
+      .gd-tbl td:first-child { white-space: normal; }
+      .gd-toc { grid-template-columns: minmax(0, 1fr); }
+      #impostazioniView .dash-header > button { width: 100%; justify-content: center; }
+    }
+
     /* Pannello "Analisi live": testata navy, numeri da tabellone */
     .kpi-panel .card { padding: 0 0 16px; overflow: hidden; }
     .kpi-panel .card > .card-title {
@@ -3525,6 +3584,14 @@
           Impostazioni
         </a>
 
+        <a class="nav-item" href="javascript:void(0)" data-view="guida">
+          <svg class="nav-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7">
+            <circle cx="10" cy="10" r="7.5"/>
+            <path d="M7.8 7.8a2.3 2.3 0 114 1.5c-.8.6-1.8 1-1.8 2.2M10 14.2v.1"/>
+          </svg>
+          Guida
+        </a>
+
         <div style="flex:1"></div>
 
         <a class="nav-item" href="javascript:void(0)" id="btnLogout" style="color:var(--sb-muted);margin-top:4px">
@@ -3569,7 +3636,7 @@
             <span id="jsDot" style="width:7px;height:7px;border-radius:50%;background:#ccc;display:inline-block;flex-shrink:0"></span>
             <span id="jsTxt">...</span>
             <span style="opacity:.35">|</span>
-            <span id="buildTxt">build v169</span>
+            <span id="buildTxt">build v171</span>
           </div>
           <button type="button" id="btnAppReload" class="app-reload" title="Aggiorna l'app all'ultima versione" aria-label="Aggiorna l'app">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.3-4.9L4 8"/><path d="M4 3v5h5"/><path d="M4 13a8 8 0 0 0 14.3 4.9L20 16"/><path d="M20 21v-5h-5"/></svg>
@@ -5070,12 +5137,299 @@
         </div><!-- /esportazioniView -->
 
         <!-- ── Impostazioni View ── -->
+        <div id="guidaView" style="display:none">
+          <div class="dash-header">
+            <div>
+              <div class="dash-welcome">Guida</div>
+              <div class="dash-sub">Come funziona Kit Builder, sezione per sezione, con un esempio numerico che segue un kit dall'inizio alla fine.</div>
+            </div>
+          </div>
+
+          <div class="gd-wrap">
+            <nav class="gd-toc card" aria-label="Indice della guida">
+              <div class="gd-toc-ttl">Indice</div>
+              <button type="button" data-gto="g-flusso">1. Il flusso in breve</button>
+              <button type="button" data-gto="g-prima">2. Prima di iniziare</button>
+              <button type="button" data-gto="g-builder">3. Costruire un kit</button>
+              <button type="button" data-gto="g-calcolo">4. Come calcola il prezzo</button>
+              <button type="button" data-gto="g-stati">5. Colori e stati</button>
+              <button type="button" data-gto="g-ordine">6. Analisi ordine</button>
+              <button type="button" data-gto="g-catalogo">7. Articoli e costi</button>
+              <button type="button" data-gto="g-materiali">8. Materiali</button>
+              <button type="button" data-gto="g-portafoglio">9. Home, Analytics, Archivio</button>
+              <button type="button" data-gto="g-export">10. Esportazioni</button>
+              <button type="button" data-gto="g-dati">11. Dati, cloud e backup</button>
+              <button type="button" data-gto="g-faq">12. Domande frequenti</button>
+            </nav>
+
+            <div class="gd-body">
+
+              <section class="card gd-sec" id="g-flusso">
+                <h2>1. Il flusso in breve</h2>
+                <p>Kit Builder serve a una cosa: decidere <b>a che prezzo vendere un kit a un club</b> sapendo esattamente quanto ci resta, e seguire quel kit fino alla consegna.</p>
+                <div class="gd-flow">
+                  <div><b>Catalogo</b><span>capi con il loro costo</span></div>
+                  <div><b>Builder</b><span>kit + prezzo + margine</span></div>
+                  <div><b>Preventivo</b><span>salvato e inviato</span></div>
+                  <div><b>Ordine</b><span>il club conferma</span></div>
+                  <div><b>Consegnato</b><span>va in Archivio</span></div>
+                </div>
+                <p>Ogni passaggio vive in una sezione del menu. Il costo di un capo nasce in <b>Articoli</b> (da Production Sheet, dal prezzo d'acquisto o dalla distinta di <b>Costo articolo</b>); il kit si compone nel <b>Kit builder</b>; più kit dello stesso club si sommano in <b>Analisi ordine</b>; <b>Home</b>, <b>Analytics</b> e <b>Archivio</b> danno la vista d'insieme.</p>
+                <div class="gd-note"><b>L'esempio della guida.</b> Seguiamo il <i>DOUBLEU Tennis Club</i>, che vuole un kit per <b>60 atleti</b>: una T-Shirt tecnica e uno Short. Gli stessi numeri tornano in tutte le sezioni.</div>
+              </section>
+
+              <section class="card gd-sec" id="g-prima">
+                <h2>2. Prima di iniziare</h2>
+                <h3>Impostazioni → Predefiniti</h3>
+                <p>Sono i valori con cui parte <b>ogni nuovo preventivo</b>. Il singolo preventivo può sempre cambiarli; cambiarli qui non tocca i kit già salvati.</p>
+                <table class="gd-tbl">
+                  <tr><th>Voce</th><th>Cosa fa</th><th>Esempio</th></tr>
+                  <tr><td>Margine target</td><td>Il margine con cui il builder propone il prezzo</td><td>Club standard 50%</td></tr>
+                  <tr><td>Margine minimo</td><td>Sotto questa soglia il preventivo viene segnalato; definisce anche il prezzo minimo di trattativa</td><td>35%</td></tr>
+                  <tr><td>Sconto trattativa</td><td>Sconto di partenza sul prezzo proposto</td><td>0%</td></tr>
+                  <tr><td>Acconto</td><td>Quota chiesta alla conferma</td><td>60%</td></tr>
+                  <tr><td>Buffer sicurezza</td><td>Scorta sui costi: alza l'acconto minimo e il prezzo minimo sostenibile</td><td>5%</td></tr>
+                  <tr><td>Budget omaggi</td><td>Capi staff a costo, in % del fatturato; mai oltre il margine minimo</td><td>3%</td></tr>
+                  <tr><td>IVA 22%</td><td>Acceso: Italia. Spento: estero / reverse charge</td><td>Acceso</td></tr>
+                </table>
+                <h3>Impostazioni → Order App</h3>
+                <p>Collegando Order App (con le sue credenziali) il campo <b>Cliente</b> del builder cerca tra clienti, trattative e Prospect Finder, e ogni kit resta legato al suo club. Serve anche ad <b>Analisi ordine</b> per allineare l'ordine.</p>
+                <h3>Catalogo pronto</h3>
+                <p>Un kit è affidabile quanto i costi dei suoi capi. Prima di un preventivo importante apri <b>Articoli</b> e controlla la barra «con costo verificato»: gli articoli <b>senza costo</b> entrano nel kit a costo provvisorio (vedi sezione 7).</p>
+              </section>
+
+              <section class="card gd-sec" id="g-builder">
+                <h2>3. Costruire un kit (Kit builder)</h2>
+                <p>Il builder ha tre step. A destra (in basso su telefono) il pannello <b>Analisi live</b> ricalcola tutto a ogni modifica.</p>
+
+                <h3>Step 1 · Articoli</h3>
+                <ul>
+                  <li><b>Cliente e progetto</b>: es. «DOUBLEU Tennis Club» – «Kit Agonisti 2027». Con Order App collegata il cliente si sceglie dall'anagrafica.</li>
+                  <li><b>Quantità stimata</b>: quanti atleti (kit) prevedi. È la base di tutti i «per atleta». Nell'esempio: <b>60</b>.</li>
+                  <li><b>Aggiungi articolo</b>: cerca nel catalogo e scegli il capo; costo base ed extra (stampa/ricamo) arrivano dal catalogo. Ogni riga ha la sua quantità.</li>
+                  <li><b>Kit staff in omaggio</b>: quanti kit completi regali allo staff. Si calcolano a costo, non si fanno pagare al club.</li>
+                  <li><b>Righe omaggio</b>: per omaggi parziali (solo la t-shirt, solo la felpa) marca la riga come omaggio.</li>
+                  <li><b>Costi fissi</b> (setup, grafica) e <b>Spedizione</b>: entrano nel costo totale. Se la spedizione è <b>assorbita</b> la paghi tu e il prezzo non la recupera.</li>
+                </ul>
+                <div class="gd-ex">
+                  <div class="gd-ex-ttl">Esempio · i dati del kit</div>
+                  <table class="gd-calc">
+                    <tr><td>T-Shirt tecnica (base 9,60 + stampa 2,50) × 60</td><td>726,00 €</td></tr>
+                    <tr><td>Short (base 8,00 + stampa 1,50) × 60</td><td>570,00 €</td></tr>
+                    <tr class="sub"><td>Costo capi (21,60 € a kit)</td><td>1.296,00 €</td></tr>
+                    <tr><td>Costi fissi (grafica e impianti)</td><td>150,00 €</td></tr>
+                    <tr><td>Spedizione, addebitata al club</td><td>40,00 €</td></tr>
+                    <tr class="tot"><td>Costo totale</td><td>1.486,00 €</td></tr>
+                  </table>
+                </div>
+
+                <h3>Step 2 · Prezzi</h3>
+                <p>Due modi di arrivare al prezzo:</p>
+                <ul>
+                  <li><b>Dal margine target</b>: scegli il margine, l'app calcola il prezzo per atleta. È il modo normale per fare un preventivo.</li>
+                  <li><b>Dal budget del club</b>: il club ti dice quanto vuole spendere a testa; lo inserisci (IVA inclusa o esclusa) e l'app ti dice che margine ottieni.</li>
+                </ul>
+                <p>Qui trovi anche sconto trattativa, acconto, buffer e IVA del singolo preventivo.</p>
+
+                <h3>Step 3 · Riepilogo</h3>
+                <p>Il conto del kit letto dall'alto in basso: fatturato, costi, profitto e margine colorato secondo lo stato (sezione 5), più acconto e saldo. Da qui <b>salvi</b> il kit e ne scegli lo <b>stato commerciale</b>: Calcolo, Preventivo, Ordine, Consegnato.</p>
+                <div class="gd-note"><b>Calcolo rapido.</b> Dalla Home, «% Calcolo rapido» apre lo stesso motore senza i campi cliente: utile per rispondere al volo «a quanto lo faresti?». Il nome si chiede solo se salvi.</div>
+              </section>
+
+              <section class="card gd-sec" id="g-calcolo">
+                <h2>4. Come calcola il prezzo</h2>
+                <p>Il margine è sempre <b>sul ricavo netto IVA</b>: margine = (ricavo netto − costi) ÷ ricavo netto. Per ottenere il 50% il ricavo netto deve essere il doppio dei costi.</p>
+                <div class="gd-ex">
+                  <div class="gd-ex-ttl">Esempio · prezzo dal margine target 50%</div>
+                  <table class="gd-calc">
+                    <tr><td>Costi da recuperare</td><td>1.486,00 €</td></tr>
+                    <tr><td>Ricavo netto necessario = 1.486 ÷ (1 − 0,50)</td><td>2.972,00 €</td></tr>
+                    <tr><td>Con IVA 22% = 2.972 × 1,22</td><td>3.625,84 €</td></tr>
+                    <tr><td>Per atleta = 3.625,84 ÷ 60</td><td>60,43 €</td></tr>
+                    <tr class="tot"><td>Prezzo proposto (arrotondato all'euro sopra)</td><td>61,00 €</td></tr>
+                    <tr><td>Fatturato 61 × 60 (IVA incl.) → netto 3.660 ÷ 1,22</td><td>3.000,00 €</td></tr>
+                    <tr class="sub"><td>Profitto 3.000 − 1.486 · margine reale</td><td>1.514,00 € · 50,5%</td></tr>
+                  </table>
+                </div>
+                <p>L'arrotondamento è sempre <b>verso l'alto</b> all'euro intero: il margine reale esce quindi uguale o un po' sopra il target.</p>
+
+                <h3>Prezzo minimo di trattativa</h3>
+                <p>È il pavimento: il prezzo che lascia ancora il <b>margine minimo</b>. Sotto quel prezzo non scendere.</p>
+                <div class="gd-ex">
+                  <div class="gd-ex-ttl">Esempio · margine minimo 35%</div>
+                  <table class="gd-calc">
+                    <tr><td>1.486 ÷ (1 − 0,35) = netto minimo</td><td>2.286,15 €</td></tr>
+                    <tr><td>× 1,22 IVA ÷ 60 atleti</td><td>46,49 €</td></tr>
+                  </table>
+                  <p class="gd-ex-foot">Tra 61 € (proposta) e 46,49 € (pavimento) c'è tutto lo spazio di trattativa.</p>
+                </div>
+
+                <h3>Dal budget del club</h3>
+                <div class="gd-ex">
+                  <div class="gd-ex-ttl">Esempio · il club offre 55 € a testa IVA inclusa</div>
+                  <table class="gd-calc">
+                    <tr><td>Fatturato 55 × 60 = 3.300 → netto ÷ 1,22</td><td>2.704,92 €</td></tr>
+                    <tr><td>Profitto 2.704,92 − 1.486</td><td>1.218,92 €</td></tr>
+                    <tr class="tot"><td>Margine</td><td>45,1% · Sotto target</td></tr>
+                  </table>
+                  <p class="gd-ex-foot">Sopra il minimo (35%) ma sotto il target (50%): accettabile, ma lo sai prima di dire sì.</p>
+                </div>
+
+                <h3>Omaggi: quanto ti costa un regalo</h3>
+                <p>Kit staff e righe omaggio <b>entrano nei costi ma non nel prezzo</b>: il prezzo al club non sale per farglieli pagare. Così vedi subito quanto margine ti costano.</p>
+                <div class="gd-ex">
+                  <div class="gd-ex-ttl">Esempio · 4 kit staff in omaggio</div>
+                  <table class="gd-calc">
+                    <tr><td>4 kit × 21,60 € di costo</td><td>86,40 €</td></tr>
+                    <tr><td>Prezzo per atleta</td><td>resta 61,00 €</td></tr>
+                    <tr><td>Costi 1.486 + 86,40</td><td>1.572,40 €</td></tr>
+                    <tr class="tot"><td>Margine 50,5% →</td><td>47,6%</td></tr>
+                  </table>
+                  <p class="gd-ex-foot">Il budget omaggi (3% del fatturato) è un tetto suggerito, ridotto da solo se farebbe scendere sotto il margine minimo. La spedizione <b>assorbita</b> funziona allo stesso modo.</p>
+                </div>
+
+                <h3>Acconto minimo sicuro</h3>
+                <p>L'acconto dovrebbe coprire la produzione: costi × (1 + buffer), più IVA perché quella incassata va versata.</p>
+                <div class="gd-ex">
+                  <table class="gd-calc">
+                    <tr><td>1.486 × 1,05 (buffer 5%) × 1,22</td><td>1.903,57 €</td></tr>
+                    <tr><td>Acconto 60% di 3.660 €</td><td>2.196,00 €</td></tr>
+                    <tr class="tot"><td>Copertura</td><td>✓ l'acconto copre i costi</td></tr>
+                  </table>
+                </div>
+              </section>
+
+              <section class="card gd-sec" id="g-stati">
+                <h2>5. Colori e stati</h2>
+                <h3>Stato del margine</h3>
+                <p>Ovunque compaia un margine (Riepilogo, Home, Analisi ordine, Analytics) il colore dice dove sei rispetto alle tue soglie:</p>
+                <div class="gd-states">
+                  <div><span class="gd-dot" style="background:#0A6E4E"></span><b>A target</b> margine ≥ target</div>
+                  <div><span class="gd-dot" style="background:#8A5A00"></span><b>Sotto target</b> tra minimo e target</div>
+                  <div><span class="gd-dot" style="background:#A93A15"></span><b>Sotto il minimo</b> sotto la soglia minima</div>
+                  <div><span class="gd-dot" style="background:#A93A15"></span><b>In perdita</b> profitto zero o negativo</div>
+                </div>
+                <h3>Stato commerciale del kit</h3>
+                <table class="gd-tbl">
+                  <tr><td><b>Calcolo</b></td><td>Simulazione senza un cliente reale dietro (es. «quanto costerebbe una felpa nuova?»). Tenuta separata nelle statistiche.</td></tr>
+                  <tr><td><b>Preventivo</b></td><td>Inviato a un club, in attesa di risposta. Conta nei «Preventivi aperti» della Home.</td></tr>
+                  <tr><td><b>Ordine</b></td><td>Il club ha confermato. Conta negli «Ordini in corso»; il margine diventa «preventivato».</td></tr>
+                  <tr><td><b>Consegnato</b></td><td>Prodotto e consegnato: esce dalla Home e va in Archivio, ma resta nelle statistiche perché è fatturato vero.</td></tr>
+                </table>
+              </section>
+
+              <section class="card gd-sec" id="g-ordine">
+                <h2>6. Analisi ordine</h2>
+                <p>Un club spesso ordina più kit diversi (agonisti, scuola tennis, staff). <b>Analisi ordine</b> li somma come <b>un ordine unico</b>.</p>
+                <ol>
+                  <li>Scegli il <b>club</b>: compaiono i suoi builder salvati.</li>
+                  <li><b>Spunta</b> quelli che fanno parte dell'ordine.</li>
+                  <li>Leggi il <b>Conto dell'ordine</b>: fatturato, costi, profitto e margine complessivo, colorato per stato.</li>
+                  <li>Se serve <b>simula</b> prezzi e quantità: i builder originali non vengono toccati. «Ripristina prezzi e quantità» torna ai valori dei builder.</li>
+                  <li>Nella sezione <b>Incasso</b> imposti il piano di pagamento (acconto ed eventuali rate fino al saldo) e vedi se ciò che incassi copre i costi di produzione.</li>
+                  <li><b>Salva analisi</b> per ritrovarla nella lista. <b>Allinea Order App</b> riscrive il preventivo in Order App con prezzi, quantità e omaggi dei builder (taglie, colori e righe aggiunte a mano restano) e porta le condizioni nella trattativa. Order App riceve solo quello che è nei builder: con una simulazione aperta l'allineamento si ferma. <b>Stampa / PDF</b> per averlo su carta.</li>
+                </ol>
+                <div class="gd-ex">
+                  <div class="gd-ex-ttl">Esempio</div>
+                  <p class="gd-ex-foot" style="margin:0">DOUBLEU Tennis Club ordina il «Kit Agonisti» (60 × 61 €) e un «Kit Scuola» (120 kit a margine 42%). Analisi ordine mostra il margine <b>medio pesato</b> dei due: se lo Scuola trascina il totale sotto target lo vedi subito, e puoi provare a ritoccarne il prezzo nella simulazione prima di toccare il builder.</p>
+                </div>
+              </section>
+
+              <section class="card gd-sec" id="g-catalogo">
+                <h2>7. Articoli e Costo articolo</h2>
+                <h3>Da dove viene il costo di un capo</h3>
+                <table class="gd-tbl">
+                  <tr><td><b>Production Sheet</b></td><td>La scheda costo con lo stesso codice modello: è la fonte principale. «Da verificare» se c'è qualcosa da controllare.</td></tr>
+                  <tr><td><b>Prezzo d'acquisto</b></td><td>Per i capi comprati finiti (es. linea LS24).</td></tr>
+                  <tr><td><b>Senza costo</b></td><td>Né scheda né prezzo: nel kit entra a costo <b>provvisorio</b>. Va sistemato prima di un preventivo serio.</td></tr>
+                </table>
+                <p>In <b>Articoli</b> la barra «N di M con costo verificato» dice quanto è affidabile il catalogo; il pulsante «X senza costo» filtra solo quelli da sistemare. Ogni riga ha <b>+ Kit</b> (aggiunge al kit attivo), modifica, distinta ed elimina. Il menu <b>Strumenti</b> contiene: aggiorna da Production Sheet, recupera dai kit, importa listino.</p>
+                <h3>Costo articolo (la distinta)</h3>
+                <p>Compone il costo di un capo voce per voce. Le voci del <b>capo</b> (tessuto, taglio, produzione, accessori, etichetta, altro) diventano il <b>costo base</b>; <b>stampa/ricamo</b> resta separata e diventa l'<b>extra</b>, così lo stesso capo si usa con o senza personalizzazione.</p>
+                <div class="gd-ex">
+                  <div class="gd-ex-ttl">Esempio · T-Shirt tecnica</div>
+                  <table class="gd-calc">
+                    <tr><td>Tessuto PL140: 1,10 m × 3,90 €/m</td><td>4,29 €</td></tr>
+                    <tr><td>Taglio · Produzione · Accessori · Etichetta</td><td>0,80 · 3,50 · 0,40 · 0,30</td></tr>
+                    <tr><td>Altro (packaging)</td><td>0,31 €</td></tr>
+                    <tr class="sub"><td>Costo capo → costo base</td><td>9,60 €</td></tr>
+                    <tr><td>Stampa / Ricamo → extra</td><td>2,50 €</td></tr>
+                    <tr class="tot"><td>Costo singolo</td><td>12,10 €</td></tr>
+                  </table>
+                  <p class="gd-ex-foot">Con tessuto e consumo indicati, se domani PL140 passa a 4,20 €/m l'articolo si ricalcola da solo (sezione 8).</p>
+                </div>
+              </section>
+
+              <section class="card gd-sec" id="g-materiali">
+                <h2>8. Materiali</h2>
+                <p>L'anagrafica tessuti, <b>condivisa con Production Sheet</b>. Il <b>codice</b> (fibra + grammatura, es. COT330) è il riferimento stabile: puoi rinominare un tessuto senza rompere gli articoli che lo usano. La colonna «Usato in» dice quanti articoli lo usano.</p>
+                <h3>Tessuti venduti a peso</h3>
+                <p>Se il fornitore vende al kg, inserisci peso da scheda tecnica e prezzo al kg: l'app ricava il costo al metro e la grammatura commerciale.</p>
+                <div class="gd-ex">
+                  <div class="gd-ex-ttl">Esempio · COT330 Diego Felpa</div>
+                  <table class="gd-calc">
+                    <tr><td>Peso 594 g/m lineare, altezza 180 cm</td><td></td></tr>
+                    <tr><td>Grammatura commerciale = 594 ÷ 1,80</td><td>330 g/m²</td></tr>
+                    <tr class="tot"><td>Costo al metro = 594 ÷ 1000 × 9,50 €/kg</td><td>5,64 €/m</td></tr>
+                  </table>
+                </div>
+                <div class="gd-note"><b>Cambio prezzo.</b> Salvando un nuovo prezzo da qui, gli articoli del catalogo che usano quel tessuto (con consumo indicato) vengono <b>ricalcolati subito</b>. I kit già salvati <b>non cambiano</b>: un preventivo resta al prezzo di quando l'hai fatto. Il tasto «Aggiorna» rilegge solo l'elenco dal cloud.</div>
+              </section>
+
+              <section class="card gd-sec" id="g-portafoglio">
+                <h2>9. Home, Analytics, Archivio</h2>
+                <h3>Home</h3>
+                <p>Quattro numeri: <b>Preventivi aperti</b>, <b>Ordini in corso</b>, <b>Margine del portafoglio</b> e <b>Da rivedere</b> (preventivi e ordini sotto il margine minimo o in perdita; quelli solo sotto target sono contati a parte). Sotto, la tabella dei kit: clic su una riga per aprirlo. Il bollino «solo su questo dispositivo» segnala kit non ancora sul cloud.</p>
+                <h3>Analytics</h3>
+                <p><b>Articoli &amp; linee</b>: cosa pesa e cosa rende sommando tutti i kit (linea più e meno redditizia, articoli più usati). <b>Confronto kit</b>: i kit affiancati con margine e stato. Il filtro in alto separa ordini, preventivi e calcoli: sommare preventivi mai chiusi agli ordini falserebbe i numeri.</p>
+                <div class="gd-note">Il margine per articolo è una <b>stima</b>: dentro un kit il prezzo non è diviso capo per capo, quindi si assume lo stesso ricarico % su tutte le righe.</div>
+                <h3>Archivio</h3>
+                <p>Gli ordini <b>consegnati</b>: fuori dalla Home ma sempre conteggiati nelle statistiche. Da qui puoi riaprirli.</p>
+              </section>
+
+              <section class="card gd-sec" id="g-export">
+                <h2>10. Esportazioni</h2>
+                <p>Lavorano sul <b>kit attivo</b>, cioè quello aperto nel builder, il cui nome compare in cima alla pagina:</p>
+                <ul>
+                  <li><b>Stampa / PDF</b>: il riepilogo completo; nella finestra di stampa scegli «Salva come PDF».</li>
+                  <li><b>Copia riepilogo</b>: il testo del preventivo negli appunti, da incollare in email o WhatsApp.</li>
+                  <li><b>Articoli in CSV</b>: le righe del kit per Excel o Google Sheets.</li>
+                </ul>
+                <p><b>Listino catalogo</b>: scegli la linea (o tutte) ed esporta codice, nome, costo base, extra e totale in CSV o PDF.</p>
+              </section>
+
+              <section class="card gd-sec" id="g-dati">
+                <h2>11. Dati, cloud e backup</h2>
+                <ul>
+                  <li><b>Cloud</b>: i kit salvati vanno nel tuo account e li ritrovi su ogni dispositivo. Il catalogo si sincronizza da solo, e gli articoli con codice arrivano anche in Order App.</li>
+                  <li><b>Solo su questo dispositivo</b>: kit che non sono (ancora) sul cloud. Se il cloud non era raggiungibile al salvataggio, riaprili e salvali di nuovo.</li>
+                  <li><b>Backup</b> (Impostazioni): un file con kit locali, catalogo e impostazioni. Utile prima di cambiare telefono.</li>
+                  <li><b>Diagnostica cloud</b>: se i kit non si caricano, dice quale passaggio si blocca. «Ripara e ricarica» azzera cache e service worker senza toccare i dati sul cloud.</li>
+                  <li><b>Aggiorna</b> (tasto arancio in alto): carica l'ultima versione dell'app. Il numero «build» accanto indica la versione in uso.</li>
+                </ul>
+              </section>
+
+              <section class="card gd-sec" id="g-faq">
+                <h2>12. Domande frequenti</h2>
+                <details><summary>Ho cambiato il margine target nelle Impostazioni ma i miei preventivi non cambiano.</summary><p>È voluto: i predefiniti valgono solo per i <b>nuovi</b> preventivi. Per cambiare un kit esistente aprilo e modifica il margine nello step Prezzi.</p></details>
+                <details><summary>Perché il prezzo proposto è un po' più alto del calcolo?</summary><p>Il prezzo per atleta viene arrotondato all'euro intero <b>verso l'alto</b> (60,43 → 61,00 €). Il margine reale quindi esce leggermente sopra il target.</p></details>
+                <details><summary>Ho aggiunto omaggi e il prezzo non è salito: è un errore?</summary><p>No. Gli omaggi sono un costo tuo, non del club: entrano nei costi e abbassano il margine, ma non alzano il prezzo. Così vedi quanto ti costa il regalo.</p></details>
+                <details><summary>Un articolo dice «senza scheda costo»: cosa succede se lo uso?</summary><p>Entra nel kit a costo provvisorio, quindi margine e prezzo di quel kit non sono affidabili. Crea la scheda costo in Production Sheet (o inserisci il prezzo d'acquisto) e poi «Aggiorna da Production Sheet» dal menu Strumenti di Articoli.</p></details>
+                <details><summary>Ho aggiornato il prezzo di un tessuto: i preventivi già inviati cambiano?</summary><p>No. Si ricalcolano gli articoli del catalogo, non i kit salvati: un preventivo resta al prezzo con cui l'hai fatto.</p></details>
+                <details><summary>Qual è la differenza tra prezzo minimo di trattativa e prezzo minimo sostenibile?</summary><p>Il <b>minimo di trattativa</b> lascia ancora il margine minimo (es. 35%): sotto quello non conviene vendere. Il <b>minimo sostenibile</b> copre solo i costi più il buffer, a margine praticamente zero: è il limite assoluto.</p></details>
+                <details><summary>Non vedo un kit che ho salvato su un altro dispositivo.</summary><p>Guarda l'indicatore accanto al numero di build in alto: se il cloud non è collegato, i kit degli altri dispositivi non arrivano (in Impostazioni → Diagnostica cloud trovi il motivo). Se sull'altro dispositivo il kit era «solo su questo dispositivo», va salvato di nuovo da lì quando c'è connessione.</p></details>
+              </section>
+            </div>
+          </div>
+        </div><!-- /guidaView -->
+
         <div id="impostazioniView" style="display:none">
           <div class="dash-header">
             <div>
               <div class="dash-welcome">Impostazioni</div>
               <div class="dash-sub">I valori di partenza dei nuovi preventivi, il collegamento a Order App, backup e stato dell'app.</div>
             </div>
+            <button class="secondary" id="btnOpenGuida" type="button">? Guida dell'app</button>
           </div>
 
           <!-- A sinistra ciò che si tocca (predefiniti, Order App), a destra
@@ -5376,7 +5730,7 @@ if("serviceWorker" in navigator) {
   };
   sbloccaAuthSeIncastrata();
 
-  const BUILD = "v169";
+  const BUILD = "v171";
   const buildTxt = document.getElementById("buildTxt");
   if(buildTxt) buildTxt.textContent = "build " + BUILD;
   // Stessa versione anche in fondo alla dashboard, l'unico punto dove si legge
@@ -9444,7 +9798,7 @@ ${tabQtaPDF ? `<div class="sec scala">
   const VIEW_TITLES = {
     dashboard:"Dashboard", builder:"Kit builder", archivio:"Archivio",
     analisi:"Analytics", ordine:"Analisi ordine", articoli:"Articoli", costo:"Costo articolo", materiali:"Materiali",
-    esportazioni:"Esportazioni", impostazioni:"Impostazioni"
+    esportazioni:"Esportazioni", impostazioni:"Impostazioni", guida:"Guida"
   };
   const ALL_VIEWS = Object.keys(VIEW_TITLES);
 
@@ -14644,6 +14998,10 @@ ${P.steps.map(st => `<tr><td>${st.when}</td><td>${pct(st.pct)}</td><td>${eur(st.
   };
   document.getElementById("exportCatalogLine")?.addEventListener("change", renderExpCatCount);
   document.getElementById("btnExpGoBuilder")?.addEventListener("click", () => showView("builder"));
+  document.getElementById("btnOpenGuida")?.addEventListener("click", () => showView("guida"));
+  // Indice della guida: scorre alla sezione (gli href con # non vanno con il routing a viste)
+  document.querySelectorAll("#guidaView [data-gto]").forEach(b => b.addEventListener("click", () =>
+    document.getElementById(b.getAttribute("data-gto"))?.scrollIntoView({ behavior:"smooth", block:"start" })));
 
   const _btnExportPDF = document.getElementById("btnExportPDF");
   if(_btnExportPDF) _btnExportPDF.addEventListener("click", () => printPDF());
