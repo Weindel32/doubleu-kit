@@ -2871,7 +2871,7 @@
             <span id="jsDot" style="width:7px;height:7px;border-radius:50%;background:#ccc;display:inline-block;flex-shrink:0"></span>
             <span id="jsTxt">...</span>
             <span style="opacity:.35">|</span>
-            <span id="buildTxt">build v152</span>
+            <span id="buildTxt">build v153</span>
           </div>
           <button type="button" id="btnAppReload" class="app-reload" title="Aggiorna l'app all'ultima versione" aria-label="Aggiorna l'app">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.3-4.9L4 8"/><path d="M4 3v5h5"/><path d="M4 13a8 8 0 0 0 14.3 4.9L20 16"/><path d="M20 21v-5h-5"/></svg>
@@ -4631,7 +4631,7 @@ if("serviceWorker" in navigator) {
   };
   sbloccaAuthSeIncastrata();
 
-  const BUILD = "v152";
+  const BUILD = "v153";
   const buildTxt = document.getElementById("buildTxt");
   if(buildTxt) buildTxt.textContent = "build " + BUILD;
   // Stessa versione anche in fondo alla dashboard, l'unico punto dove si legge
@@ -8076,8 +8076,65 @@ ${tabQtaPDF ? `<div class="sec scala">
     try { return localStorage.getItem(CATALOG_MIGRATION_KEY) !== "1"; } catch(e){ return false; }
   };
 
+  /* ─── Catalogo condiviso con Order App ───
+     Order App cerca il codice di un articolo in una lista fissa nel suo
+     codice più la tabella products, che scrive Kit Builder: gli articoli del
+     catalogo con un codice ci vanno tutti, con descrizione e categoria come
+     in Order App. Si riscrive l'intera tabella (righe nuove, cambiate e
+     tolte) a ogni modifica del catalogo e al collegamento, se è cambiato
+     qualcosa dall'ultimo invio. Una riga per articolo: lo stesso codice può
+     avere più articoli (LS6554 Bianca e Colorata, costi diversi). */
+  const OA_PRODUCTS_KEY = "doubleu_oa_products_hash";
+  /* Finché il catalogo del cloud non è arrivato, quello locale può essere
+     vecchio o vuoto (iOS svuota lo storage): mandarlo toglierebbe da Order App
+     articoli che esistono. Si aspetta il merge, che poi rilancia l'invio. */
+  let catalogDalCloud = false;
+  const oaProductRows = () => getCatalog()
+    .filter(a => a?.id && String(a.code || "").trim())
+    .map(a => {
+      const linee = artLines(a);
+      const label = catalogLabel(a);
+      return {
+        id: String(a.id),
+        code: String(a.code).trim(),
+        description: label,
+        category: oaCategoryOf({ article: label, tipo: a.tipo || "", line: linee[0], categoria: artCat(a) }),
+        line: linee.includes("LS24") ? "LS24" : oaLineOf({ line: linee[0] }),
+      };
+    });
+  let oaProductsTimer = null, oaProductsBusy = false;
+  const oaSyncProducts = async () => {
+    if(!oa || !oaEmail || !catalogDalCloud) return;
+    if(oaProductsBusy) { oaSyncProductsSoon(); return; }
+    const rows = oaProductRows();
+    if(!rows.length) return;   // un catalogo vuoto non svuota Order App
+    const hash = oaEmail + "|" + JSON.stringify(rows);
+    if(localStorage.getItem(OA_PRODUCTS_KEY) === hash) return;
+    oaProductsBusy = true;
+    try {
+      const now = new Date().toISOString();
+      const up = await oaTimeout(oa.from("products").upsert(rows.map(r => ({ ...r, updated_at: now }))), 15000);
+      if(up.error) throw up.error;
+      const { data, error } = await oaTimeout(oa.from("products").select("id"), 12000);
+      if(error) throw error;
+      const keep = new Set(rows.map(r => r.id));
+      const stale = (data || []).map(r => r.id).filter(id => !keep.has(id));
+      if(stale.length) {
+        const { error: delErr } = await oaTimeout(oa.from("products").delete().in("id", stale), 12000);
+        if(delErr) throw delErr;
+      }
+      try { localStorage.setItem(OA_PRODUCTS_KEY, hash); } catch(e) {}
+    } catch(e) {
+      console.error("Catalogo verso Order App:", e);
+    } finally {
+      oaProductsBusy = false;
+    }
+  };
+  const oaSyncProductsSoon = () => { clearTimeout(oaProductsTimer); oaProductsTimer = setTimeout(oaSyncProducts, 1500); };
+
   // Unione catalogo cloud + locale per nome (il locale, se presente, vince)
   const mergeCatalogFromCloud = () => {
+    catalogDalCloud = true;   // da qui il catalogo è completo: si può mandare a Order App
     const cloudRaw   = Array.isArray(cloudCatalogRow?.data?.items) ? cloudCatalogRow.data.items : [];
     const cloudDead  = Array.isArray(cloudCatalogRow?.data?.deleted) ? cloudCatalogRow.data.deleted : [];
     const dead       = mergeDeleted(getDeletedCatalog(), cloudDead);
@@ -8101,6 +8158,7 @@ ${tabQtaPDF ? `<div class="sec scala">
         localStorage.setItem(CATALOG_MIGRATION_KEY, "1");
       } catch(e) {}
       if(cloudIndietro) syncCatalogToCloud();
+      oaSyncProductsSoon();
       renderArticoli();
       return; // niente merge: il cloud è la verità
     }
@@ -8128,6 +8186,7 @@ ${tabQtaPDF ? `<div class="sec scala">
     const merged = [...byKey.values()];
     try { localStorage.setItem(CATALOG_KEY, JSON.stringify(merged)); } catch(e) {}
     if(merged.length !== cloudItems.length || cloudIndietro) syncCatalogToCloud();
+    oaSyncProductsSoon();
   };
 
   /* ─── Impostazioni (predefiniti nuovi preventivi) ─── */
@@ -9061,6 +9120,7 @@ ${tabQtaPDF ? `<div class="sec scala">
       oaClients   = c.data || [];
       oaProspects = p.data || [];
       setTimeout(oaRefreshQuotes, 0);
+      oaSyncProductsSoon();
     } catch(e) {
       console.error("Order App load:", e);
       if(!oaEmail) oaEmail = oaStoredEmail();
@@ -12731,6 +12791,7 @@ ${P.steps.map(st => `<tr><td>${st.when}</td><td>${pct(st.pct)}</td><td>${eur(st.
   const setCatalog = (arr) => {
     try { localStorage.setItem(CATALOG_KEY, JSON.stringify(arr)); } catch(e) {}
     syncCatalogToCloud(); // fire-and-forget: il catalogo sopravvive ai wipe di iOS
+    oaSyncProductsSoon(); // e Order App trova i codici nuovi
   };
 
   // Linee aperte nella pagina Articoli: si parte sempre tutto chiuso quando si
