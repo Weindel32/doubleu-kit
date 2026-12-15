@@ -10,7 +10,7 @@
 
 // Da tenere allineato a BUILD in index.html: cambiando nome, l'activate qui
 // sotto elimina la cache precedente e la copia locale viene riscaricata.
-const CACHE = "doubleu-kit-v171";
+const CACHE = "doubleu-kit-v172";
 
 const SHELL = [
   "./",
@@ -20,13 +20,16 @@ const SHELL = [
   "./icon-192.png",
   "./icon-512.png",
   "./icon-1254.png",
+  // La libreria Supabase servita dal sito: senza, offline o con i CDN
+  // bloccati non si supera la schermata di accesso.
+  "./vendor/supabase-js-2.49.4.js",
 ];
 
 // La libreria Supabase arriva da CDN a ogni avvio: senza una copia locale,
 // niente rete significa non superare nemmeno la schermata di accesso.
 const VENDOR = [
   "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js",
-  "https://unpkg.com/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js",
+  "https://unpkg.com/@supabase/supabase-js@2.49.4/dist/umd/supabase.js",
 ];
 
 self.addEventListener("install", (event) => {
