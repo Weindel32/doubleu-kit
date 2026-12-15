@@ -2551,6 +2551,57 @@
       .content-area .cat-add { min-height: 36px; }
     }
 
+    /* ═══ Costo articolo ═══ */
+    .co-head-acts { display: flex; gap: 8px; align-items: center; }
+    .co-head-acts select { min-width: 220px; margin: 0; }
+    .co-head-acts button { white-space: nowrap; }
+    .co-sec { font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 4px 0 2px; }
+    .co-sec + .co-rows { margin-bottom: 14px; }
+    .co-rows { border-top: 1px solid var(--border); }
+    .co-row {
+      display: grid; grid-template-columns: minmax(0, 1fr) 130px 44px; gap: 12px; align-items: center;
+      padding: 9px 0; border-bottom: 1px solid var(--border);
+    }
+    .co-lbl, #costoView .co-lbl label { font-size: 14px; font-weight: 600; color: var(--text); margin: 0; text-transform: none; letter-spacing: 0; }
+    .co-lbl .hint { margin-top: 3px; font-weight: 400; }
+    .co-lbl small { font-size: 11.5px; font-weight: 500; color: var(--muted); margin-left: 6px; }
+    .co-amt { position: relative; display: block; }
+    #costoView .co-amt input { margin: 0; text-align: right; padding-right: 26px; font-variant-numeric: tabular-nums; font-weight: 600; }
+    .co-amt > span { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); font-size: 13px; color: var(--muted); pointer-events: none; }
+    .co-pct { font-size: 12px; font-weight: 700; color: var(--muted); text-align: right; font-variant-numeric: tabular-nums; }
+    .co-tess { display: flex; gap: 8px; margin-top: 6px; }
+    #costoView .co-tess select { flex: 1; min-width: 0; margin: 0; font-weight: 500; }
+    .co-cons { position: relative; width: 96px; flex: none; }
+    #costoView .co-cons input { margin: 0; text-align: right; padding-right: 26px; }
+    .co-cons > span { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); font-size: 13px; color: var(--muted); }
+    #costoView input.co-altro-nome { margin: 0; font-weight: 600; font-size: 14px; }
+    .co-sub { background: var(--surface-2); padding: 10px 12px; margin: 0 -12px; border-bottom: none; border-radius: 0 0 10px 10px; }
+    .co-sub #costoCapoSub { text-align: right; padding-right: 10px; font-variant-numeric: tabular-nums; font-size: 15px; }
+    .co-total { margin-top: 4px; }
+    #costoBreakdown { margin: 14px 16px 0; }
+    .co-stack { display: flex; height: 12px; border-radius: 99px; overflow: hidden; gap: 2px; background: var(--surface-2); }
+    .co-stack span { display: block; min-width: 3px; }
+    .co-legend { margin-top: 10px; display: flex; flex-direction: column; gap: 6px; }
+    .co-legend > div { display: grid; grid-template-columns: 10px minmax(0, 1fr) auto 34px; gap: 8px; align-items: center; font-size: 12.5px; }
+    .co-legend i { width: 10px; height: 10px; border-radius: 3px; }
+    .co-legend span { color: var(--text-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .co-legend b { font-variant-numeric: tabular-nums; color: var(--text); }
+    .co-legend em { font-style: normal; color: var(--muted); text-align: right; font-variant-numeric: tabular-nums; }
+    .co-save { margin: 16px 16px 0; padding-top: 14px; border-top: 1px solid var(--border); display: flex; flex-direction: column; gap: 8px; }
+    .co-save button { width: 100%; justify-content: center; text-align: center; }
+    .co-save .hint { margin-top: 2px; }
+    #kpiColCosto .kpi-mini-lbl small { font-size: 11px; color: var(--muted); font-weight: 500; }
+    @media (max-width: 640px) {
+      .co-head-acts { width: 100%; }
+      .co-head-acts select { flex: 1; min-width: 0; }
+      .co-row { grid-template-columns: minmax(0, 1fr) 110px 34px; gap: 8px; }
+      .co-row-tess { grid-template-columns: minmax(0, 1fr) 110px 34px; }
+      .co-row-tess .co-lbl { grid-column: 1 / -1; }
+      .co-row-tess .co-amt { grid-column: 2; }
+      .co-row-tess .co-pct { grid-column: 3; }
+      .co-lbl small { display: none; }
+    }
+
     /* Pannello "Analisi live": testata navy, numeri da tabellone */
     .kpi-panel .card { padding: 0 0 16px; overflow: hidden; }
     .kpi-panel .card > .card-title {
@@ -3403,7 +3454,7 @@
             <span id="jsDot" style="width:7px;height:7px;border-radius:50%;background:#ccc;display:inline-block;flex-shrink:0"></span>
             <span id="jsTxt">...</span>
             <span style="opacity:.35">|</span>
-            <span id="buildTxt">build v165</span>
+            <span id="buildTxt">build v166</span>
           </div>
           <button type="button" id="btnAppReload" class="app-reload" title="Aggiorna l'app all'ultima versione" aria-label="Aggiorna l'app">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.3-4.9L4 8"/><path d="M4 3v5h5"/><path d="M4 13a8 8 0 0 0 14.3 4.9L20 16"/><path d="M20 21v-5h-5"/></svg>
@@ -4533,11 +4584,11 @@
             <div>
               <button class="ghost" id="btnCostoBack" type="button" style="margin-bottom:10px">← Articoli</button>
               <div class="dash-welcome">Costo articolo</div>
-              <div class="dash-sub">Componi il costo di un capo voce per voce, dal tessuto alla stampa. Il risultato può diventare un articolo di catalogo.</div>
+              <div class="dash-sub">La distinta di un capo, voce per voce: dal tessuto alla stampa. Salvata, diventa un articolo di catalogo.</div>
             </div>
-            <div style="display:flex;gap:8px;flex-wrap:wrap">
-              <select id="costoLoad" style="min-width:180px"></select>
-              <button class="ghost" id="btnCostoNew" type="button">Nuovo</button>
+            <div class="co-head-acts">
+              <select id="costoLoad" aria-label="Riprendi un articolo"></select>
+              <button class="secondary" id="btnCostoNew" type="button">+ Nuovo</button>
             </div>
           </div>
 
@@ -4580,88 +4631,77 @@
                 </div>
               </div>
 
+              <!-- Distinta come tabella: voce | importo | quota sul totale.
+                   Prima erano dodici campi in griglia, senza un ordine di lettura. -->
               <div class="card" style="margin-bottom:14px">
                 <div class="card-title">Voci di costo</div>
-
-                <div class="form-section">
-                  <div class="section-lbl">Capo</div>
-                  <div class="row2" style="margin-bottom:10px">
-                    <div class="field">
-                      <label class="lbl">Tessuto</label>
-                      <select id="costoTessutoSel"></select>
-                    </div>
-                    <div class="field">
-                      <label class="lbl">Consumo m</label>
-                      <input type="text" id="costoConsumo" placeholder="0,00" inputmode="decimal" autocomplete="off">
-                    </div>
-                  </div>
-                  <div class="row2">
-                    <div class="field">
-                      <label class="lbl">Tessuto €</label>
-                      <input type="text" id="costoTessuto" placeholder="0,00" inputmode="decimal" autocomplete="off">
+                <div class="co-sec">Capo</div>
+                <div class="co-rows">
+                  <div class="co-row co-row-tess">
+                    <div class="co-lbl">
+                      <label for="costoTessuto">Tessuto</label>
+                      <div class="co-tess">
+                        <select id="costoTessutoSel" aria-label="Tessuto da Materiali"></select>
+                        <span class="co-cons"><input type="text" id="costoConsumo" placeholder="0,00" inputmode="decimal" autocomplete="off" aria-label="Consumo in metri"><span>m</span></span>
+                      </div>
                       <div class="hint" id="costoTessutoNota">Scegli tessuto e consumo per calcolarlo.</div>
                     </div>
-                    <div class="field">
-                      <label class="lbl">Taglio €</label>
-                      <input type="text" id="costoTaglio" placeholder="0,00" inputmode="decimal" autocomplete="off">
-                    </div>
+                    <span class="co-amt"><input type="text" id="costoTessuto" placeholder="0,00" inputmode="decimal" autocomplete="off"><span>€</span></span>
+                    <span class="co-pct" data-copct="tessuto"></span>
                   </div>
-                  <div class="row2" style="margin-top:10px">
-                    <div class="field">
-                      <label class="lbl">Produzione €</label>
-                      <input type="text" id="costoProduzione" placeholder="0,00" inputmode="decimal" autocomplete="off">
-                    </div>
-                    <div class="field">
-                      <label class="lbl">Accessori €</label>
-                      <input type="text" id="costoAccessori" placeholder="0,00" inputmode="decimal" autocomplete="off">
-                    </div>
+                  <div class="co-row">
+                    <label class="co-lbl" for="costoTaglio">Taglio</label>
+                    <span class="co-amt"><input type="text" id="costoTaglio" placeholder="0,00" inputmode="decimal" autocomplete="off"><span>€</span></span>
+                    <span class="co-pct" data-copct="taglio"></span>
                   </div>
-                  <div class="row2" style="margin-top:10px">
-                    <div class="field">
-                      <label class="lbl">Etichetta stampata €</label>
-                      <input type="text" id="costoEtichetta" placeholder="0,00" inputmode="decimal" autocomplete="off">
-                    </div>
-                    <div class="field">
-                      <label class="lbl" id="costoAltroLbl">Altro €</label>
-                      <input type="text" id="costoAltro" placeholder="0,00" inputmode="decimal" autocomplete="off">
-                      <input type="text" id="costoAltroNome" placeholder="Descrizione (opz.)" autocomplete="off" style="margin-top:6px;font-size:12px">
-                    </div>
+                  <div class="co-row">
+                    <label class="co-lbl" for="costoProduzione">Produzione</label>
+                    <span class="co-amt"><input type="text" id="costoProduzione" placeholder="0,00" inputmode="decimal" autocomplete="off"><span>€</span></span>
+                    <span class="co-pct" data-copct="produzione"></span>
                   </div>
-                </div>
-
-                <div class="form-section">
-                  <div class="section-lbl">Personalizzazione</div>
-                  <div class="row2">
-                    <div class="field">
-                      <label class="lbl">Stampa / Ricamo €</label>
-                      <input type="text" id="costoStampa" placeholder="0,00" inputmode="decimal" autocomplete="off">
-                      <div class="hint">Tenuta separata: nel kit finisce nel campo "Extra", così puoi comporre lo stesso capo con o senza personalizzazione.</div>
-                    </div>
-                    <div></div>
+                  <div class="co-row">
+                    <label class="co-lbl" for="costoAccessori">Accessori</label>
+                    <span class="co-amt"><input type="text" id="costoAccessori" placeholder="0,00" inputmode="decimal" autocomplete="off"><span>€</span></span>
+                    <span class="co-pct" data-copct="accessori"></span>
+                  </div>
+                  <div class="co-row">
+                    <label class="co-lbl" for="costoEtichetta">Etichetta stampata</label>
+                    <span class="co-amt"><input type="text" id="costoEtichetta" placeholder="0,00" inputmode="decimal" autocomplete="off"><span>€</span></span>
+                    <span class="co-pct" data-copct="etichetta"></span>
+                  </div>
+                  <div class="co-row">
+                    <div class="co-lbl"><input type="text" id="costoAltroNome" class="co-altro-nome" placeholder="Altro (es. packaging)" autocomplete="off" aria-label="Descrizione voce Altro"></div>
+                    <span class="co-amt"><input type="text" id="costoAltro" placeholder="0,00" inputmode="decimal" autocomplete="off" aria-label="Altro €"><span>€</span></span>
+                    <span class="co-pct" data-copct="altro"></span>
+                  </div>
+                  <div class="co-row co-sub">
+                    <span class="co-lbl">Costo capo <small>diventa il costo base</small></span>
+                    <b id="costoCapoSub">—</b>
+                    <span class="co-pct"></span>
                   </div>
                 </div>
-
-                <div class="art-total">
+                <div class="co-sec">Personalizzazione</div>
+                <div class="co-rows">
+                  <div class="co-row">
+                    <div class="co-lbl"><label for="costoStampa">Stampa / Ricamo</label>
+                      <div class="hint">Nel kit va nel campo Extra: lo stesso capo si compone con o senza.</div></div>
+                    <span class="co-amt"><input type="text" id="costoStampa" placeholder="0,00" inputmode="decimal" autocomplete="off"><span>€</span></span>
+                    <span class="co-pct" data-copct="stampa"></span>
+                  </div>
+                </div>
+                <div class="art-total co-total">
                   <span class="art-total-lbl">Costo singolo</span>
                   <span class="art-total-val" id="costoTotale">—</span>
                 </div>
               </div>
-
-              <div class="card" style="margin-bottom:14px">
-                <div class="card-title">Salva in catalogo</div>
-                <div class="hint" style="margin-bottom:12px">L'articolo viene salvato con il costo capo come <b>costo base</b> e la stampa/ricamo come <b>extra</b>. La distinta resta memorizzata: riaprendo l'articolo da qui ritrovi tutte le voci.</div>
-                <div style="display:flex;gap:8px;flex-wrap:wrap">
-                  <button class="primary" id="btnCostoSave" type="button">Salva in Articoli</button>
-                  <button class="secondary" id="btnCostoSaveAdd" type="button">Salva e aggiungi al kit</button>
-                </div>
-                <input type="hidden" id="costoEditId">
-              </div>
             </div>
 
+            <!-- Riepilogo e salvataggio insieme: il pulsante sta accanto al
+                 numero che si sta per salvare. -->
             <div id="kpiColCosto">
               <div class="kpi-panel">
                 <div class="card">
-                  <div class="card-title">Composizione</div>
+                  <div class="card-title" id="costoPanelTitle">Nuovo articolo</div>
                   <div class="kpi kpi-hero">
                     <div class="lbl">Costo singolo</div>
                     <div class="val" id="costoTotaleKpi">—</div>
@@ -4669,15 +4709,21 @@
                   </div>
                   <div class="kpi-mini-list">
                     <div class="kpi-mini">
-                      <span class="kpi-mini-lbl">Costo capo</span>
+                      <span class="kpi-mini-lbl">Costo capo <small>(base)</small></span>
                       <span class="kpi-mini-val" id="costoCapo">—</span>
                     </div>
                     <div class="kpi-mini">
-                      <span class="kpi-mini-lbl">Personalizzazione</span>
+                      <span class="kpi-mini-lbl">Personalizzazione <small>(extra)</small></span>
                       <span class="kpi-mini-val" id="costoPers">—</span>
                     </div>
                   </div>
-                  <div id="costoBreakdown" style="margin-top:14px"></div>
+                  <div id="costoBreakdown"></div>
+                  <div class="co-save">
+                    <button class="primary" id="btnCostoSave" type="button">Salva in Articoli</button>
+                    <button class="secondary" id="btnCostoSaveAdd" type="button">Salva e aggiungi al kit</button>
+                    <div class="hint">La distinta resta salvata con l'articolo: riaprendolo da qui ritrovi tutte le voci.</div>
+                  </div>
+                  <input type="hidden" id="costoEditId">
                 </div>
               </div>
             </div>
@@ -5197,7 +5243,7 @@ if("serviceWorker" in navigator) {
   };
   sbloccaAuthSeIncastrata();
 
-  const BUILD = "v165";
+  const BUILD = "v166";
   const buildTxt = document.getElementById("buildTxt");
   if(buildTxt) buildTxt.textContent = "build " + BUILD;
   // Stessa versione anche in fondo alla dashboard, l'unico punto dove si legge
@@ -14010,16 +14056,30 @@ ${P.steps.map(st => `<tr><td>${st.when}</td><td>${pct(st.pct)}</td><td>${eur(st.
       ? `${eur(capo)} capo + ${eur(stampa)} personalizzazione`
       : "Somma di tutte le voci");
 
+    setText("costoCapoSub", capo > 0 ? eur(capo) : "—");
+    // Quota di ogni voce sul costo singolo, accanto all'importo
+    document.querySelectorAll("#costoView [data-copct]").forEach(el => {
+      const v = p[el.getAttribute("data-copct")] || 0;
+      el.textContent = tot > 0 && v > 0 ? `${Math.round(v / tot * 100)}%` : "";
+    });
+    const editing = !!document.getElementById("costoEditId")?.value;
+    setText("costoPanelTitle", editing ? "Modifica articolo" : "Nuovo articolo");
+    setText("btnCostoSave", editing ? "Aggiorna in Articoli" : "Salva in Articoli");
+
+    // Una barra sola divisa per voce (colori fissi per voce, la stampa in
+    // arancio perché è l'extra), e sotto la legenda dalla più pesante.
     const box = document.getElementById("costoBreakdown");
     if(box){
+      const COL = { tessuto:"#0A2540", taglio:"#2F5A85", produzione:"#1D4E7E", accessori:"#6E93B8", etichetta:"#9FB7D0", altro:"#C3D2E3", stampa:"#D46A1C" };
       const rows = [
-        ...COSTO_VOCI.map(v => ({ label: v.key === "altro" && p.altroNome ? p.altroNome : v.label, cost: p[v.key] })),
-        { label: COSTO_STAMPA.label, cost: stampa },
-      ].filter(r => r.cost > 0).sort((a, b) => b.cost - a.cost);
+        ...COSTO_VOCI.map(v => ({ key: v.key, label: v.key === "altro" && p.altroNome ? p.altroNome : v.label, cost: p[v.key] })),
+        { key: "stampa", label: COSTO_STAMPA.label, cost: stampa },
+      ].filter(r => r.cost > 0);
       box.innerHTML = rows.length
-        ? `<div class="margin-bar-wrap">${rows.map(r =>
-            shareBar(r.label, `${eur(r.cost)} · ${(r.cost / tot * 100).toFixed(0)}%`, r.cost / tot * 100)).join("")}</div>`
-        : '<div class="hint">Inserisci le voci di costo per vedere la composizione.</div>';
+        ? `<div class="co-stack">${rows.map(r => `<span style="width:${(r.cost / tot * 100).toFixed(2)}%;background:${COL[r.key]}" title="${esc(r.label)}"></span>`).join("")}</div>
+           <div class="co-legend">${rows.slice().sort((a, b) => b.cost - a.cost).map(r =>
+             `<div><i style="background:${COL[r.key]}"></i><span>${esc(r.label)}</span><b>${eur(r.cost)}</b><em>${Math.round(r.cost / tot * 100)}%</em></div>`).join("")}</div>`
+        : '<div class="hint">Inserisci le voci di costo per vedere dove va il costo.</div>';
     }
   };
 
@@ -14113,7 +14173,7 @@ ${P.steps.map(st => `<tr><td>${st.when}</td><td>${pct(st.pct)}</td><td>${eur(st.
     if(cp){
       COSTO_VOCI.concat([COSTO_STAMPA]).forEach(v => {
         const el = document.getElementById(v.id);
-        if(el) el.value = cp[v.key] ? String(cp[v.key]).replace(".", ",") : "";
+        if(el) el.value = toNum(cp[v.key]) ? toNum(cp[v.key]).toFixed(2).replace(".", ",") : "";
       });
       document.getElementById("costoAltroNome").value = cp.altroNome || "";
     } else {
