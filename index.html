@@ -1815,17 +1815,6 @@
       font-size: 19px; text-transform: uppercase; letter-spacing: .02em; color: var(--text);
     }
     .rz-section::after { content: ""; flex: 1; height: 2px; background: var(--text); }
-    /* Il totale fatturato è il numero che si cerca per primo tra i totali */
-    .kpi.kpi-total { background: var(--sb-bg); border-color: var(--sb-bg); }
-    .kpi.kpi-total .lbl  { color: var(--brand-orange); }
-    .kpi.kpi-total .val  { color: #FFFFFF; }
-    .kpi.kpi-total .note { color: #A9B4C2; }
-    /* Sette tessere su quattro colonne: il margine dell'ordine chiude la riga */
-    /* Sotto gli 861px le righe diventano a colonna singola: lì uno span 2
-       creerebbe una colonna in più, quindi vale solo sopra. */
-    @media (min-width: 861px) {
-      .rz-order .rz-wide { grid-column: span 2; }
-    }
 
     /* ─── Barra inferiore su telefono: chiara, voce attiva in navy ─── */
     .mobile-nav { background: var(--surface); border-top: 1px solid var(--border); }
@@ -2227,8 +2216,8 @@
     /* ═══ Step Riepilogo ═══
        Conto dell'ordine come conto economico (righe con operatore, totale
        in fondo) e a fianco per atleta + incasso. Sotto, gli scenari in una
-       scheda a tab. Le classi rz-section / kpi-total restano per la vista
-       Analisi ordine, che le usa ancora. */
+       scheda a tab. La classe rz-section resta per la vista
+       Analisi ordine, che la usa ancora per le sue sezioni. */
     .rz-grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 14px; margin-top: 16px; }
     .rz-block { min-width: 0; }
     .rz-block-ttl {
@@ -2259,6 +2248,19 @@
     .rz-row-total .rz-lbl small { color: #A9B4C2; }
     .rz-row-total .rz-op { color: var(--brand-orange, #E87C2B); }
     .rz-row-total .rz-val { color: #FFFFFF; font-size: 28px; }
+    /* Il margine prende il colore dello stato: verde sopra il target, ambra
+       tra minimo e target, rosso sotto il minimo. Senza stato resta navy.
+       Toni scuri, così il bianco resta leggibile (contrasto ≥ 4.5). */
+    .rz-row-total[data-st="good"] { background: #0A6E4E; }
+    .rz-row-total[data-st="warn"] { background: #8A5A00; }
+    .rz-row-total[data-st="bad"]  { background: #A93A15; }
+    .rz-row-total[data-st] .rz-op { color: rgba(255,255,255,.7); }
+    .rz-row-total[data-st] .rz-lbl small { color: rgba(255,255,255,.82); }
+    /* Analisi ordine: due colonne (conto e omaggi) dentro la scheda */
+    .ao-rz { margin-top: 22px; }
+    .ao-rz .ao-gifts { grid-template-columns: 1fr; margin-top: 10px; }
+    .ao-rz .ao-conc { margin-top: 10px; }
+    .ao-bad-row .rz-val { color: var(--bad); }
 
     .rz-pay { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .bottom-zone .rz-pay-item { padding: 12px; }
@@ -3141,7 +3143,7 @@
             <span id="jsDot" style="width:7px;height:7px;border-radius:50%;background:#ccc;display:inline-block;flex-shrink:0"></span>
             <span id="jsTxt">...</span>
             <span style="opacity:.35">|</span>
-            <span id="buildTxt">build v158</span>
+            <span id="buildTxt">build v159</span>
           </div>
           <button type="button" id="btnAppReload" class="app-reload" title="Aggiorna l'app all'ultima versione" aria-label="Aggiorna l'app">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.3-4.9L4 8"/><path d="M4 3v5h5"/><path d="M4 13a8 8 0 0 0 14.3 4.9L20 16"/><path d="M20 21v-5h-5"/></svg>
@@ -4920,7 +4922,7 @@ if("serviceWorker" in navigator) {
   };
   sbloccaAuthSeIncastrata();
 
-  const BUILD = "v158";
+  const BUILD = "v159";
   const buildTxt = document.getElementById("buildTxt");
   if(buildTxt) buildTxt.textContent = "build " + BUILD;
   // Stessa versione anche in fondo alla dashboard, l'unico punto dove si legge
@@ -5310,6 +5312,12 @@ if("serviceWorker" in navigator) {
     good: { icon: "✓", txt: "OK" },
     warn: { icon: "⚠", txt: "Attenzione" },
     bad:  { icon: "✕", txt: "Sotto soglia" },
+  };
+  // Colore del riquadro "Margine dell'ordine" nel Riepilogo (null = navy)
+  const setProfitState = (st) => {
+    const row = document.getElementById("kProfit")?.closest(".rz-row-total");
+    if(!row) return;
+    if(st) row.dataset.st = st; else delete row.dataset.st;
   };
   const setBox = (el, state) => {
     if(!el) return;
@@ -6406,6 +6414,7 @@ if("serviceWorker" in navigator) {
       kGross.textContent          = "—";
       kNet.textContent            = "—";
       kProfit.textContent         = "—";
+      setProfitState(null);
       setText("kMarginBase", "—");
       kMinSustainable.textContent = "—";
       kTargetPrice.textContent    = "—";
@@ -6851,11 +6860,14 @@ if("serviceWorker" in navigator) {
     if(realMargin + 1e-9 < mMin){
       alerts.push({ level:"bad", title:"Margine sotto il minimo", text:`Stai facendo ${(realMargin*100).toFixed(1)}%, sotto il minimo accettabile del ${(mMin*100).toFixed(0)}%.` });
       setBox(kpiMargin,"bad");
+      setProfitState("bad");
     } else if(realMargin + 1e-9 < m){
       alerts.push({ level:"warn", title:"Margine sotto target", text:`Stai facendo ${(realMargin*100).toFixed(1)}% invece di ${(m*100).toFixed(0)}%, sopra il minimo del ${(mMin*100).toFixed(0)}%.` });
       setBox(kpiMargin,"warn");
+      setProfitState("warn");
     } else {
       setBox(kpiMargin,"good");
+      setProfitState("good");
     }
 
     if(pricePerAthlete + 1e-9 < minAcceptablePerAthlete){
@@ -6942,7 +6954,7 @@ if("serviceWorker" in navigator) {
     render(); showAlerts([]);
     togglePicker(false);
     offerStatusBox.textContent = ""; offerStatusBox.style.color = "";
-    setBox(kpiMargin,null); setBox(kpiPrice,null);
+    setBox(kpiMargin,null); setBox(kpiPrice,null); setProfitState(null);
     setBox(kpiMinPrice,null); setBox(kpiTargetPrice,null); setBox(kpiDeposit,null);
     setBox(kpiMinPriceLive,null);
     updateSidebarKit();
@@ -11253,8 +11265,10 @@ ${tabQtaPDF ? `<div class="sec scala">
             <span data-ao-p="${i}"></span>
           </div>`).join("")}
         </div>
-        <div id="aoRest"></div>
-        <div id="aoConc"></div>
+        <div class="rz-grid ao-rz">
+          <section class="rz-block"><div class="rz-block-ttl">Conto dell'ordine</div><div id="aoRest"></div></section>
+          <section class="rz-block"><div class="rz-block-ttl">Omaggi staff</div><div id="aoGift"></div><div id="aoConc"></div></section>
+        </div>
         <div id="aoPay"></div>
         <div class="hint" style="margin-top:10px">La simulazione resta salvata per questo club e non modifica i builder. Il valore di partenza è quello dei builder salvati.</div>
       </div>`;
@@ -11599,26 +11613,27 @@ ${tabQtaPDF ? `<div class="sec scala">
         <div class="ao-gift-items">${o.lines.map(l => `<span><b>${l.n}</b> ${esc(l.name)}</span>`).join("")}</div>
         <div class="ao-gift-nums">Costo ${eur(o.cost)} · <b>valore per il club ${eur(o.value)}</b> · margine ${pct(S.margin)} → ${pct(o.marginAfter)}</div>
       </div>` : "";
+    // Conto dell'ordine letto dall'alto in basso, come nel Riepilogo del
+    // builder: fatturato − IVA = imponibile − costo = margine. Il riquadro
+    // del margine prende il colore dello stato (verde / ambra / rosso).
+    const mSt = state(S.margin);
+    const mStTxt = mSt === "good" ? `sopra il target ${(S.target * 100).toFixed(0)}%` : mSt === "warn" ? `sotto il target ${(S.target * 100).toFixed(0)}%` : `sotto il minimo ${(S.mMin * 100).toFixed(0)}%`;
+    const row = (cls, op, lbl, note, val) => `<div class="rz-row${cls ? " " + cls : ""}"><div class="rz-lbl">${op ? `<span class="rz-op">${op}</span>` : ""}${lbl}${note ? `<small>${note}</small>` : ""}</div><div class="rz-val">${val}</div></div>`;
     const rest = document.getElementById("aoRest");
-    if(rest) rest.innerHTML = `
-      <div class="rz-section">Ordine</div>
-      <div class="row4 rz-order">
-        ${kpi("Costo totale reale", eur(S.cost), "Produzione completa (incl. omaggi, costi fissi, spedizioni)")}
-        ${kpi("Costo fatturato", eur(S.cost - S.gift), "Senza omaggi")}
-        ${kpi("Costo omaggi (assorbiti)", S.gift > 0 ? eur(S.gift) : "—", "Nel costo totale, non fatturati")}
-        <div class="kpi kpi-total"><div class="lbl">Totale fatturato</div><div class="val">${eur(S.inv)}</div><div class="note">${S.vatOn ? "IVA inclusa" : "Senza IVA"}</div></div>
-        ${kpi("Imponibile stimato", eur(S.rev), "Totale netto (senza IVA)")}
-        ${kpi("IVA da versare", S.vatOn ? eur(S.vat) : "—", S.vatOn ? "Incassata nel prezzo, non è tua" : "Nessuna IVA applicata")}
-        <div class="kpi rz-wide"><div class="lbl">Margine dell'ordine</div><div class="val">${eur(S.prof)}</div><div class="note">Guadagno totale su imponibile</div></div>
-      </div>
-      <div class="rz-section">Omaggi staff</div>
-      <div class="row2">
-        ${kpi(`Budget omaggi · ${fmtPct(G.pct)} del fatturato`, eur(G.budget),
-          G.budget <= 0.005 ? `Nessuno: l'ordine è già al minimo ${(S.mMin * 100).toFixed(0)}%`
-            : S0.gift > 0 ? `Già messi nei builder ${eur(S0.gift)} · restano ${eur(Math.max(0, G.resto))}`
-            : `A costo · ${G.capped ? `ridotto per restare sopra il minimo ${(S.mMin * 100).toFixed(0)}%` : "mai sotto il margine minimo"}`,
-          G.budget <= 0.005 ? "bad" : "")}
-        ${kpi("Tetto massimo", eur(S.space), `Fino al minimo ${(S.mMin * 100).toFixed(0)}%: un limite, non un obiettivo`)}
+    if(rest) rest.innerHTML = `<div class="rz-pl">
+        ${row("rz-row-strong", "", "Totale fatturato", S.vatOn ? "IVA inclusa" : "Senza IVA", eur(S.inv))}
+        ${S.vatOn ? row("", "−", "IVA da versare", "Incassata nel prezzo, non è tua", eur(S.vat)) : ""}
+        ${row("rz-row-sub-total", "=", "Imponibile", "", eur(S.rev))}
+        ${row("", "−", "Costo totale reale", "Produzione completa: omaggi, costi fissi e spedizioni inclusi", eur(S.cost))}
+        ${S.gift > 0 ? row("rz-row-detail", "", "di cui capi fatturati e costi fissi", "", eur(S.cost - S.gift)) + row("rz-row-detail", "", "di cui omaggi (assorbiti, non fatturati)", "", eur(S.gift)) : ""}
+        <div class="rz-row rz-row-total" data-st="${mSt}"><div class="rz-lbl"><span class="rz-op">=</span>Margine dell'ordine<small>${pct(S.margin)} sull'imponibile · ${STATE_FLAG[mSt].icon} ${mStTxt}</small></div><div class="rz-val">${eur(S.prof)}</div></div>
+      </div>`;
+    const giftBox = document.getElementById("aoGift");
+    if(giftBox) giftBox.innerHTML = `<div class="rz-pl">
+        <div class="rz-row${G.budget <= 0.005 ? " ao-bad-row" : ""}"><div class="rz-lbl">Budget omaggi<small>${fmtPct(G.pct)} del fatturato · ${G.budget <= 0.005 ? `nessuno: l'ordine è già al minimo ${(S.mMin * 100).toFixed(0)}%`
+            : S0.gift > 0 ? `già messi nei builder ${eur(S0.gift)} · restano ${eur(Math.max(0, G.resto))}`
+            : `a costo · ${G.capped ? `ridotto per restare sopra il minimo ${(S.mMin * 100).toFixed(0)}%` : "mai sotto il margine minimo"}`}</small></div><div class="rz-val">${eur(G.budget)}</div></div>
+        <div class="rz-row"><div class="rz-lbl">Tetto massimo<small>Fino al minimo ${(S.mMin * 100).toFixed(0)}%: un limite, non un obiettivo</small></div><div class="rz-val">${eur(S.space)}</div></div>
       </div>
       ${!GQ.count && G.resto > 0.005 && (G.maxValue || G.staffMix) ? `<div class="ao-gifts">${giftCard(G.maxValue)}${giftCard(G.staffMix)}</div>
         <div class="hint" style="margin-top:6px">Ordinati per margine: a parità di costo, i capi con più margine valgono di più per il club.</div>` : ""}
