@@ -2705,7 +2705,7 @@
     .ao-pay-grid { margin-top: 4px; }
     .ao-plan { display: flex; flex-direction: column; }
     .ao-plan-row {
-      display: grid; grid-template-columns: minmax(0, 1fr) 96px 112px 30px; gap: 10px; align-items: center;
+      display: grid; grid-template-columns: minmax(0, 1fr) 96px 112px 32px; gap: 10px; align-items: center;
       padding: 9px 2px; border-bottom: 1px solid var(--border);
     }
     .ao-plan-lbl { font-size: 13.5px; font-weight: 700; color: var(--text); min-width: 0; }
@@ -2718,7 +2718,16 @@
     .ao-plan-auto .ao-plan-in > span { color: var(--text); font-weight: 700; }
     .ao-plan-amt { text-align: right; font-family: var(--display); font-weight: 800; font-size: 16px; font-variant-numeric: tabular-nums; white-space: nowrap; }
     .ao-plan-auto { background: var(--surface-2); padding-left: 8px; padding-right: 8px; }
-    .ao-plan-del { padding: 4px 0; width: 30px; color: var(--bad); }
+    /* Quadrato fisso con la X al centro: senza misure esplicite Safari su
+       iPhone allargava il pulsante oltre la colonna e la X finiva a sinistra. */
+    .content-area .ao-plan-del {
+      -webkit-appearance: none; appearance: none; box-sizing: border-box;
+      width: 32px; min-width: 32px; max-width: 32px; height: 32px; min-height: 0;
+      padding: 0; margin: 0; justify-self: end; flex: none;
+      display: inline-flex; align-items: center; justify-content: center;
+      border-radius: 8px; font-size: 14px; line-height: 1; font-weight: 800;
+      color: var(--bad); border-color: var(--border-2);
+    }
     .ao-plan .ao-pay-add { align-self: flex-start; margin: 8px 0; font-size: 13px; padding: 6px 12px; }
     .ao-plan-tot { border-top: 2px solid var(--text); border-bottom: none; }
     .ao-plan-tot .ao-plan-lbl { font-weight: 800; }
@@ -2748,11 +2757,9 @@
     .ao-pay-tbl th { font-size: 10.5px; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
     .ao-pay-tbl th:first-child, .ao-pay-tbl td:first-child { text-align: left; }
     @media (max-width: 560px) {
-      .ao-plan-row { grid-template-columns: minmax(0, 1fr) 78px 92px 26px; gap: 6px; }
+      .ao-plan-row { grid-template-columns: minmax(0, 1fr) 72px 88px 32px; gap: 6px; }
       .ao-plan-in .ao-in { width: 56px; max-width: 56px; padding-left: 6px; padding-right: 6px; }
       .ao-plan-amt { font-size: 14.5px; }
-      .ao-plan-del { width: 26px; }
-      .content-area .ao-plan-del { min-height: 0; height: 30px; }
       .content-area .ao-plan .ao-pay-add { min-height: 0; }
     }
     .ao-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; }
@@ -3217,7 +3224,7 @@
             <span id="jsDot" style="width:7px;height:7px;border-radius:50%;background:#ccc;display:inline-block;flex-shrink:0"></span>
             <span id="jsTxt">...</span>
             <span style="opacity:.35">|</span>
-            <span id="buildTxt">build v161</span>
+            <span id="buildTxt">build v162</span>
           </div>
           <button type="button" id="btnAppReload" class="app-reload" title="Aggiorna l'app all'ultima versione" aria-label="Aggiorna l'app">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.3-4.9L4 8"/><path d="M4 3v5h5"/><path d="M4 13a8 8 0 0 0 14.3 4.9L20 16"/><path d="M20 21v-5h-5"/></svg>
@@ -4998,7 +5005,7 @@ if("serviceWorker" in navigator) {
   };
   sbloccaAuthSeIncastrata();
 
-  const BUILD = "v161";
+  const BUILD = "v162";
   const buildTxt = document.getElementById("buildTxt");
   if(buildTxt) buildTxt.textContent = "build " + BUILD;
   // Stessa versione anche in fondo alla dashboard, l'unico punto dove si legge
