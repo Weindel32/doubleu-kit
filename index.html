@@ -2372,6 +2372,72 @@
     .dash-kit-card-st { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; flex-shrink: 0; }
     .dash-kit-card-actions .dash-card-open { flex: 1; font-size: 14px; font-weight: 700; padding: 8px 14px; justify-content: center; text-align: center; }
 
+    /* ═══ Analytics ═══
+       Schede come selettore compatto con il filtro accanto; tabella
+       articoli e classifica kit a colonne allineate, stato dal menu. */
+    .an-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px 16px; flex-wrap: wrap; margin-bottom: 16px; }
+    #analisiView .an-bar .tab-bar {
+      display: inline-flex; width: auto; gap: 2px; padding: 3px; margin: 0;
+      border-radius: 11px; background: var(--surface-2); border: 1px solid var(--border);
+    }
+    #analisiView .an-bar .tab-btn { flex: none; padding: 7px 16px; font-size: 13px; font-weight: 700; border-radius: 8px; min-height: 0; }
+    #analisiView .an-bar .tab-btn:not(.active) { background: transparent; color: var(--muted); }
+    #analisiView .an-bar .tab-btn.active { background: var(--sb-bg); color: #FFFFFF; }
+    #analisiView .an-bar .art-filters { margin: 0; }
+    .kpi .val.an-kpi-name { font-size: 20px; line-height: 1.2; }
+    .dash-kpis.an-kpis3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+    .an-table { width: 100%; border-collapse: collapse; font-size: 13.5px; font-variant-numeric: tabular-nums; }
+    .an-table th {
+      font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted);
+      text-align: right; padding: 4px 12px 8px; border-bottom: 2px solid var(--text); white-space: nowrap;
+    }
+    .an-table td { text-align: right; padding: 11px 12px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+    .an-table th:first-child, .an-table td:first-child, .an-table th:nth-child(2), .an-table td:nth-child(2) { text-align: left; }
+    .an-table td:first-child { font-weight: 700; white-space: normal; }
+    .an-table td.an-td-name small { display: none; font-size: 12px; font-weight: 500; color: var(--muted); margin-top: 2px; }
+    .an-table td:last-child { font-weight: 700; }
+    .an-pct { color: var(--muted); font-weight: 600; margin-left: 4px; }
+
+    #cmpList .cmp-row {
+      display: grid; grid-template-columns: 26px minmax(0, 1fr) 210px 120px 104px 214px;
+      gap: 16px; align-items: center; padding: 12px 6px; border-bottom: 1px solid var(--border); cursor: pointer;
+    }
+    #cmpList .cmp-row:hover { background: var(--surface-2); }
+    #cmpList .cmp-name { font-size: 15px; }
+    #cmpList .cmp-sub { margin: 3px 0 0; }
+    #cmpList .cmp-bar .margin-bar-label { justify-content: flex-end; }
+    #cmpList .cmp-num { display: flex; flex-direction: column; align-items: flex-end; }
+    #cmpList .cmp-num .cmp-cap { margin-bottom: 2px; }
+    #cmpList .cmp-acts { display: flex; align-items: center; gap: 8px; justify-content: flex-end; }
+    #cmpList .cmp-acts .stato-btn { min-width: 128px; justify-content: space-between; }
+    #cmpList .cmp-open { display: inline-flex; align-items: center; gap: 4px; padding: 6px 12px; font-size: 13px; font-weight: 700; border-radius: 9px; }
+    #cmpList .cmp-row:hover .cmp-open { background: var(--sb-bg); border-color: var(--sb-bg); color: #FFFFFF; }
+
+    @media (max-width: 1180px) {
+      #cmpList .cmp-row { grid-template-columns: 26px minmax(0, 1fr) 200px 214px; }
+      #cmpList .cmp-num { display: none; }
+    }
+    @media (max-width: 700px) {
+      .dash-kpis.an-kpis3 { grid-template-columns: 1fr 1fr; }
+      .dash-kpis.an-kpis3 > :first-child { grid-column: 1 / -1; }
+      #analisiView .an-bar .tab-bar { display: grid; grid-template-columns: 1fr 1fr; width: 100%; }
+      #cmpList .cmp-row { grid-template-columns: 22px minmax(0, 1fr) 1fr; gap: 6px 10px; padding: 14px 2px; }
+      #cmpList .cmp-rank { grid-row: 1 / span 4; align-self: start; padding-top: 2px; }
+      #cmpList .cmp-main, #cmpList .cmp-bar, #cmpList .cmp-acts { grid-column: 2 / -1; }
+      #cmpList .cmp-name { white-space: normal; }
+      #cmpList .cmp-num { display: flex; align-items: flex-start; grid-column: auto; }
+      #cmpList .cmp-acts { justify-content: space-between; }
+      .an-table th:nth-child(2), .an-table td:nth-child(2), .an-table th:nth-child(3), .an-table td:nth-child(3) { display: none; }
+      .an-table td.an-td-name small { display: block; }
+      .an-table th, .an-table td { padding-left: 6px; padding-right: 6px; }
+      .an-table .an-pct { display: block; margin: 1px 0 0; font-size: 12px; }
+      .an-table th { white-space: normal; }
+      #analisiView .kpi .val { font-size: 22px; }
+      #analisiView .kpi .val.an-kpi-name { font-size: 18px; }
+      #cmpList .cmp-open { flex: 1; justify-content: center; }
+    }
+
     /* Pannello "Analisi live": testata navy, numeri da tabellone */
     .kpi-panel .card { padding: 0 0 16px; overflow: hidden; }
     .kpi-panel .card > .card-title {
@@ -3224,7 +3290,7 @@
             <span id="jsDot" style="width:7px;height:7px;border-radius:50%;background:#ccc;display:inline-block;flex-shrink:0"></span>
             <span id="jsTxt">...</span>
             <span style="opacity:.35">|</span>
-            <span id="buildTxt">build v162</span>
+            <span id="buildTxt">build v163</span>
           </div>
           <button type="button" id="btnAppReload" class="app-reload" title="Aggiorna l'app all'ultima versione" aria-label="Aggiorna l'app">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.3-4.9L4 8"/><path d="M4 3v5h5"/><path d="M4 13a8 8 0 0 0 14.3 4.9L20 16"/><path d="M20 21v-5h-5"/></svg>
@@ -4121,12 +4187,13 @@
           <div class="dash-header">
             <div>
               <div class="dash-welcome">Analytics</div>
-              <div class="dash-sub">Il kit attivo in dettaglio e il confronto tra tutti i tuoi preventivi.</div>
+              <div class="dash-sub">Cosa rende nel portafoglio: articoli e linee sommati su tutti i kit, e i kit messi a confronto.</div>
             </div>
             <button class="secondary" id="btnAnalisiGoBuilder">Apri Kit Builder →</button>
           </div>
 
-          <!-- Tab bar -->
+          <!-- Schede e filtro sulla stessa riga -->
+          <div class="an-bar">
           <div class="tab-bar">
             <button class="tab-btn active" data-analisi-tab="kit">Articoli &amp; linee</button>
             <button class="tab-btn"        data-analisi-tab="confronto">Confronto kit</button>
@@ -4135,11 +4202,12 @@
           <!-- Filtro stato: condiviso da entrambe le tab, perché sommare
                preventivi mai chiusi a ordini reali falsa sia le classifiche
                sia le statistiche per articolo/linea. -->
-          <div class="art-filters" id="portfolioStatoFilter" style="margin-bottom:14px">
+          <div class="art-filters" id="portfolioStatoFilter">
             <span class="filter-pill active" data-stato-filter="ALL">Tutti</span>
             <span class="filter-pill" data-stato-filter="ordine">Solo ordini</span>
             <span class="filter-pill" data-stato-filter="preventivo">Solo preventivi</span>
             <span class="filter-pill" data-stato-filter="calcolo">Solo calcoli</span>
+          </div>
           </div>
 
           <!-- Articoli & linee: l'unica analisi che il Builder non può dare,
@@ -4153,10 +4221,10 @@
                costo (stesso ricarico % su tutte le righe del kit). -->
           <div class="tab-content active" data-analisi-tab="kit">
             <div class="dash-kpis" style="margin-bottom:16px">
-              <div class="kpi dk-navy"><div class="lbl">Articoli distinti</div><div class="val" id="aaArticleCount">—</div><div class="note">Usati nei kit salvati</div></div>
-              <div class="kpi dk-mid"><div class="lbl">Articolo più usato</div><div class="val" id="aaTopArticle" style="font-size:17px">—</div><div class="note" id="aaTopArticleNote">—</div></div>
-              <div class="kpi dk-orange"><div class="lbl">Linea più redditizia</div><div class="val" id="aaTopLine" style="font-size:17px">—</div><div class="note" id="aaTopLineNote">—</div></div>
-              <div class="kpi dk-light"><div class="lbl">Costo totale portafoglio</div><div class="val" id="aaTotalCost">—</div><div class="note">Somma di tutti i kit</div></div>
+              <div class="kpi dk-orange"><div class="lbl">Linea più redditizia</div><div class="val an-kpi-name" id="aaTopLine">—</div><div class="note" id="aaTopLineNote">—</div></div>
+              <div class="kpi dk-light"><div class="lbl">Linea meno redditizia</div><div class="val an-kpi-name" id="aaLowLine">—</div><div class="note" id="aaLowLineNote">—</div></div>
+              <div class="kpi dk-mid"><div class="lbl">Articolo che pesa di più</div><div class="val an-kpi-name" id="aaTopArticle">—</div><div class="note" id="aaTopArticleNote">—</div></div>
+              <div class="kpi dk-navy"><div class="lbl">Costo totale portafoglio</div><div class="val" id="aaTotalCost">—</div><div class="note" id="aaArticleCount">—</div></div>
             </div>
 
             <div class="analisi-2col">
@@ -4173,8 +4241,8 @@
             <div class="card" style="margin-top:16px">
               <div class="card-title">Dettaglio articoli</div>
               <div style="overflow-x:auto">
-                <table class="dash-table" style="display:table">
-                  <thead><tr><th>Articolo</th><th>Linea/e</th><th>Nei kit</th><th>Qtà totale</th><th>Costo totale</th><th>Margine stimato</th></tr></thead>
+                <table class="an-table">
+                  <thead><tr><th>Articolo</th><th>Linea</th><th>Nei kit</th><th>Pezzi</th><th>Costo totale</th><th>Margine stimato</th></tr></thead>
                   <tbody id="aaArticleTable"></tbody>
                 </table>
               </div>
@@ -4183,18 +4251,17 @@
 
           <!-- Confronto kit -->
           <div class="tab-content" data-analisi-tab="confronto">
-            <div class="dash-kpis" id="cmpSummary" style="margin-bottom:12px">
-              <div class="kpi dk-navy"><div class="lbl">Kit salvati</div><div class="val" id="cmpCount">—</div><div class="note">Totale preventivi</div></div>
-              <div class="kpi dk-orange"><div class="lbl">Margine di portafoglio</div><div class="val" id="cmpPortfolioMargin">—</div><div class="note">Profitto totale ÷ ricavo totale</div></div>
-              <div class="kpi dk-mid"><div class="lbl">Fatturato totale</div><div class="val" id="cmpRevenue">—</div><div class="note">Somma di tutti i kit</div></div>
-              <div class="kpi dk-light"><div class="lbl">Profitto totale</div><div class="val" id="cmpProfitTotal">—</div><div class="note">Margine in euro, sommato</div></div>
+            <div class="dash-kpis an-kpis3" id="cmpSummary" style="margin-bottom:12px">
+              <div class="kpi dk-orange"><div class="lbl">Margine di portafoglio</div><div class="val" id="cmpPortfolioMargin">—</div><div class="note">Profitto totale ÷ imponibile totale</div></div>
+              <div class="kpi dk-mid"><div class="lbl">Imponibile totale</div><div class="val" id="cmpRevenue">—</div><div class="note">Senza IVA, somma dei kit</div></div>
+              <div class="kpi dk-light"><div class="lbl">Margine totale</div><div class="val" id="cmpProfitTotal">—</div><div class="note">Guadagno in euro, sommato</div></div>
             </div>
 
             <div class="cmp-state-row" id="cmpStateRow"></div>
 
             <div class="card">
               <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px">
-                <div class="card-title" style="margin:0">Classifica kit</div>
+                <div class="card-title" style="margin:0">Classifica kit <span class="hint" style="font-weight:400" id="cmpCount"></span></div>
                 <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
                   <input id="cmpSearch" placeholder="Cerca kit o cliente…" style="min-width:180px;font-size:13px;background:var(--surface-2)">
                   <div class="cmp-sort">
@@ -5005,7 +5072,7 @@ if("serviceWorker" in navigator) {
   };
   sbloccaAuthSeIncastrata();
 
-  const BUILD = "v162";
+  const BUILD = "v163";
   const buildTxt = document.getElementById("buildTxt");
   if(buildTxt) buildTxt.textContent = "build " + BUILD;
   // Stessa versione anche in fondo alla dashboard, l'unico punto dove si legge
@@ -12986,13 +13053,13 @@ ${P.steps.map(st => `<tr><td>${st.when}</td><td>${pct(st.pct)}</td><td>${eur(st.
     const totalArticleCost = articles.reduce((s, a) => s + a.cost, 0);
     const totalPortfolioCost = kitsAll.reduce((s, k) => s + k.totalCost, 0);
 
-    set("aaArticleCount", articles.length || "—");
+    set("aaArticleCount", articles.length ? `${articles.length} ${articles.length === 1 ? "articolo" : "articoli"} · costi fissi inclusi` : "—");
     set("aaTotalCost", totalPortfolioCost > 0 ? eur(totalPortfolioCost) : "—");
 
     if(articles.length){
       const top = [...articles].sort((a, b) => b.cost - a.cost)[0];
       set("aaTopArticle", top.label);
-      set("aaTopArticleNote", `${top.kitNames.size} ${top.kitNames.size === 1 ? "kit" : "kit"} · ${eur(top.cost)}`);
+      set("aaTopArticleNote", `${eur(top.cost)} · ${totalArticleCost > 0 ? (top.cost / totalArticleCost * 100).toFixed(0) + "% del costo articoli · " : ""}in ${top.kitNames.size} kit`);
     } else {
       set("aaTopArticle", "—"); set("aaTopArticleNote", "—");
     }
@@ -13001,9 +13068,14 @@ ${P.steps.map(st => `<tr><td>${st.when}</td><td>${pct(st.pct)}</td><td>${eur(st.
     if(profitableLines.length){
       const top = [...profitableLines].sort((a, b) => b.marginPct - a.marginPct)[0];
       set("aaTopLine", LINE_LABEL[top.line] || top.line);
-      set("aaTopLineNote", `margine stimato ${top.marginPct.toFixed(1)}%`);
+      set("aaTopLineNote", `margine stimato ${top.marginPct.toFixed(1)}% · ${eur(top.profit)}`);
+      // Con una sola linea la "meno redditizia" sarebbe la stessa: non la si ripete
+      const low = [...profitableLines].sort((a, b) => a.marginPct - b.marginPct)[0];
+      set("aaLowLine", profitableLines.length > 1 ? (LINE_LABEL[low.line] || low.line) : "—");
+      set("aaLowLineNote", profitableLines.length > 1 ? `margine stimato ${low.marginPct.toFixed(1)}% · ${eur(low.profit)}` : "Una sola linea nei kit");
     } else {
       set("aaTopLine", "—"); set("aaTopLineNote", "—");
+      set("aaLowLine", "—"); set("aaLowLineNote", "—");
     }
 
     // Articoli più usati: quota sul totale costi-articolo (i costi fissi,
@@ -13035,8 +13107,8 @@ ${P.steps.map(st => `<tr><td>${st.when}</td><td>${pct(st.pct)}</td><td>${eur(st.
       tableEl.innerHTML = sorted.length
         ? sorted.map(a => {
             const lineTxt = [...a.lines].map(l => LINE_LABEL[l] || l).join(", ");
-            const marginTxt = a.revenue > 0 ? `${eur(a.profit)} · ${(a.profit / a.revenue * 100).toFixed(1)}%` : "—";
-            return `<tr><td>${esc(a.label)}</td><td>${esc(lineTxt)}</td><td>${a.kitNames.size}</td><td>${a.qty}</td><td>${eur(a.cost)}</td><td>${marginTxt}</td></tr>`;
+            const mPct = a.revenue > 0 ? a.profit / a.revenue * 100 : null;
+            return `<tr><td class="an-td-name">${esc(a.label)}<small>${esc(lineTxt)} · in ${a.kitNames.size} kit</small></td><td>${esc(lineTxt)}</td><td>${a.kitNames.size}</td><td>${a.qty.toLocaleString("it-IT")}</td><td>${eur(a.cost)}</td><td>${mPct === null ? "—" : `${eur(a.profit)} <span class="an-pct">${mPct.toFixed(1)}%</span>`}</td></tr>`;
           }).join("")
         : '<tr><td colspan="6" class="hint" style="padding:12px">Nessun articolo nei kit salvati.</td></tr>';
     }
@@ -13119,12 +13191,13 @@ ${P.steps.map(st => `<tr><td>${st.when}</td><td>${pct(st.pct)}</td><td>${eur(st.
     // Sintesi: margine di portafoglio (non media), fatturato e profitto totali
     const set = (id, v) => { const el = document.getElementById(id); if(el) el.textContent = v; };
     if(kitsAll.length){
-      set("cmpCount", kitsAll.length);
+      set("cmpCount", `· ${kitsAll.length} kit`);
       set("cmpPortfolioMargin", (portfolioMargin(kitsAll.map(k => k.stats)) * 100).toFixed(1) + "%");
       set("cmpRevenue", eur(kitsAll.reduce((s, k) => s + k.revenueNet, 0)));
       set("cmpProfitTotal", eur(kitsAll.reduce((s, k) => s + k.profit, 0)));
     } else {
-      ["cmpCount","cmpPortfolioMargin","cmpRevenue","cmpProfitTotal"].forEach(id => set(id, "—"));
+      ["cmpPortfolioMargin","cmpRevenue","cmpProfitTotal"].forEach(id => set(id, "—"));
+      set("cmpCount", "");
     }
 
     // Chip di stato: contano SEMPRE su tutto il portafoglio (non sul filtro
@@ -13174,24 +13247,27 @@ ${P.steps.map(st => `<tr><td>${st.when}</td><td>${pct(st.pct)}</td><td>${eur(st.
       const dateStr = k.date ? new Date(k.date).toLocaleDateString("it-IT") : "—";
       const stateDef= KIT_STATES[k.state];
       const bar     = marginBar("", k.marginPct, k.targetPct, stateDef.cls);
-      return `<div class="cmp-row">
+      return `<div class="cmp-row" data-cmp-row="${i}">
         <div class="cmp-rank">${i + 1}</div>
         <div class="cmp-main">
-          <div class="cmp-name">${k.source === "cloud" ? "☁ " : ""}${esc(k.name)} ${statoBadgeHtml(k.stato)}</div>
-          <div class="cmp-sub">${client ? esc(client) + " · " : ""}${dateStr}</div>
-          <div class="cmp-drivers">${k.qtyBase} atleti · ${eur(k.pricePerAthlete)} / atleta</div>
-          ${bar}
+          <div class="cmp-name">${esc(k.name)}</div>
+          <div class="cmp-sub">${client ? esc(client) + " · " : ""}${dateStr} · ${Math.round(k.qtyBase)} atleti a ${eur(k.pricePerAthlete)}</div>
         </div>
-        <div class="cmp-right">
-          <div class="cmp-cap">Margine ordine</div>
-          <div class="cmp-profit">${eur(k.profit)}</div>
-          <div class="cmp-cap sec">Costo / atleta</div>
-          <div class="cmp-cost">${eur(k.costPerAthlete)}</div>
-          <button type="button" class="cmp-open" data-cmp-open="${i}">Apri →</button>
-          <button type="button" class="cmp-open" data-cmp-toggle-stato="${i}" style="margin-top:4px">↺ Cambia stato</button>
+        <div class="cmp-bar" title="Target ${k.targetPct.toFixed(0)}%">${bar}</div>
+        <div class="cmp-num"><span class="cmp-cap">Margine ordine</span><span class="cmp-profit">${eur(k.profit)}</span></div>
+        <div class="cmp-num"><span class="cmp-cap">Costo / atleta</span><span class="cmp-cost">${eur(k.costPerAthlete)}</span></div>
+        <div class="cmp-acts">
+          ${statoSelectHtml(k.stato, `data-cmp-stato="${i}"`)}
+          <button type="button" class="cmp-open" data-cmp-open="${i}">Apri <span aria-hidden="true">›</span></button>
         </div>
       </div>`;
     }).join("");
+
+    // Tutta la riga apre il kit, tranne i controlli
+    listEl.querySelectorAll("[data-cmp-row]").forEach(row => row.addEventListener("click", (e) => {
+      if(e.target.closest("button, a, input")) return;
+      row.querySelector("[data-cmp-open]")?.click();
+    }));
 
     listEl.querySelectorAll("[data-cmp-open]").forEach(btn => {
       btn.addEventListener("click", () => {
@@ -13206,18 +13282,16 @@ ${P.steps.map(st => `<tr><td>${st.when}</td><td>${pct(st.pct)}</td><td>${eur(st.
       });
     });
 
-    // Cambia stato (calcolo → preventivo → ordine → consegnato → calcolo)
-    // senza dover riaprire il kit nel Builder.
-    const STATO_CYCLE = { calcolo:"preventivo", preventivo:"ordine", ordine:"consegnato", consegnato:"calcolo" };
-    listEl.querySelectorAll("[data-cmp-toggle-stato]").forEach(btn => {
-      btn.addEventListener("click", async () => {
-        const k = cmpKitsCache[+btn.getAttribute("data-cmp-toggle-stato")];
+    // Stato dallo stesso menu della Home: prima un pulsante faceva girare
+    // gli stati uno dopo l'altro, senza vedere dove si arrivava.
+    listEl.querySelectorAll("[data-cmp-stato]").forEach(btn => {
+      btn.addEventListener("click", () => apriMenuStato(btn, async (nuovoStato) => {
+        const k = cmpKitsCache[+btn.getAttribute("data-cmp-stato")];
         if(!k) return;
-        const nuovoStato = STATO_CYCLE[k.stato] || "preventivo";
         if(!await setStatoKitSalvato(k, nuovoStato)) return;
         toast(`Segnato come "${KIT_STATO[nuovoStato].label}" ✓`, "ok");
         renderConfronto();
-      });
+      }));
     });
   };
 
