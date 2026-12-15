@@ -2658,28 +2658,59 @@
     .ao-conc-nums span { display: block; font-size: 10.5px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
     .ao-conc-nums strong { font-size: 15px; font-variant-numeric: tabular-nums; }
     /* Incasso dell'ordine: acconto simulato e rate del saldo */
-    .ao-pay { margin-top: 14px; border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; background: var(--surface); }
-    .ao-pay-head { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: flex-end; margin-bottom: 10px; }
-    .ao-pay-field { display: flex; flex-direction: column; gap: 4px; }
-    .ao-pay-field label { margin: 0; }
-    .ao-pay-field .ao-in { margin-left: 0; max-width: 110px; }
-    .ao-pay-rate { display: flex; gap: 8px; align-items: center; padding: 6px 0; border-top: 1px solid var(--border); font-size: 13.5px; }
-    .ao-pay-rate .ao-in { width: 80px; max-width: 80px; margin: 0; flex-shrink: 0; }
-    .ao-pay-rate b { min-width: 52px; }
-    .ao-pay-rate .ghost { padding: 4px 9px; color: var(--bad); margin-left: auto; width: auto; }
-    .ao-pay-add { margin-top: 6px; font-size: 13px; padding: 6px 12px; }
-    .ao-pay-sum { margin-top: 12px; padding: 12px; border-radius: 10px; background: var(--surface-2); }
-    .ao-pay-msg { font-weight: 700; font-size: 13.5px; margin-bottom: 10px; }
-    .ao-pay-msg.good { color: var(--good); } .ao-pay-msg.warn { color: var(--warn); } .ao-pay-msg.bad { color: var(--bad); }
-    .ao-pay-msg small { font-weight: 500; color: var(--muted); }
+    /* Incasso: piano di pagamento a sinistra, copertura dei costi a destra */
+    .ao-pay-grid { margin-top: 4px; }
+    .ao-plan { display: flex; flex-direction: column; }
+    .ao-plan-row {
+      display: grid; grid-template-columns: minmax(0, 1fr) 96px 112px 30px; gap: 10px; align-items: center;
+      padding: 9px 2px; border-bottom: 1px solid var(--border);
+    }
+    .ao-plan-lbl { font-size: 13.5px; font-weight: 700; color: var(--text); min-width: 0; }
+    .ao-plan-lbl small { display: block; font-size: 11.5px; font-weight: 500; color: var(--muted); margin-top: 1px; }
+    .ao-plan-days { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 12px; font-weight: 500; color: var(--muted); margin-top: 4px; }
+    .ao-plan-days .ao-in { width: 58px; max-width: 58px; margin: 0; padding: 4px 8px; text-align: right; }
+    .ao-plan-in { display: flex; align-items: center; justify-content: flex-end; gap: 5px; margin: 0; font-size: 13.5px; font-weight: 700; color: var(--text); text-transform: none; letter-spacing: 0; }
+    .ao-plan-in .ao-in { width: 70px; max-width: 70px; margin: 0; text-align: right; }
+    .ao-plan-in > span { color: var(--muted); font-weight: 600; }
+    .ao-plan-auto .ao-plan-in > span { color: var(--text); font-weight: 700; }
+    .ao-plan-amt { text-align: right; font-family: var(--display); font-weight: 800; font-size: 16px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .ao-plan-auto { background: var(--surface-2); padding-left: 8px; padding-right: 8px; }
+    .ao-plan-del { padding: 4px 0; width: 30px; color: var(--bad); }
+    .ao-plan .ao-pay-add { align-self: flex-start; margin: 8px 0; font-size: 13px; padding: 6px 12px; }
+    .ao-plan-tot { border-top: 2px solid var(--text); border-bottom: none; }
+    .ao-plan-tot .ao-plan-lbl { font-weight: 800; }
+    .ao-plan-tot .ao-plan-in > span { color: var(--text); font-weight: 800; }
+    .ao-plan-tot.is-over .ao-plan-in span, .ao-plan-tot.is-over .ao-plan-amt { color: var(--bad); }
+    .ao-cov { padding: 12px 14px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface-2); margin-bottom: 6px; }
+    .ao-cov.good { background: var(--good-bg); border-color: var(--good-bd); }
+    .ao-cov.warn { background: var(--warn-bg); border-color: var(--warn-bd); }
+    .ao-cov.bad  { background: var(--bad-bg);  border-color: var(--bad-bd); }
+    .ao-cov-msg { font-weight: 800; font-size: 13.5px; }
+    .ao-cov.good .ao-cov-msg { color: var(--good); } .ao-cov.warn .ao-cov-msg { color: var(--warn); } .ao-cov.bad .ao-cov-msg { color: var(--bad); }
+    .ao-cov-bar { position: relative; height: 12px; margin: 12px 0 8px; border-radius: 99px; background: rgba(0,29,57,.1); }
+    .ao-cov-fill { position: absolute; inset: 0 auto 0 0; border-radius: 99px; background: var(--good); }
+    .ao-cov.warn .ao-cov-fill { background: var(--warn); } .ao-cov.bad .ao-cov-fill { background: var(--bad); }
+    .ao-cov-mk { position: absolute; top: -4px; bottom: -4px; width: 0; border-left: 2px solid var(--text); transform: translateX(-1px); }
+    .ao-cov-mk.is-sec { border-left-color: var(--brand-orange, #E87C2B); }
+    .ao-cov-leg { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 11.5px; color: var(--muted); }
+    .ao-cov-leg span { display: inline-flex; align-items: center; gap: 5px; }
+    .ao-cov-key { width: 12px; height: 8px; border-radius: 4px; background: var(--good); }
+    .ao-cov.warn .ao-cov-key:not(.mk) { background: var(--warn); } .ao-cov.bad .ao-cov-key:not(.mk) { background: var(--bad); }
+    .ao-cov-key.mk { width: 0; height: 12px; border-radius: 0; background: none; border-left: 2px solid var(--text); }
+    .ao-cov-key.mk.sec { border-left-color: var(--brand-orange, #E87C2B); }
+    .rz-val.ao-pos { color: var(--good); } .rz-val.ao-neg { color: var(--bad); }
+    /* Tabella usata dal confronto con Order App */
     .ao-pay-tbl { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; margin-top: 10px; }
     .ao-pay-tbl th, .ao-pay-tbl td { padding: 6px 8px; border-bottom: 1px solid var(--border); text-align: right; }
     .ao-pay-tbl th { font-size: 10.5px; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
     .ao-pay-tbl th:first-child, .ao-pay-tbl td:first-child { text-align: left; }
-    @media (max-width: 700px) {
-      .ao-pay-rate .ao-in { width: 64px; max-width: 64px; }
-      .ao-pay-rate > span:nth-child(5) { display: none; }
-      .ao-pay-tbl th:nth-child(3), .ao-pay-tbl td:nth-child(3) { display: none; }
+    @media (max-width: 560px) {
+      .ao-plan-row { grid-template-columns: minmax(0, 1fr) 78px 92px 26px; gap: 6px; }
+      .ao-plan-in .ao-in { width: 56px; max-width: 56px; padding-left: 6px; padding-right: 6px; }
+      .ao-plan-amt { font-size: 14.5px; }
+      .ao-plan-del { width: 26px; }
+      .content-area .ao-plan-del { min-height: 0; height: 30px; }
+      .content-area .ao-plan .ao-pay-add { min-height: 0; }
     }
     .ao-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; }
     .ao-card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 16px 18px; cursor: pointer;
@@ -3143,7 +3174,7 @@
             <span id="jsDot" style="width:7px;height:7px;border-radius:50%;background:#ccc;display:inline-block;flex-shrink:0"></span>
             <span id="jsTxt">...</span>
             <span style="opacity:.35">|</span>
-            <span id="buildTxt">build v159</span>
+            <span id="buildTxt">build v160</span>
           </div>
           <button type="button" id="btnAppReload" class="app-reload" title="Aggiorna l'app all'ultima versione" aria-label="Aggiorna l'app">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.3-4.9L4 8"/><path d="M4 3v5h5"/><path d="M4 13a8 8 0 0 0 14.3 4.9L20 16"/><path d="M20 21v-5h-5"/></svg>
@@ -4922,7 +4953,7 @@ if("serviceWorker" in navigator) {
   };
   sbloccaAuthSeIncastrata();
 
-  const BUILD = "v159";
+  const BUILD = "v160";
   const buildTxt = document.getElementById("buildTxt");
   if(buildTxt) buildTxt.textContent = "build " + BUILD;
   // Stessa versione anche in fondo alla dashboard, l'unico punto dove si legge
@@ -11492,24 +11523,43 @@ ${tabQtaPDF ? `<div class="sec scala">
     const pay = aoCur.pay;
     const fmt = (v) => String(v).replace(".", ",");
     const depB = Math.round((aoCtx.rows.length ? aoCompute(aoCtx.rows.map(r => r.base)).dep : 0.6) * 100);
-    box.innerHTML = `<div class="ao-pay">
-      <div class="rz-section" style="margin-top:0">Incasso <span class="ao-sec-hint">acconto e rate si possono simulare</span></div>
-      <div class="ao-pay-head">
-        <div class="ao-pay-field"><label for="aoPayDep">Acconto %</label>
-          <input class="ao-in" id="aoPayDep" inputmode="decimal" autocomplete="off" placeholder="${depB}" value="${pay.dep !== null && pay.dep !== undefined ? fmt(pay.dep) : ""}"></div>
-        <div class="hint" style="margin:0 0 8px">Vuoto = ${depB}% dei builder. Il resto si incassa alla consegna, tranne le rate qui sotto.</div>
-      </div>
-      <div>${pay.rate.map((r, i) => `<div class="ao-pay-rate">
-          <b>Rata ${i + 1}</b>
-          <input class="ao-in" data-pay-pct="${i}" inputmode="decimal" autocomplete="off" placeholder="%" value="${r.pct ? fmt(r.pct) : ""}">
-          <span>% a</span>
-          <input class="ao-in" data-pay-days="${i}" inputmode="numeric" autocomplete="off" placeholder="gg" value="${r.days ? r.days : ""}">
-          <span>giorni dalla consegna</span>
-          <button type="button" class="ghost" data-pay-del="${i}" aria-label="Togli la rata ${i + 1}">✕</button>
-        </div>`).join("")}</div>
-      <button type="button" class="secondary ao-pay-add" id="aoPayAdd">+ Rata del saldo</button>
-      <div id="aoPaySum"></div>
-    </div>`;
+    // Piano a sinistra (si disegna una volta: i campi non perdono il fuoco),
+    // copertura dei costi a destra; importi e percentuali calcolate li
+    // aggiorna aoRenderPaySum a ogni ricalcolo.
+    box.innerHTML = `<div class="rz-section">Incasso <span class="ao-sec-hint">acconto e rate si possono simulare</span></div>
+      <div class="rz-grid ao-pay-grid">
+        <section class="rz-block">
+          <div class="rz-block-ttl">Piano di pagamento</div>
+          <div class="ao-plan">
+            <div class="ao-plan-row">
+              <div class="ao-plan-lbl">Acconto alla conferma<small>Vuoto = ${depB}% dei builder</small></div>
+              <label class="ao-plan-in"><input class="ao-in" id="aoPayDep" inputmode="decimal" autocomplete="off" placeholder="${depB}" aria-label="Acconto %" value="${pay.dep !== null && pay.dep !== undefined ? fmt(pay.dep) : ""}"><span>%</span></label>
+              <div class="ao-plan-amt" data-pay-amt="dep"></div><span></span>
+            </div>
+            <div class="ao-plan-row ao-plan-auto">
+              <div class="ao-plan-lbl">Saldo alla consegna<small>Quello che resta dopo acconto e rate</small></div>
+              <div class="ao-plan-in"><span data-pay-pctv="del"></span></div>
+              <div class="ao-plan-amt" data-pay-amt="del"></div><span></span>
+            </div>
+            ${pay.rate.map((r, i) => `<div class="ao-plan-row">
+              <div class="ao-plan-lbl">Rata ${i + 1}<span class="ao-plan-days">a <input class="ao-in" data-pay-days="${i}" inputmode="numeric" autocomplete="off" placeholder="gg" aria-label="Giorni dalla consegna, rata ${i + 1}" value="${r.days ? r.days : ""}"> giorni dalla consegna</span></div>
+              <label class="ao-plan-in"><input class="ao-in" data-pay-pct="${i}" inputmode="decimal" autocomplete="off" placeholder="0" aria-label="Percentuale rata ${i + 1}" value="${r.pct ? fmt(r.pct) : ""}"><span>%</span></label>
+              <div class="ao-plan-amt" data-pay-amt="r${i}"></div>
+              <button type="button" class="ghost ao-plan-del" data-pay-del="${i}" aria-label="Togli la rata ${i + 1}">✕</button>
+            </div>`).join("")}
+            <button type="button" class="secondary ao-pay-add" id="aoPayAdd">+ Rata del saldo</button>
+            <div class="ao-plan-row ao-plan-tot">
+              <div class="ao-plan-lbl">Totale fatturato</div>
+              <div class="ao-plan-in"><span data-pay-pctv="tot"></span></div>
+              <div class="ao-plan-amt" data-pay-amt="tot"></div><span></span>
+            </div>
+          </div>
+        </section>
+        <section class="rz-block">
+          <div class="rz-block-ttl">Copertura dei costi alla consegna</div>
+          <div id="aoPaySum"></div>
+        </section>
+      </div>`;
     const touch = () => { aoCur.dirty = true; aoRecalc(); };
     box.querySelector("#aoPayDep").addEventListener("input", (e) => {
       const v = e.target.value.trim();
@@ -11537,20 +11587,36 @@ ${tabQtaPDF ? `<div class="sec scala">
       : P.st === "good" ? { st: "good", t: `✓ Alla consegna i costi sono coperti, buffer ${(S.buf * 100).toFixed(0)}% compreso` }
       : P.st === "warn" ? { st: "warn", t: `! Alla consegna i costi sono coperti, ma senza buffer` }
       : { st: "bad", t: `✕ Alla consegna restano scoperti ${eur(P.gap)} di costi` };
-    out.innerHTML = `<div class="ao-pay-sum">
-      <div class="ao-pay-msg ${msg.st}">${msg.t}${S.vatOn ? " <small>(incassi al netto IVA)</small>" : ""}</div>
-      <div class="ao-conc-nums">
-        <div><span>Acconto ${pc(P.dep)}${P.depFromBuilders ? " (builder)" : ""}</span><strong>${eur(P.depAmt)}</strong></div>
-        <div><span>Incassato alla consegna</span><strong>${eur(P.cashDel)}</strong></div>
-        <div><span>Costi dell'ordine</span><strong>${eur(P.cost)}</strong></div>
-        <div><span>Credito dopo la consegna</span><strong>${P.credit > 0.005 ? eur(P.credit) : "—"}</strong></div>
-        ${P.credit > 0.005 ? `<div><span>Ultima rata</span><strong>${P.lastDays} giorni</strong></div>` : ""}
-        <div><span>Acconto minimo sicuro</span><strong class="${S.depOk || P.depAmt + 0.005 >= S.depMinGross ? "" : "bad"}">${eur(S.depMinGross)}</strong></div>
+    // Importi del piano a sinistra
+    const setT = (sel, txt) => { const el = document.querySelector(sel); if(el) el.textContent = txt; };
+    setT('[data-pay-amt="dep"]', eur(P.depAmt));
+    setT('[data-pay-pctv="del"]', pc(P.atDel));
+    setT('[data-pay-amt="del"]', eur(S.inv * P.atDel));
+    (aoCur?.pay?.rate || []).forEach((r, i) => setT(`[data-pay-amt="r${i}"]`, r.pct > 0 ? eur(S.inv * r.pct / 100) : "—"));
+    setT('[data-pay-pctv="tot"]', pc(1 + Math.max(0, P.over)));
+    setT('[data-pay-amt="tot"]', eur(S.inv * (1 + Math.max(0, P.over))));
+    document.querySelector(".ao-plan-tot")?.classList.toggle("is-over", P.over > 1e-6);
+
+    // Barra: incassato alla consegna (netto IVA) contro costi e costi + buffer
+    const scale = Math.max(P.cashDelNet, P.secure, 1) * 1.08;
+    const w = (v) => Math.max(0, Math.min(100, v / scale * 100)).toFixed(1);
+    const diff = P.cashDelNet - P.cost;
+    const depLow = !(S.depOk || P.depAmt + 0.005 >= S.depMinGross);
+    out.innerHTML = `<div class="ao-cov ${msg.st}">
+      <div class="ao-cov-msg">${msg.t}</div>
+      <div class="ao-cov-bar" role="img" aria-label="Incassato alla consegna ${eur(P.cashDelNet)} netti contro costi ${eur(P.cost)}">
+        <span class="ao-cov-fill" style="width:${w(P.cashDelNet)}%"></span>
+        <i class="ao-cov-mk" style="left:${w(P.cost)}%"></i>
+        <i class="ao-cov-mk is-sec" style="left:${w(P.secure)}%"></i>
       </div>
-      ${P.credit > 0.005 ? `<div class="hint" style="margin-top:8px">Dopo la consegna il club ti deve ancora ${eur(P.credit)} (${eur(P.creditNet)} netti): è margine non ancora incassato, per ${P.lastDays} giorni.</div>` : ""}
-      <table class="ao-pay-tbl"><thead><tr><th>Quando</th><th>%</th><th>Importo</th><th>Incassato totale</th></tr></thead><tbody>
-        ${P.steps.map(st => `<tr><td>${st.when}</td><td>${pc(st.pct)}</td><td>${eur(st.amount)}</td><td>${eur(st.cum)}</td></tr>`).join("")}
-      </tbody></table>
+      <div class="ao-cov-leg"><span><i class="ao-cov-key"></i>Incassato</span><span><i class="ao-cov-key mk"></i>Costi</span><span><i class="ao-cov-key mk sec"></i>Costi + buffer ${(S.buf * 100).toFixed(0)}%</span></div>
+    </div>
+    <div class="rz-pl">
+      <div class="rz-row"><div class="rz-lbl">Incassato alla consegna${S.vatOn ? " (netto IVA)" : ""}<small>${S.vatOn ? `${eur(P.cashDel)} lordi: l'IVA si versa, non copre costi` : "Acconto + saldo"}</small></div><div class="rz-val">${eur(P.cashDelNet)}</div></div>
+      <div class="rz-row"><div class="rz-lbl"><span class="rz-op">−</span>Costi dell'ordine</div><div class="rz-val">${eur(P.cost)}</div></div>
+      <div class="rz-row rz-row-sub-total"><div class="rz-lbl"><span class="rz-op">=</span>${diff >= 0 ? "Cassa in più alla consegna" : "Costi scoperti alla consegna"}</div><div class="rz-val ${diff >= 0 ? "ao-pos" : "ao-neg"}">${diff >= 0 ? "+" : "−"}${eur(Math.abs(diff))}</div></div>
+      <div class="rz-row"><div class="rz-lbl">Acconto minimo sicuro<small>Copre costi + buffer ${(S.buf * 100).toFixed(0)}% già alla conferma</small></div><div class="rz-val${depLow ? " ao-neg" : ""}">${eur(S.depMinGross)}</div></div>
+      ${P.credit > 0.005 ? `<div class="rz-row"><div class="rz-lbl">Credito dopo la consegna<small>Margine non ancora incassato, fino a ${P.lastDays} giorni (${eur(P.creditNet)} netti)</small></div><div class="rz-val">${eur(P.credit)}</div></div>` : ""}
     </div>`;
   };
 
