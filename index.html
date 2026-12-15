@@ -2224,6 +2224,109 @@
       .price-adv > summary { flex-wrap: wrap; }
     }
 
+    /* ═══ Step Riepilogo ═══
+       Conto dell'ordine come conto economico (righe con operatore, totale
+       in fondo) e a fianco per atleta + incasso. Sotto, gli scenari in una
+       scheda a tab. Le classi rz-section / kpi-total restano per la vista
+       Analisi ordine, che le usa ancora. */
+    .rz-grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 14px; margin-top: 16px; }
+    .rz-block { min-width: 0; }
+    .rz-block-ttl {
+      font-size: 11px; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; color: var(--text-2);
+      margin: 0 0 8px; padding-bottom: 6px; border-bottom: 2px solid var(--text);
+    }
+    .rz-pl { display: flex; flex-direction: column; }
+    .rz-row {
+      display: flex; justify-content: space-between; align-items: baseline; gap: 14px;
+      padding: 9px 2px; border-bottom: 1px solid var(--border);
+    }
+    .rz-lbl { font-size: 13.5px; font-weight: 600; color: var(--text); min-width: 0; }
+    .rz-lbl small { display: block; font-size: 11.5px; font-weight: 500; color: var(--muted); margin-top: 1px; }
+    .rz-op { display: inline-block; width: 16px; color: var(--muted); font-weight: 800; }
+    .rz-val { font-family: var(--display); font-weight: 800; font-size: 19px; color: var(--text); white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .rz-row-strong .rz-lbl { font-weight: 800; }
+    .rz-row-strong .rz-val { font-size: 23px; }
+    .rz-row-sub-total { background: var(--surface-2); padding-left: 8px; padding-right: 8px; }
+    .rz-row-sub-total .rz-lbl { font-weight: 800; }
+    .rz-row-detail { padding: 5px 2px 5px 18px; border-bottom-style: dashed; }
+    .rz-row-detail .rz-lbl { font-size: 12px; font-weight: 500; color: var(--muted); }
+    .rz-row-detail .rz-val { font-size: 15px; color: var(--text); }
+    .rz-row-total {
+      margin-top: 6px; padding: 12px 14px; border: none; border-radius: 12px;
+      background: var(--sb-bg); color: #FFFFFF; align-items: center;
+    }
+    .rz-row-total .rz-lbl { color: #FFFFFF; font-weight: 800; font-size: 14px; }
+    .rz-row-total .rz-lbl small { color: #A9B4C2; }
+    .rz-row-total .rz-op { color: var(--brand-orange, #E87C2B); }
+    .rz-row-total .rz-val { color: #FFFFFF; font-size: 28px; }
+
+    .rz-pay { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .bottom-zone .rz-pay-item { padding: 12px; }
+    .bottom-zone .rz-pay-item .val { font-size: 22px; }
+
+    #oaQuoteCard:empty { display: none; }
+
+    /* Scenari */
+    .scen-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+    .scen-head .card-title { margin: 0; }
+    .scen-tabs { display: inline-flex; gap: 2px; padding: 3px; border-radius: 11px; background: var(--surface-2); border: 1px solid var(--border); }
+    .scen-tab {
+      border: none; background: transparent; color: var(--muted); font: inherit; font-size: 13px; font-weight: 700;
+      padding: 7px 14px; border-radius: 8px; cursor: pointer; height: auto; min-height: 0;
+    }
+    .scen-tab:hover:not(.active) { color: var(--text); }
+    .scen-tab.active { background: var(--sb-bg); color: #FFFFFF; box-shadow: 0 1px 3px rgba(0,29,57,.2); }
+    .scen-pane { display: none; }
+    .scen-pane.active { display: block; animation: du-step-in .2s ease-out; }
+    .scen-q { font-size: 15px; font-weight: 700; color: var(--text); margin-bottom: 10px; }
+    .scen-input { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+    .scen-input label { margin: 0; white-space: nowrap; }
+    .scen-input input { flex: 0 1 260px; min-width: 160px; }
+    .scen-input .hint { margin: 0; }
+
+    @media (max-width: 860px) {
+      .rz-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 560px) {
+      .rz-pay { grid-template-columns: 1fr; }
+      .rz-val { font-size: 17px; }
+      .rz-row-strong .rz-val { font-size: 20px; }
+      .rz-row-total .rz-val { font-size: 24px; }
+      .scen-head { flex-direction: column; align-items: stretch; }
+      .scen-tabs { display: grid; grid-template-columns: repeat(3, 1fr); }
+      .content-area .scen-tab { min-height: 38px; }
+      .scen-input input { flex: 1 1 100%; }
+
+      /* Scale su telefono: ogni riga in due livelli invece di una card da
+         sei righe. Sopra: chiave, prezzo, stato; sotto: fatturato, margine,
+         profitto in piccolo. */
+      .scen-pane .disc-table tr {
+        display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px 10px;
+        padding: 10px 12px; margin-bottom: 8px;
+      }
+      .scen-pane .disc-table td {
+        display: flex; flex-direction: column; align-items: flex-start; gap: 1px;
+        padding: 0; border: none; text-align: left; font-size: 13px; width: auto; min-width: 0;
+      }
+      .scen-pane .disc-table td::before { font-size: 9.5px; letter-spacing: .05em; }
+      .scen-pane .disc-table td:first-child {
+        grid-column: 1; grid-row: 1; font-size: 17px; padding: 0; margin: 0; border: none; justify-content: center;
+      }
+      .scen-pane .disc-table td:first-child::before { display: none; }
+      .scen-pane .disc-table td:nth-child(2) { grid-column: 2; grid-row: 1; font-size: 15px; font-weight: 800; }
+      .scen-pane .disc-table td:nth-child(6) { grid-column: 3; grid-row: 1; align-items: flex-end; justify-content: center; }
+      .scen-pane .disc-table td:nth-child(6)::before { display: none; }
+      .scen-pane .disc-table td:nth-child(3) { grid-column: 1; grid-row: 2; }
+      .scen-pane .disc-table td:nth-child(4) { grid-column: 2; grid-row: 2; }
+      .scen-pane .disc-table td:nth-child(5) { grid-column: 3; grid-row: 2; align-items: flex-end; }
+      .scen-pane .disc-table td:nth-child(3), .scen-pane .disc-table td:nth-child(4), .scen-pane .disc-table td:nth-child(5) {
+        font-size: 12px; color: var(--text-2); padding-top: 6px; border-top: 1px solid var(--border);
+      }
+      .scen-pane .disc-table td::before { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+      .scen-pane .disc-badge { white-space: nowrap; font-size: 11px; }
+      .scen-pane .disc-table td:nth-child(3)::before { content: "Fatturato"; }
+    }
+
     /* Pannello "Analisi live": testata navy, numeri da tabellone */
     .kpi-panel .card { padding: 0 0 16px; overflow: hidden; }
     .kpi-panel .card > .card-title {
@@ -3018,7 +3121,7 @@
             <span id="jsDot" style="width:7px;height:7px;border-radius:50%;background:#ccc;display:inline-block;flex-shrink:0"></span>
             <span id="jsTxt">...</span>
             <span style="opacity:.35">|</span>
-            <span id="buildTxt">build v156</span>
+            <span id="buildTxt">build v157</span>
           </div>
           <button type="button" id="btnAppReload" class="app-reload" title="Aggiorna l'app all'ultima versione" aria-label="Aggiorna l'app">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.3-4.9L4 8"/><path d="M4 3v5h5"/><path d="M4 13a8 8 0 0 0 14.3 4.9L20 16"/><path d="M20 21v-5h-5"/></svg>
@@ -3657,124 +3760,127 @@
                 </div>
               </div>
 
-              <!-- Tre gruppi con titolo: prima i valori per atleta, poi i totali
-                   dell'ordine, infine cosa e quando si incassa. -->
-              <div class="rz-section">Per atleta</div>
-              <div class="row3">
-                <div class="kpi">
-                  <div class="lbl">Quantità stimata</div>
-                  <div class="val" id="kQtaSum">—</div>
-                  <div class="note">Il divisore di tutti i valori per atleta</div>
-                </div>
-                <div class="kpi">
-                  <div class="lbl">Costo per atleta</div>
-                  <div class="val" id="kCostAthleteSum">—</div>
-                  <div class="note">Costo totale ÷ quantità stimata</div>
-                </div>
-                <div class="kpi">
-                  <div class="lbl">Margine per atleta</div>
-                  <div class="val" id="kProfitAthlete">—</div>
-                  <div class="note">Prezzo netto − costo per atleta</div>
-                </div>
-              </div>
+              <!-- Sotto i tre numeri chiave: a sinistra il conto dell'ordine,
+                   letto dall'alto in basso come un conto economico
+                   (fatturato − IVA = imponibile − costo = margine); a destra
+                   i valori per atleta e l'incasso. Prima erano 12 riquadri
+                   dello stesso peso, alcuni doppi. Gli id restano quelli. -->
+              <div class="rz-grid">
+                <section class="rz-block">
+                  <div class="rz-block-ttl">Conto dell'ordine</div>
+                  <div class="rz-pl">
+                    <div class="rz-row rz-row-strong">
+                      <div class="rz-lbl">Totale fatturato<small id="kGrossNote">—</small></div>
+                      <div class="rz-val" id="kGross">—</div>
+                    </div>
+                    <div class="rz-row">
+                      <div class="rz-lbl"><span class="rz-op">−</span>IVA da versare<small id="kVatDueNote">Incassata nel prezzo, non è tua</small></div>
+                      <div class="rz-val" id="kVatDue">—</div>
+                    </div>
+                    <div class="rz-row rz-row-sub-total">
+                      <div class="rz-lbl"><span class="rz-op">=</span>Imponibile</div>
+                      <div class="rz-val" id="kNet">—</div>
+                    </div>
+                    <div class="rz-row">
+                      <div class="rz-lbl"><span class="rz-op">−</span>Costo totale reale<small>Produzione completa: omaggi, costi fissi e spedizione inclusi</small></div>
+                      <div class="rz-val" id="kTotalCost">—</div>
+                    </div>
+                    <div class="rz-row rz-row-detail">
+                      <div class="rz-lbl">di cui capi fatturati e costi fissi</div>
+                      <div class="rz-val" id="kPaidCost">—</div>
+                    </div>
+                    <div class="rz-row rz-row-detail">
+                      <div class="rz-lbl">di cui omaggi (assorbiti, non fatturati)</div>
+                      <div class="rz-val" id="kGiftCost">—</div>
+                    </div>
+                    <div class="rz-row rz-row-total">
+                      <div class="rz-lbl"><span class="rz-op">=</span>Margine dell'ordine<small>Guadagno totale sull'imponibile</small></div>
+                      <div class="rz-val" id="kProfit">—</div>
+                    </div>
+                  </div>
+                </section>
 
-              <div class="rz-section">Ordine</div>
-              <div class="row4 rz-order">
-                <div class="kpi">
-                  <div class="lbl">Costo totale reale</div>
-                  <div class="val" id="kTotalCost">—</div>
-                  <div class="note">Produzione completa (incl. eventuali omaggi)</div>
-                </div>
-                <div class="kpi">
-                  <div class="lbl">Costo fatturato</div>
-                  <div class="val" id="kPaidCost">—</div>
-                  <div class="note">Senza omaggi · costi fissi inclusi</div>
-                </div>
-                <div class="kpi">
-                  <div class="lbl">Costo omaggi (assorbiti)</div>
-                  <div class="val" id="kGiftCost">—</div>
-                  <div class="note">Nel costo totale, non fatturati</div>
-                </div>
-                <div class="kpi kpi-total">
-                  <div class="lbl">Totale fatturato</div>
-                  <div class="val" id="kGross">—</div>
-                  <div class="note" id="kGrossNote">—</div>
-                </div>
-                <div class="kpi">
-                  <div class="lbl">Imponibile stimato</div>
-                  <div class="val" id="kNet">—</div>
-                  <div class="note">Totale netto (senza IVA)</div>
-                </div>
-                <div class="kpi">
-                  <div class="lbl">IVA da versare</div>
-                  <div class="val" id="kVatDue">—</div>
-                  <div class="note" id="kVatDueNote">Incassata nel prezzo, non è tua</div>
-                </div>
-                <div class="kpi rz-wide">
-                  <div class="lbl">Margine dell'ordine</div>
-                  <div class="val" id="kProfit">—</div>
-                  <div class="note">Guadagno totale su imponibile</div>
-                </div>
-              </div>
+                <section class="rz-block">
+                  <div class="rz-block-ttl">Per atleta</div>
+                  <div class="rz-pl">
+                    <div class="rz-row">
+                      <div class="rz-lbl">Quantità stimata<small>Il divisore di tutti i valori per atleta</small></div>
+                      <div class="rz-val" id="kQtaSum">—</div>
+                    </div>
+                    <div class="rz-row">
+                      <div class="rz-lbl">Costo per atleta</div>
+                      <div class="rz-val" id="kCostAthleteSum">—</div>
+                    </div>
+                    <div class="rz-row rz-row-strong">
+                      <div class="rz-lbl">Margine per atleta<small>Prezzo netto − costo per atleta</small></div>
+                      <div class="rz-val" id="kProfitAthlete">—</div>
+                    </div>
+                  </div>
 
-              <div class="rz-section">Incasso</div>
-              <div class="row2">
-                <div class="kpi" id="kpiDeposit">
-                  <div class="lbl">Acconto minimo sicuro</div>
-                  <div class="val" id="kMinDeposit">—</div>
-                  <div class="note" id="kDepNote">Al netto IVA copre produzione + buffer</div>
-                </div>
-                <div class="kpi">
-                  <div class="lbl">Saldo alla consegna</div>
-                  <div class="val" id="kSaldo">—</div>
-                  <div class="note" id="kSaldoNote">Totale − acconto</div>
-                </div>
+                  <div class="rz-block-ttl" style="margin-top:18px">Incasso</div>
+                  <div class="rz-pay">
+                    <div class="kpi rz-pay-item" id="kpiDeposit">
+                      <div class="lbl">Acconto minimo sicuro</div>
+                      <div class="val" id="kMinDeposit">—</div>
+                      <div class="note" id="kDepNote">Al netto IVA copre produzione + buffer</div>
+                    </div>
+                    <div class="kpi rz-pay-item">
+                      <div class="lbl">Saldo alla consegna</div>
+                      <div class="val" id="kSaldo">—</div>
+                      <div class="note" id="kSaldoNote">Totale − acconto</div>
+                    </div>
+                  </div>
+                </section>
               </div>
 
             </div><!-- /bottom-zone card -->
 
-            <div class="card" id="scontiCard" style="margin-top:14px">
-              <div class="card-title">Scala sconti — verifica opzioni</div>
-              <div class="hint" style="margin-bottom:10px">Confronta a colpo d'occhio più sconti (es. quelli che ti chiede il cliente sulle quantità): per ognuno vedi prezzo per atleta, totale fatturato, margine e se resti sostenibile.</div>
-              <div class="row2" style="align-items:end">
-                <div>
-                  <label>Sconti da confrontare % <span style="font-weight:400;color:var(--muted)">(separati da virgola)</span></label>
+            <!-- Le tre scale sono domande diverse sullo stesso kit: stanno in
+                 una scheda sola con tre tab invece di tre schede in fila. -->
+            <div class="card scen-card" id="scenCard" style="margin-top:14px">
+              <div class="scen-head">
+                <div class="card-title">Scenari</div>
+                <div class="scen-tabs" role="tablist" aria-label="Scenari">
+                  <button type="button" class="scen-tab active" role="tab" aria-selected="true" data-scen="sconti">Sconti</button>
+                  <button type="button" class="scen-tab" role="tab" aria-selected="false" data-scen="margini">Margini</button>
+                  <button type="button" class="scen-tab" role="tab" aria-selected="false" data-scen="qty">Quantità</button>
+                </div>
+              </div>
+
+              <div class="scen-pane active" id="scontiCard" data-scen-pane="sconti" role="tabpanel">
+                <div class="scen-q">Il club chiede uno sconto: fin dove puoi arrivare?</div>
+                <div class="scen-input">
+                  <label for="discountScale">Sconti da confrontare %</label>
                   <input id="discountScale" value="0, 5, 10, 15, 20" inputmode="text">
-                  <div class="hint">Ogni valore diventa una riga. Es. <code>0, 5, 10, 15</code>.</div>
+                  <span class="hint">separati da virgola</span>
+                </div>
+                <div id="discountScaleBox">
+                  <div class="hint">Inserisci i dati del kit (quantità e articoli) per vedere la scala sconti.</div>
                 </div>
               </div>
-              <div id="discountScaleBox" style="margin-top:12px">
-                <div class="hint">Inserisci i dati del kit (quantità e articoli) per vedere la scala sconti.</div>
-              </div>
-            </div>
 
-            <div class="card" id="marginScaleCard" style="margin-top:14px">
-              <div class="card-title">Scala margini — quanto dovresti chiedere</div>
-              <div class="hint" style="margin-bottom:10px">A parità di costi e quantità, vedi il prezzo da fare per ogni margine target: serve quando decidi <em>dove</em> puntare, prima ancora di trattare lo sconto.</div>
-              <div class="row2" style="align-items:end">
-                <div>
-                  <label>Margini da confrontare % <span style="font-weight:400;color:var(--muted)">(separati da virgola)</span></label>
+              <div class="scen-pane" id="marginScaleCard" data-scen-pane="margini" role="tabpanel">
+                <div class="scen-q">Quanto dovresti chiedere per ogni margine target, a parità di costi e quantità?</div>
+                <div class="scen-input">
+                  <label for="marginScale">Margini da confrontare %</label>
                   <input id="marginScale" value="35, 40, 45, 50, 55" inputmode="text">
-                  <div class="hint">Ogni valore diventa una riga. Il target attuale viene sempre incluso.</div>
+                  <span class="hint">separati da virgola · il target attuale è sempre incluso</span>
+                </div>
+                <div id="marginScaleBox">
+                  <div class="hint">Inserisci i dati del kit (quantità e articoli) per vedere la scala margini.</div>
                 </div>
               </div>
-              <div id="marginScaleBox" style="margin-top:12px">
-                <div class="hint">Inserisci i dati del kit (quantità e articoli) per vedere la scala margini.</div>
-              </div>
-            </div>
 
-            <div class="card" id="qtyScaleCard" style="margin-top:14px">
-              <div class="card-title">Scala quantità — e se fossero di più?</div>
-              <div class="hint" style="margin-bottom:10px">A parità di prezzo per atleta, vedi come cambiano costo, margine e profitto al variare del numero di atleti. Con costi fissi a bilancio, più atleti significa costo per atleta più basso.</div>
-              <div class="row2" style="align-items:end">
-                <div>
-                  <label>Quantità da confrontare <span style="font-weight:400;color:var(--muted)">(separate da virgola)</span></label>
+              <div class="scen-pane" id="qtyScaleCard" data-scen-pane="qty" role="tabpanel">
+                <div class="scen-q">E se gli atleti fossero di più o di meno, allo stesso prezzo?</div>
+                <div class="scen-input">
+                  <label for="qtyScale">Quantità da confrontare</label>
                   <input id="qtyScale" value="30, 50, 80, 120" inputmode="text">
-                  <div class="hint">Ogni valore diventa una riga. La quantità stimata attuale viene sempre inclusa.</div>
+                  <span class="hint">separate da virgola · la quantità attuale è sempre inclusa</span>
                 </div>
-              </div>
-              <div id="qtyScaleBox" style="margin-top:12px">
-                <div class="hint">Inserisci quantità, articoli e costi per vedere la scala quantità.</div>
+                <div id="qtyScaleBox">
+                  <div class="hint">Inserisci quantità, articoli e costi per vedere la scala quantità.</div>
+                </div>
               </div>
             </div>
             </div><!-- /step-3 -->
@@ -4794,7 +4900,7 @@ if("serviceWorker" in navigator) {
   };
   sbloccaAuthSeIncastrata();
 
-  const BUILD = "v156";
+  const BUILD = "v157";
   const buildTxt = document.getElementById("buildTxt");
   if(buildTxt) buildTxt.textContent = "build " + BUILD;
   // Stessa versione anche in fondo alla dashboard, l'unico punto dove si legge
@@ -6183,6 +6289,20 @@ if("serviceWorker" in navigator) {
     if(budget && !toNum(offerPrice.value)) offerPrice.focus();
   }));
   syncPriceUI();
+
+  /* Riepilogo: tab degli scenari (sconti, margini, quantità). Le tre scale
+     si calcolano sempre tutte, il tab sceglie solo quale si vede. */
+  const scenCard = document.getElementById("scenCard");
+  scenCard?.querySelectorAll("[data-scen]").forEach(tab => tab.addEventListener("click", () => {
+    const key = tab.getAttribute("data-scen");
+    scenCard.querySelectorAll("[data-scen]").forEach(t => {
+      const on = t === tab;
+      t.classList.toggle("active", on);
+      t.setAttribute("aria-selected", String(on));
+    });
+    scenCard.querySelectorAll("[data-scen-pane]").forEach(p =>
+      p.classList.toggle("active", p.getAttribute("data-scen-pane") === key));
+  }));
 
   const calc = () => {
     syncPriceUI();
