@@ -2602,6 +2602,55 @@
       .co-lbl small { display: none; }
     }
 
+    /* ═══ Materiali ═══ */
+    .mat-form-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+    .mat-form .co-sec { margin: 14px 0 8px; }
+    .mat-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+    .mat-grid .field { margin: 0; }
+    .mat-grid .lbl small { font-weight: 400; color: var(--muted); text-transform: none; letter-spacing: 0; margin-left: 4px; }
+    .mat-span2 { grid-column: span 2; }
+    .mat-form-foot { display: flex; justify-content: flex-end; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--border); }
+    .mat-count { font-family: var(--sans, inherit); font-style: normal; font-size: 12px; font-weight: 700; color: var(--muted);
+      background: var(--surface-2); border-radius: 99px; padding: 2px 8px; vertical-align: middle; margin-left: 6px; }
+    .mat-thead, .mat-row { display: grid; grid-template-columns: 120px minmax(0, 1.6fr) minmax(0, 1fr) 100px 90px 72px; gap: 14px; align-items: center; }
+    .mat-thead { font-size: 10.5px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--muted);
+      padding: 0 4px 8px; border-bottom: 1px solid var(--border); }
+    .mat-thead .r { text-align: right; }
+    .mat-row { padding: 11px 4px; border-bottom: 1px solid var(--border); }
+    .mat-row:hover { background: var(--surface-2); }
+    .mat-code { font-weight: 800; font-size: 13.5px; letter-spacing: .02em; color: var(--text); font-variant-numeric: tabular-nums; }
+    .mat-name { font-weight: 600; font-size: 14px; color: var(--text); }
+    .mat-det { font-size: 12px; color: var(--muted); margin-top: 1px; }
+    .mat-peso { font-size: 12.5px; color: var(--text-2); font-variant-numeric: tabular-nums; }
+    .mat-peso .muted { color: var(--muted); }
+    .mat-cost { display: flex; flex-direction: column; align-items: flex-end; }
+    .mat-cost b { font-family: var(--display); font-weight: 800; font-size: 16px; font-variant-numeric: tabular-nums; color: var(--text); }
+    .mat-cost b small { font-size: 11px; font-weight: 600; color: var(--muted); margin-left: 1px; }
+    .mat-cost span { font-size: 11px; color: var(--muted); }
+    .mat-uso { text-align: right; font-size: 12px; font-weight: 700; color: var(--accent); }
+    .mat-uso.zero { color: var(--muted); font-weight: 500; }
+    .mat-acts { display: flex; justify-content: flex-end; gap: 2px; }
+    .mat-uso-pre { display: none; font-weight: 500; color: var(--muted); }
+    #materialiView .dash-sub { max-width: 720px; }
+    #materialiView .cat-head-acts button { justify-content: center; text-align: center; }
+    @media (max-width: 900px) {
+      .mat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .mat-thead { display: none; }
+      .mat-row { grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; padding: 12px 2px; }
+      .mat-code { grid-column: 1; grid-row: 1; }
+      .mat-cost { grid-column: 2; grid-row: 1 / span 2; }
+      .mat-info { grid-column: 1; grid-row: 2; }
+      .mat-peso { grid-column: 1; grid-row: 3; }
+      .mat-uso { grid-column: 1; grid-row: 4; text-align: left; }
+      .mat-uso.zero { display: none; }
+      .mat-uso-pre { display: inline; }
+      .mat-acts { grid-column: 2; grid-row: 3 / span 2; align-self: end; }
+    }
+    @media (max-width: 480px) {
+      .mat-grid { grid-template-columns: minmax(0, 1fr); }
+      .mat-span2 { grid-column: auto; }
+    }
+
     /* Pannello "Analisi live": testata navy, numeri da tabellone */
     .kpi-panel .card { padding: 0 0 16px; overflow: hidden; }
     .kpi-panel .card > .card-title {
@@ -3454,7 +3503,7 @@
             <span id="jsDot" style="width:7px;height:7px;border-radius:50%;background:#ccc;display:inline-block;flex-shrink:0"></span>
             <span id="jsTxt">...</span>
             <span style="opacity:.35">|</span>
-            <span id="buildTxt">build v166</span>
+            <span id="buildTxt">build v167</span>
           </div>
           <button type="button" id="btnAppReload" class="app-reload" title="Aggiorna l'app all'ultima versione" aria-label="Aggiorna l'app">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.3-4.9L4 8"/><path d="M4 3v5h5"/><path d="M4 13a8 8 0 0 0 14.3 4.9L20 16"/><path d="M20 21v-5h-5"/></svg>
@@ -4735,50 +4784,50 @@
           <div class="dash-header">
             <div>
               <div class="dash-welcome">Materiali</div>
-              <div class="dash-sub">Unica anagrafica tessuti, condivisa con le schede tecniche: nome, composizione, peso, fornitore. Il codice (es. COT330) è il riferimento stabile usato in Distinta e nel kit builder — rinominare un tessuto non rompe gli articoli che lo usano già. Il costo al metro si può calcolare da solo per i tessuti venduti a peso.</div>
+              <div class="dash-sub">I tessuti condivisi con Production Sheet. Il codice (es. COT330) è il riferimento usato da Costo articolo e dal kit builder: rinominare un tessuto non rompe gli articoli.</div>
             </div>
-            <div style="display:flex;gap:8px;flex-wrap:wrap">
-              <button class="ghost" id="btnMaterialiRefresh" type="button">Aggiorna</button>
+            <div class="cat-head-acts">
+              <button class="secondary" id="btnMaterialiRefresh" type="button">⟳ Aggiorna</button>
+              <button class="primary" id="btnMatAdd" type="button">+ Tessuto</button>
             </div>
           </div>
 
           <div class="hint" id="materialiError" style="display:none;margin-bottom:14px"></div>
 
-          <div class="card" style="margin-bottom:14px">
-            <div class="card-title">Nuovo tessuto</div>
-            <div class="row2" style="margin-bottom:12px">
+          <!-- Il modulo si apre solo per aggiungere o modificare: prima stava
+               sempre aperto sopra l'elenco, che è quello che si consulta. -->
+          <div class="card mat-form" id="matFormCard" style="display:none;margin-bottom:14px">
+            <div class="mat-form-head">
+              <div class="card-title" id="matFormTitle" style="margin:0">Nuovo tessuto</div>
+              <button class="ghost" id="btnMaterialeNew" type="button">Annulla</button>
+            </div>
+            <div class="co-sec">Tessuto</div>
+            <div class="mat-grid">
               <div class="field">
-                <label class="lbl">Nome</label>
+                <label class="lbl" for="matCodice">Codice <small>fibra + grammatura</small></label>
+                <input type="text" id="matCodice" placeholder="es. COT330" autocomplete="off" style="text-transform:uppercase">
+              </div>
+              <div class="field">
+                <label class="lbl" for="matNome">Nome</label>
                 <input type="text" id="matNome" placeholder="es. Diego Felpa" autocomplete="off">
               </div>
               <div class="field">
-                <label class="lbl">Codice <span style="font-weight:400;color:var(--muted)">(fibra + grammatura, es. COT330, COPL330-G)</span></label>
-                <input type="text" id="matCodice" placeholder="es. CO350" autocomplete="off" style="text-transform:uppercase">
-              </div>
-            </div>
-            <div class="row2" style="margin-bottom:12px">
-              <div class="field">
-                <label class="lbl">Composizione</label>
+                <label class="lbl" for="matComposizione">Composizione</label>
                 <input type="text" id="matComposizione" placeholder="es. 100% Cotone" autocomplete="off">
               </div>
               <div class="field">
-                <label class="lbl">Fornitore</label>
+                <label class="lbl" for="matFornitore">Fornitore</label>
                 <input type="text" id="matFornitore" placeholder="es. CTA" autocomplete="off">
               </div>
             </div>
-            <div class="row2" style="margin-bottom:12px">
+            <div class="co-sec">Peso e misure</div>
+            <div class="mat-grid">
               <div class="field">
-                <label class="lbl">Larghezza cm</label>
-                <input type="text" id="matLarghezza" placeholder="es. 190" inputmode="decimal" autocomplete="off">
+                <label class="lbl" for="matLarghezza">Larghezza cm</label>
+                <input type="text" id="matLarghezza" placeholder="es. 190" autocomplete="off" inputmode="decimal">
               </div>
-              <div class="field">
-                <label class="lbl">Note <span style="font-weight:400;color:var(--muted)">(opz.)</span></label>
-                <input type="text" id="matNote" placeholder="es. felpa garzata, invernale" autocomplete="off">
-              </div>
-            </div>
-            <div class="row2" style="margin-bottom:12px">
-              <div class="field">
-                <label class="lbl">Peso da scheda tecnica</label>
+              <div class="field mat-span2">
+                <label class="lbl" for="matPeso">Peso da scheda tecnica</label>
                 <div class="mat-peso-wrap">
                   <input type="text" id="matPeso" placeholder="es. 523" inputmode="decimal" autocomplete="off">
                   <select id="matUnitaPeso" aria-label="Unità del peso">
@@ -4788,49 +4837,45 @@
                 </div>
               </div>
               <div class="field">
-                <label class="lbl">Grammatura commerciale <span style="font-weight:400;color:var(--muted)">(calcolata)</span></label>
+                <label class="lbl">Grammatura comm. <small>calcolata</small></label>
                 <div class="mat-grammatura" id="matGrammatura">—</div>
               </div>
             </div>
-
-            <div class="form-section">
-              <div class="section-lbl">Costo al metro</div>
-              <div class="row2" style="margin-bottom:10px">
-                <div class="field">
-                  <label class="lbl">Venduto a</label>
-                  <select id="matUnita">
-                    <option value="metro">Metro</option>
-                    <option value="kg">Peso (kg)</option>
-                  </select>
-                </div>
-                <div></div>
+            <div class="co-sec">Costo</div>
+            <div class="mat-grid">
+              <div class="field">
+                <label class="lbl" for="matUnita">Venduto a</label>
+                <select id="matUnita">
+                  <option value="metro">Metro</option>
+                  <option value="kg">Peso (kg)</option>
+                </select>
               </div>
-              <div class="row2" id="matRigaMetro">
-                <div class="field">
-                  <label class="lbl">Costo al metro €</label>
-                  <input type="text" id="matCostoMetro" placeholder="0,00" inputmode="decimal" autocomplete="off">
-                </div>
-                <div></div>
+              <div class="field" id="matRigaKg" style="display:none">
+                <label class="lbl" for="matPrezzoKg">Prezzo al kg €</label>
+                <input type="text" id="matPrezzoKg" placeholder="es. 9,50" inputmode="decimal" autocomplete="off">
               </div>
-              <div class="row2" id="matRigaKg" style="display:none">
-                <div class="field">
-                  <label class="lbl">Prezzo al kg €</label>
-                  <input type="text" id="matPrezzoKg" placeholder="es. 9,50" inputmode="decimal" autocomplete="off">
-                </div>
-                <div></div>
+              <div class="field" id="matRigaMetro">
+                <label class="lbl" for="matCostoMetro">Costo al metro €</label>
+                <input type="text" id="matCostoMetro" placeholder="0,00" inputmode="decimal" autocomplete="off">
               </div>
-              <div class="hint" id="matCalcNota" style="margin-top:6px"></div>
+              <div class="field">
+                <label class="lbl" for="matNote">Note <small>opz.</small></label>
+                <input type="text" id="matNote" placeholder="es. felpa garzata, invernale" autocomplete="off">
+              </div>
             </div>
-
-            <div style="display:flex;gap:8px;margin-top:14px">
+            <div class="hint" id="matCalcNota" style="margin-top:6px"></div>
+            <div class="mat-form-foot">
               <button class="primary" id="btnMaterialeSave" type="button">Salva tessuto</button>
-              <button class="ghost" id="btnMaterialeNew" type="button" style="display:none">Nuovo</button>
             </div>
           </div>
 
           <div class="card">
-            <div class="card-title">Tessuti registrati</div>
+            <div class="cat-list-head">
+              <div class="card-title" style="margin:0">Tessuti <span class="mat-count" id="matCount"></span></div>
+              <input type="search" id="matSearch" placeholder="Cerca per codice, nome, composizione o fornitore…" autocomplete="off">
+            </div>
             <div id="materialiEmpty" class="hint" style="display:none">Nessun tessuto registrato.</div>
+            <div class="mat-thead" aria-hidden="true"><span>Codice</span><span>Tessuto</span><span>Peso</span><span class="r">Costo</span><span class="r">Usato in</span><span></span></div>
             <div id="materialiList"></div>
           </div>
         </div><!-- /materialiView -->
@@ -5243,7 +5288,7 @@ if("serviceWorker" in navigator) {
   };
   sbloccaAuthSeIncastrata();
 
-  const BUILD = "v166";
+  const BUILD = "v167";
   const buildTxt = document.getElementById("buildTxt");
   if(buildTxt) buildTxt.textContent = "build " + BUILD;
   // Stessa versione anche in fondo alla dashboard, l'unico punto dove si legge
@@ -8498,8 +8543,9 @@ ${tabQtaPDF ? `<div class="sec scala">
     const costoEl = document.getElementById("matCostoMetro"); if(costoEl) costoEl.value = "";
     const unitaEl = document.getElementById("matUnita"); if(unitaEl) unitaEl.value = "metro";
     const unitaPesoEl = document.getElementById("matUnitaPeso"); if(unitaPesoEl) unitaPesoEl.value = "g/m";
-    const btnNew = document.getElementById("btnMaterialeNew"); if(btnNew) btnNew.style.display = "none";
     const btnSave = document.getElementById("btnMaterialeSave"); if(btnSave) btnSave.textContent = "Salva tessuto";
+    setText("matFormTitle", "Nuovo tessuto");
+    const card = document.getElementById("matFormCard"); if(card) card.style.display = "none";
     aggiornaRigheUnita();
     aggiornaCalcoloPeso();
   };
@@ -8508,7 +8554,10 @@ ${tabQtaPDF ? `<div class="sec scala">
     const unita = document.getElementById("matUnita")?.value || "metro";
     const rMetro = document.getElementById("matRigaMetro");
     const rKg    = document.getElementById("matRigaKg");
-    if(rMetro) rMetro.style.display = unita === "metro" ? "" : "none";
+    // Il costo al metro resta visibile anche a peso: è il risultato del calcolo
+    if(rMetro) rMetro.style.display = "";
+    const cm = document.getElementById("matCostoMetro");
+    if(cm) cm.readOnly = unita === "kg";   // a peso lo calcola peso × €/kg
     if(rKg)    rKg.style.display    = unita === "kg"    ? "" : "none";
   };
 
@@ -8589,12 +8638,21 @@ ${tabQtaPDF ? `<div class="sec scala">
     document.getElementById("matCostoMetro").value = Number.isFinite(m.costoMetro) ? String(m.costoMetro).replace(".", ",") : "";
     aggiornaRigheUnita();
     aggiornaCalcoloPeso();
-    document.getElementById("btnMaterialeNew").style.display = "";
     document.getElementById("btnMaterialeSave").textContent = "Aggiorna tessuto";
-    document.getElementById("materialiView")?.scrollIntoView({ behavior:"smooth", block:"start" });
+    setText("matFormTitle", `Modifica ${m.codice || m.nome}`);
+    document.getElementById("matFormCard").style.display = "";
+    document.getElementById("matFormCard")?.scrollIntoView({ behavior:"smooth", block:"start" });
   };
 
   document.getElementById("btnMaterialeNew")?.addEventListener("click", resetMaterialeForm);
+  document.getElementById("btnMatAdd")?.addEventListener("click", () => {
+    resetMaterialeForm();
+    const card = document.getElementById("matFormCard");
+    card.style.display = "";
+    card.scrollIntoView({ behavior:"smooth", block:"start" });
+    document.getElementById("matCodice")?.focus();
+  });
+  document.getElementById("matSearch")?.addEventListener("input", () => renderMaterialiList());
 
   document.getElementById("btnMaterialeSave")?.addEventListener("click", async () => {
     if(!supabase){ toast("Cloud non disponibile", "err"); return; }
@@ -8690,23 +8748,32 @@ ${tabQtaPDF ? `<div class="sec scala">
       return;
     }
     if(empty) empty.style.display = "none";
-    list.innerHTML = materiali.map(m => {
-      const dettagli = [m.composizione, m.larghezza ? `${m.larghezza} cm` : "", m.fornitore]
-        .filter(Boolean).join(" · ");
-      // Il codice va in cima perché è quello che dice a colpo d'occhio la
-      // grammatura (es. COT330); il nome del fornitore è solo un dettaglio.
-      const titolo = m.codice ? `${esc(m.codice)} <span style="font-weight:400;color:var(--muted)">— ${esc(m.nome)}</span>` : esc(m.nome);
+    // Quanti articoli di catalogo usano ogni tessuto (dalla distinta):
+    // dice cosa si ricalcola cambiandone il prezzo.
+    const uso = new Map();
+    getCatalog().forEach(a => {
+      const c = String(a?.costParts?.tessuto_default || "").toUpperCase();
+      if(c) uso.set(c, (uso.get(c) || 0) + 1);
+    });
+    const q = (document.getElementById("matSearch")?.value || "").trim().toLowerCase();
+    const shown = materiali.filter(m => !q || [m.codice, m.nome, m.composizione, m.fornitore, m.note]
+      .some(v => String(v || "").toLowerCase().includes(q)));
+    setText("matCount", q ? `${shown.length} di ${materiali.length}` : String(materiali.length));
+    const ICO_EDIT = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>';
+    list.innerHTML = !shown.length ? `<div class="hint" style="padding:12px 0">Nessun tessuto per «${esc(q)}».</div>` : shown.map(m => {
+      const dettagli = [m.composizione, m.fornitore].filter(Boolean).join(" · ");
       const grammatura = grammaturaCommerciale(toNum(m.peso), m.unitaPeso, toNum(m.larghezza));
-      const pesoTxt = m.peso && m.unitaPeso === "g/m" ? `${m.peso} g/m` : "";
-      const pesoInfo = [pesoTxt, grammatura != null ? `${grammatura} g/m² comm.` : ""].filter(Boolean).join(" · ");
-      return `<div class="catalog-item">
-        <div class="catalog-item-info">
-          <div class="catalog-item-name">${titolo}${m.codice ? "" : ' <span class="cat-badge" style="background:var(--warn);color:#fff">senza codice</span>'}</div>
-          <div class="catalog-item-prices">${dettagli ? esc(dettagli) + " · " : ""}${eur(toNum(m.costoMetro))}/m${Number.isFinite(m.prezzoKg) ? ` <span style="color:var(--muted)">(${eur(m.prezzoKg)}/kg)</span>` : ""}${pesoInfo ? ` <span style="color:var(--muted)">· ${esc(pesoInfo)}</span>` : ""}</div>
-        </div>
-        <div class="catalog-item-actions">
-          <button class="secondary" style="font-size:12px;padding:5px 10px" data-mact="edit" data-mid="${m.id}">Modifica</button>
-          <button class="ghost" style="font-size:12px;padding:5px 8px;color:var(--bad)" data-mact="del" data-mid="${m.id}">✕</button>
+      const peso = [grammatura != null ? `${grammatura} g/m²` : "", m.larghezza ? `h ${m.larghezza} cm` : ""].filter(Boolean).join(" · ");
+      const n = m.codice ? (uso.get(String(m.codice).toUpperCase()) || 0) : 0;
+      return `<div class="mat-row">
+        <div class="mat-code">${m.codice ? esc(m.codice) : '<span class="cat-badge" style="background:var(--warn);color:#fff">senza codice</span>'}</div>
+        <div class="mat-info"><div class="mat-name">${esc(m.nome || "")}</div>${dettagli ? `<div class="mat-det">${esc(dettagli)}</div>` : ""}</div>
+        <div class="mat-peso">${peso ? esc(peso) : '<span class="muted">—</span>'}</div>
+        <div class="mat-cost"><b>${eur(toNum(m.costoMetro))}<small>/m</small></b>${Number.isFinite(m.prezzoKg) ? `<span>${eur(m.prezzoKg)}/kg</span>` : ""}</div>
+        <div class="mat-uso${n ? "" : " zero"}">${n ? `<span class="mat-uso-pre">usato in </span>${n} articol${n === 1 ? "o" : "i"}` : "—"}</div>
+        <div class="mat-acts">
+          <button type="button" class="cat-ico" data-mact="edit" data-mid="${m.id}" title="Modifica" aria-label="Modifica ${esc(m.codice || m.nome || "")}">${ICO_EDIT}</button>
+          <button type="button" class="cat-ico is-del" data-mact="del" data-mid="${m.id}" title="Elimina" aria-label="Elimina ${esc(m.codice || m.nome || "")}">✕</button>
         </div>
       </div>`;
     }).join("");
