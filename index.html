@@ -2329,6 +2329,49 @@
       .scen-pane .disc-table td:nth-child(3)::before { content: "Fatturato"; }
     }
 
+    /* ═══ Home (dashboard) ═══
+       KPI su sfondo chiaro con il solo margine in evidenza; tabella a cinque
+       colonne con intestazione leggera, riga intera cliccabile, "Apri" come
+       azione principale. Schede su telefono con lo stato in alto a destra. */
+    .kpi.dk-tile { background: var(--surface); border-color: var(--border); }
+    .kpi.dk-tile .val { font-size: 26px; }
+    #dkReviewKpi.is-bad  { box-shadow: inset 4px 0 0 var(--bad); }
+    #dkReviewKpi.is-bad .val { color: var(--bad); }
+    #dkReviewKpi.is-warn { box-shadow: inset 4px 0 0 var(--warn); }
+    #dkReviewKpi.is-good { box-shadow: inset 4px 0 0 var(--good); }
+    #dkReviewKpi.is-good .val { color: var(--good); }
+
+    #dashboardView .dash-table { border-spacing: 0 6px; }
+    #dashboardView .dash-table th {
+      background: transparent; color: var(--muted); font-size: 11px;
+      padding: 4px 14px 8px; border-bottom: 2px solid var(--text); border-radius: 0;
+    }
+    #dashboardView .dash-table th:first-child { padding-left: 18px; }
+    #dashboardView .dash-table td { padding: 12px 14px; }
+    #dashboardView .dash-table td:first-child { width: auto; padding-left: 18px; }
+    #dashboardView .dash-table th:nth-child(2), #dashboardView .dash-table td:nth-child(2) { width: 24%; text-align: right; }
+    #dashboardView .dash-table th:nth-child(3), #dashboardView .dash-table td:nth-child(3) { width: 15%; text-align: center; }
+    #dashboardView .dash-table th:nth-child(4), #dashboardView .dash-table td:nth-child(4) { width: 11%; text-align: center; color: var(--text-2); }
+    #dashboardView .dash-table th:nth-child(5), #dashboardView .dash-table td:nth-child(5) { width: 1%; }
+    #dashboardView .dash-table tr.dash-kit-row { cursor: pointer; }
+    #dashboardView .dash-kit-name { font-size: 17px; }
+    #dashboardView .dash-kit-sub { font-size: 12.5px; color: var(--muted); }
+    .dash-local { display: inline-flex; align-items: center; gap: 4px; color: var(--warn); font-weight: 600; }
+    #dashboardView .dash-act.is-load {
+      background: var(--surface); border-color: var(--border-2); color: var(--text);
+      font-weight: 700; gap: 4px; padding: 0 12px;
+    }
+    #dashboardView .dash-act.is-load span { font-size: 17px; line-height: 1; }
+    #dashboardView tr.dash-kit-row:hover .dash-act.is-load { background: var(--sb-bg); border-color: var(--sb-bg); color: #FFFFFF; }
+    #dashboardView .dash-acts { gap: 4px; }
+    #dashboardView .dash-act.is-sync, #dashboardView .dash-act.is-del { border-color: transparent; background: transparent; }
+    #dashboardView .dash-act.is-sync:hover, #dashboardView .dash-act.is-del:hover { border-color: var(--border-2); }
+
+    .dash-kit-card-top { align-items: flex-start; }
+    .dash-kit-card-id { min-width: 0; }
+    .dash-kit-card-st { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; flex-shrink: 0; }
+    .dash-kit-card-actions .dash-card-open { flex: 1; font-size: 14px; font-weight: 700; padding: 8px 14px; justify-content: center; text-align: center; }
+
     /* Pannello "Analisi live": testata navy, numeri da tabellone */
     .kpi-panel .card { padding: 0 0 16px; overflow: hidden; }
     .kpi-panel .card > .card-title {
@@ -3174,7 +3217,7 @@
             <span id="jsDot" style="width:7px;height:7px;border-radius:50%;background:#ccc;display:inline-block;flex-shrink:0"></span>
             <span id="jsTxt">...</span>
             <span style="opacity:.35">|</span>
-            <span id="buildTxt">build v160</span>
+            <span id="buildTxt">build v161</span>
           </div>
           <button type="button" id="btnAppReload" class="app-reload" title="Aggiorna l'app all'ultima versione" aria-label="Aggiorna l'app">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.3-4.9L4 8"/><path d="M4 3v5h5"/><path d="M4 13a8 8 0 0 0 14.3 4.9L20 16"/><path d="M20 21v-5h-5"/></svg>
@@ -3250,26 +3293,30 @@
             </div>
           </div>
 
+          <!-- Quattro numeri che portano a una decisione: quanto c'è in
+               trattativa, quanto è confermato, come va il margine e quanti
+               kit vanno ripresi. Prima: kit salvati e articoli totali, che
+               non dicevano niente su cosa fare. -->
           <div class="dash-kpis">
-            <div class="kpi dk-navy">
-              <div class="lbl">Kit salvati</div>
-              <div class="val" id="dkKits">—</div>
-              <div class="note">Totale preventivi</div>
+            <div class="kpi dk-tile">
+              <div class="lbl">Preventivi aperti</div>
+              <div class="val" id="dkOpen">—</div>
+              <div class="note" id="dkOpenNote">—</div>
             </div>
-            <div class="kpi dk-mid">
-              <div class="lbl">Articoli totali</div>
-              <div class="val" id="dkItems">—</div>
-              <div class="note">In tutti i kit</div>
+            <div class="kpi dk-tile">
+              <div class="lbl">Ordini in corso</div>
+              <div class="val" id="dkOrders">—</div>
+              <div class="note" id="dkOrdersNote">—</div>
             </div>
             <div class="kpi dk-orange" id="dkMarginKpi">
               <div class="lbl">Margine di portafoglio</div>
               <div class="val" id="dkMargin">—</div>
               <div class="note">Profitto ÷ ricavo · ordini a consuntivo</div>
             </div>
-            <div class="kpi dk-light">
-              <div class="lbl">Costo/atleta medio</div>
-              <div class="val" id="dkCost">—</div>
-              <div class="note">Media su tutti i kit</div>
+            <div class="kpi dk-tile" id="dkReviewKpi">
+              <div class="lbl">Da rivedere</div>
+              <div class="val" id="dkReview">—</div>
+              <div class="note" id="dkReviewNote">—</div>
             </div>
           </div>
 
@@ -3307,11 +3354,9 @@
                 <thead>
                   <tr>
                     <th>Kit</th>
-                    <th>Articoli</th>
                     <th class="dash-amt-th">Importo</th>
-                    <th>Salvato il</th>
                     <th>Stato</th>
-                    <th>Fonte</th>
+                    <th>Salvato il</th>
                     <th></th>
                   </tr>
                 </thead>
@@ -4953,7 +4998,7 @@ if("serviceWorker" in navigator) {
   };
   sbloccaAuthSeIncastrata();
 
-  const BUILD = "v160";
+  const BUILD = "v161";
   const buildTxt = document.getElementById("buildTxt");
   if(buildTxt) buildTxt.textContent = "build " + BUILD;
   // Stessa versione anche in fondo alla dashboard, l'unico punto dove si legge
@@ -12427,6 +12472,7 @@ ${P.steps.map(st => `<tr><td>${st.when}</td><td>${pct(st.pct)}</td><td>${eur(st.
     renderDashboard();
   };
 
+  const dashLocalBadge = `<span class="dash-local" title="Non ancora sul cloud: esiste solo su questo dispositivo"><svg width="11" height="11" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="2" y="4" width="16" height="11" rx="1.5"/><line x1="6" y1="17" x2="14" y2="17"/><line x1="10" y1="15" x2="10" y2="17"/></svg>solo su questo dispositivo</span>`;
   const renderDashboard = () => {
     const store     = getStore();
     const localKits = Object.entries(store)
@@ -12454,24 +12500,29 @@ ${P.steps.map(st => `<tr><td>${st.when}</td><td>${pct(st.pct)}</td><td>${eur(st.
         })),
     ];
 
-    // KPI cards
-    const dkKits  = document.getElementById("dkKits");
-    const dkItems = document.getElementById("dkItems");
-    const dkMargin= document.getElementById("dkMargin");
-    const dkCost  = document.getElementById("dkCost");
-    if(dkKits)  dkKits.textContent  = rows.length;
-    if(dkItems) dkItems.textContent = rows.reduce((s, k) => s + k.itemCount, 0);
-
+    // KPI: trattativa, confermato, margine, kit da riprendere
+    const setT = (id, v) => { const el = document.getElementById(id); if(el) el.textContent = v; };
     const stats = rows.map(k => k.stats).filter(Boolean);
-    if(stats.length) {
-      const avgCost = stats.reduce((s, v) => s + v.costPerAthlete, 0) / stats.length;
-      // Sugli ordini con consuntivo conta il profitto reale
-      if(dkMargin) dkMargin.textContent = (portfolioMargin(stats.map(v => ({ profit: v.profitCons, revenueNet: v.revenueNet }))) * 100).toFixed(1) + "%";
-      if(dkCost)   dkCost.textContent   = eur(avgCost);
-    } else {
-      if(dkMargin) dkMargin.textContent = "—";
-      if(dkCost)   dkCost.textContent   = "—";
-    }
+    const pm = (list) => (portfolioMargin(list.map(v => ({ profit: v.profitCons ?? v.profit, revenueNet: v.revenueNet }))) * 100).toFixed(1) + "%";
+    setT("dkMargin", stats.length ? pm(stats) : "—");
+    const byStato = (st) => rows.filter(k => getKitStato(k.payload) === st);
+    const kpiPipe = (list, idV, idN, one, many) => {
+      const st = list.map(k => k.stats).filter(Boolean);
+      setT(idV, list.length ? eur(st.reduce((a, v) => a + v.invoiceTotal, 0)) : "—");
+      setT(idN, list.length ? `${list.length} ${list.length === 1 ? one : many}${st.length ? ` · margine ${pm(st)}` : ""}` : `Nessun ${one}`);
+    };
+    kpiPipe(byStato("preventivo"), "dkOpen", "dkOpenNote", "preventivo", "preventivi");
+    kpiPipe(byStato("ordine"), "dkOrders", "dkOrdersNote", "ordine", "ordini");
+    // Da rivedere: kit attivi (non consegnati, non semplici calcoli) sotto il
+    // minimo o in perdita; quelli solo sotto target si contano a parte.
+    const attivi = rows.filter(k => k.stats && ["preventivo", "ordine"].includes(getKitStato(k.payload)));
+    const nLow = attivi.filter(k => ["min", "loss"].includes(k.stats.state)).length;
+    const nTgt = attivi.filter(k => k.stats.state === "target").length;
+    setT("dkReview", String(nLow));
+    setT("dkReviewNote", nLow ? `sotto il minimo o in perdita${nTgt ? ` · altri ${nTgt} sotto target` : ""}`
+      : nTgt ? `nessuno sotto il minimo · ${nTgt} sotto target` : "tutti a target");
+    const rk = document.getElementById("dkReviewKpi");
+    if(rk) { rk.classList.toggle("is-bad", nLow > 0); rk.classList.toggle("is-warn", !nLow && nTgt > 0); rk.classList.toggle("is-good", !nLow && !nTgt && attivi.length > 0); }
 
     /* I consegnati contano nei KPI qui sopra ma la lista è per il lavoro in
        corso: loro stanno in Archivio. */
@@ -12545,11 +12596,9 @@ ${P.steps.map(st => `<tr><td>${st.when}</td><td>${pct(st.pct)}</td><td>${eur(st.
             <span class="dash-group-count">${g.kits.length} varianti ${oaBadge(g.kind)}</span></span>
           </button>
         </td>
-        <td></td>
         <td class="dash-amt-td">${sum.range ? `<div class="dash-amt">${sum.range}</div><div class="dash-amt-sub">${sum.margin}</div>` : `<span class="dash-amt-none">—</span>`}</td>
-        <td>${sum.last}</td>
         <td>${sum.ordini ? `<span class="mb-chip stato-chip stato-ordine">${sum.ordini}</span>` : ""}</td>
-        <td></td>
+        <td>${sum.last}</td>
         <td>${obkCan(g) ? `<button type="button" class="dash-oa-send" data-obk="${esc(g.key)}" title="Manda più kit di ${esc(g.label)} in un solo preventivo di Order App, o riallinea quelli modificati"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12 20 4l-4 16-4-7z"/><path d="m12 13 8-9"/></svg><span>Order App</span>${obkStaleCount(g) ? `<em class="dash-oa-n" title="Kit da aggiornare in Order App">${obkStaleCount(g)}</em>` : ""}</button>` : ""}</td>
       </tr>`;
       })() : "";
@@ -12569,24 +12618,21 @@ ${P.steps.map(st => `<tr><td>${st.when}</td><td>${pct(st.pct)}</td><td>${eur(st.
       const client = kit.payload?.clientName?.trim() || "";
       const canDel = true;
       const member = g.grouped;
-      return `<tr${member ? ` class="dash-grp-row" data-gm="${esc(g.key)}"${g.open ? "" : " hidden"}` : ""}>
+      // Fonte: si segnala solo il kit rimasto sul dispositivo (rischio di
+      // perderlo); "Cloud" su ogni riga era rumore.
+      return `<tr class="dash-kit-row${member ? " dash-grp-row" : ""}"${member ? ` data-gm="${esc(g.key)}"${g.open ? "" : " hidden"}` : ""}>
         <td>
           <div class="dash-kit-name">${esc(member ? variantName(kit) : kit.name)}</div>
-          ${client && !member ? `<div class="dash-kit-sub">${esc(g.label)} ${oaBadge(g.kind)}</div>` : ""}
+          <div class="dash-kit-sub">${client && !member ? `${esc(g.label)} ${oaBadge(g.kind)} · ` : ""}${kit.itemCount} ${kit.itemCount === 1 ? "articolo" : "articoli"}${kit.source === "local" ? ` · ${dashLocalBadge}` : ""}</div>
         </td>
-        <td>${kit.itemCount}</td>
         <td class="dash-amt-td">${dashAmountHtml(kit)}</td>
-        <td>${date}</td>
         <td><div class="dash-stato">${statoSelectHtml(getKitStato(kit.payload), `data-row="${i}" data-act="stato"`)}${oaQuoteBadge(kit.payload)}</div></td>
-        <td><span class="dash-badge ${kit.source}">${kit.source === "cloud"
-          ? `<svg width="11" height="11" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M15 10.5A4 4 0 0011.5 7H11a5 5 0 00-4.9 4A3 3 0 107 17h8a3 3 0 000-6z"/></svg> Cloud`
-          : `<svg width="11" height="11" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="2" y="4" width="16" height="11" rx="1.5"/><line x1="6" y1="17" x2="14" y2="17"/><line x1="10" y1="15" x2="10" y2="17"/></svg> Locale`
-        }</span></td>
+        <td>${date}</td>
         <td>
           <!-- Tre posti fissi (carica, sync, elimina): dove un'azione manca
                resta lo spazio vuoto, così le icone restano in colonna. -->
           <div class="dash-acts">
-            <button class="dash-act is-load" data-row="${i}" data-act="load" title="Carica" aria-label="Carica kit"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M10 13h6M13 10l3 3-3 3"/></svg></button>
+            <button class="dash-act is-load" data-row="${i}" data-act="load" title="Apri il kit" aria-label="Apri kit">Apri<span aria-hidden="true">›</span></button>
             ${kit.source === "local" && supabase ? `<button class="dash-act is-sync" data-row="${i}" data-act="sync" title="Carica su cloud" aria-label="Sincronizza su cloud"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18a4.5 4.5 0 0 1-.6-9A6 6 0 0 1 18 9.5a4 4 0 0 1-1 8.5"/><path d="M12 12v8M9 15l3-3 3 3"/></svg></button>` : `<span></span>`}
             ${canDel ? `<button class="dash-act is-del" data-row="${i}" data-act="del" title="Elimina" aria-label="Elimina kit">✕</button>` : `<span></span>`}
           </div>
@@ -12594,6 +12640,11 @@ ${P.steps.map(st => `<tr><td>${st.when}</td><td>${pct(st.pct)}</td><td>${eur(st.
       </tr>`;
     }
 
+    // Tutta la riga apre il kit, tranne i controlli che ha dentro
+    tbody.querySelectorAll("tr.dash-kit-row").forEach(tr => tr.addEventListener("click", (e) => {
+      if(e.target.closest("button, a, input, select")) return;
+      tr.querySelector("[data-act='load']")?.click();
+    }));
     tbody.querySelectorAll("[data-act='load']").forEach(btn => {
       btn.addEventListener("click", () => {
         const kit = rows[parseInt(btn.getAttribute("data-row"))];
@@ -12685,23 +12736,18 @@ ${P.steps.map(st => `<tr><td>${st.when}</td><td>${pct(st.pct)}</td><td>${eur(st.
           const member = g.grouped;
           const date   = kit.savedAt ? new Date(kit.savedAt).toLocaleDateString("it-IT") : "—";
           const client = kit.payload?.clientName?.trim() || "";
-          const src    = kit.source === "cloud"
-            ? `<span class="dash-badge cloud"><svg width="11" height="11" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M15 10.5A4 4 0 0011.5 7H11a5 5 0 00-4.9 4A3 3 0 107 17h8a3 3 0 000-6z"/></svg> Cloud</span>`
-            : `<span class="dash-badge local"><svg width="11" height="11" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="2" y="4" width="16" height="11" rx="1.5"/><line x1="6" y1="17" x2="14" y2="17"/><line x1="10" y1="15" x2="10" y2="17"/></svg> Locale</span>`;
           return `<div class="dash-kit-card${member ? " dash-grp-row" : ""}"${member ? ` data-gm="${esc(g.key)}"${g.open ? "" : " hidden"}` : ""}>
             <div class="dash-kit-card-top">
-              <div>
-                <div class="dash-kit-name">${esc(member ? variantName(kit) : kit.name)} ${statoSelectHtml(getKitStato(kit.payload), `data-ci="${i}" data-ca="stato"`)}${oaQuoteBadge(kit.payload)}</div>
-                ${client && !member ? `<div class="dash-kit-sub">${esc(g.label)} ${oaBadge(g.kind)}</div>` : ""}
+              <div class="dash-kit-card-id">
+                <div class="dash-kit-name">${esc(member ? variantName(kit) : kit.name)}</div>
+                <div class="dash-kit-sub">${client && !member ? `${esc(g.label)} ${oaBadge(g.kind)} · ` : ""}${kit.itemCount} ${kit.itemCount === 1 ? "articolo" : "articoli"} · ${date}</div>
+                ${kit.source === "local" ? `<div class="dash-kit-sub">${dashLocalBadge}</div>` : ""}
               </div>
-              ${src}
-            </div>
-            <div class="dash-kit-card-meta">
-              <span style="font-size:12px;color:var(--muted)">${kit.itemCount} articoli · ${date}</span>
+              <div class="dash-kit-card-st">${statoSelectHtml(getKitStato(kit.payload), `data-ci="${i}" data-ca="stato"`)}${oaQuoteBadge(kit.payload)}</div>
             </div>
             ${kit.stats ? `<div class="dash-kit-card-amt">${dashAmountHtml(kit)}</div>` : ""}
             <div class="dash-kit-card-actions">
-              <button class="secondary" style="font-size:13px;padding:7px 14px;flex:1" data-ci="${i}" data-ca="load">Carica</button>
+              <button class="secondary dash-card-open" data-ci="${i}" data-ca="load">Apri kit ›</button>
               ${kit.source === "local" && supabase ? `<button class="secondary" style="font-size:13px;padding:7px 10px;color:var(--accent)" data-ci="${i}" data-ca="sync" title="Carica su cloud">☁</button>` : ""}
               <button class="ghost" style="font-size:13px;padding:7px 10px;color:var(--bad)" data-ci="${i}" data-ca="del">✕</button>
             </div>
