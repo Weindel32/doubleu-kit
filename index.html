@@ -3636,7 +3636,7 @@
             <span id="jsDot" style="width:7px;height:7px;border-radius:50%;background:#ccc;display:inline-block;flex-shrink:0"></span>
             <span id="jsTxt">...</span>
             <span style="opacity:.35">|</span>
-            <span id="buildTxt">build v171</span>
+            <span id="buildTxt">build v172</span>
           </div>
           <button type="button" id="btnAppReload" class="app-reload" title="Aggiorna l'app all'ultima versione" aria-label="Aggiorna l'app">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.3-4.9L4 8"/><path d="M4 3v5h5"/><path d="M4 13a8 8 0 0 0 14.3 4.9L20 16"/><path d="M20 21v-5h-5"/></svg>
@@ -5629,19 +5629,28 @@ if("serviceWorker" in navigator) {
 
   let supabase = null;
 
-  // Carica Supabase JS dinamicamente con fallback su CDN alternativo
+  /* Libreria Supabase. Prima la copia servita dallo stesso sito dell'app
+     (vendor/): dipendere da un CDN esterno lasciava fuori dal cloud chi
+     non lo raggiungeva (rete, blocco contenuti, Private Relay). I CDN restano
+     come riserva. Il pacchetto 2.49.4 non ha supabase.min.js: jsdelivr lo
+     genera al volo, unpkg rispondeva 404, quindi la "riserva" non esisteva.
+     Ogni tentativo ha 8 s: un CDN che non risponde non blocca l'avvio. */
   await new Promise((resolve) => {
     const urls = [
+      "./vendor/supabase-js-2.49.4.js",
       "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js",
-      "https://unpkg.com/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"
+      "https://unpkg.com/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"
     ];
     let idx = 0;
     const tryNext = () => {
-      if(idx >= urls.length) { resolve(); return; }
+      if(window.supabase?.createClient || idx >= urls.length) { resolve(); return; }
       const s = document.createElement("script");
       s.src = urls[idx++];
-      s.onload  = resolve;
-      s.onerror = tryNext;
+      let fatto = false;
+      const avanti = () => { if(fatto) return; fatto = true; clearTimeout(t); tryNext(); };
+      const t = setTimeout(avanti, 8000);
+      s.onload  = avanti;
+      s.onerror = avanti;
       document.head.appendChild(s);
     };
     tryNext();
@@ -5730,7 +5739,7 @@ if("serviceWorker" in navigator) {
   };
   sbloccaAuthSeIncastrata();
 
-  const BUILD = "v171";
+  const BUILD = "v172";
   const buildTxt = document.getElementById("buildTxt");
   if(buildTxt) buildTxt.textContent = "build " + BUILD;
   // Stessa versione anche in fondo alla dashboard, l'unico punto dove si legge
