@@ -2160,6 +2160,70 @@
       #itemsBody .art-card-main > .art-more  { grid-area: auto; grid-column: 7; }
     }
 
+    /* ═══ Step Prezzi ═══
+       In cima la scelta della modalità (target o budget del club), sotto
+       solo i campi di quella modalità, poi il paletto del margine minimo e,
+       chiuso, il pannello di acconto, buffer e IVA. */
+    .price-mode { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
+    .price-mode-opt {
+      display: flex; flex-direction: column; align-items: flex-start; gap: 3px; text-align: left;
+      padding: 12px 14px 12px 40px; position: relative; cursor: pointer;
+      border: 1.5px solid var(--border-2); border-radius: 12px; background: var(--surface); color: var(--text);
+      font: inherit; height: auto; min-height: 64px;
+      transition: border-color .15s, background .15s, box-shadow .15s;
+    }
+    .price-mode-opt::before {
+      content: ""; position: absolute; left: 14px; top: 14px; width: 16px; height: 16px; border-radius: 50%;
+      border: 2px solid var(--border-2); background: var(--surface); box-sizing: border-box;
+    }
+    .price-mode-opt:hover:not(.active) { border-color: var(--muted); background: var(--surface-2); }
+    .price-mode-opt.active { border-color: var(--sb-bg); background: var(--surface); box-shadow: 0 0 0 3px rgba(0,29,57,.08); }
+    .price-mode-opt.active::before { border-color: var(--brand-orange, #E87C2B); border-width: 5px; }
+    .price-mode-ttl { font-size: 14px; font-weight: 800; }
+    .price-mode-sub { font-size: 12px; font-weight: 500; color: var(--muted); line-height: 1.35; }
+
+    .price-pane { display: none; padding: 14px; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--border); margin-bottom: 12px; }
+    .price-card[data-mode="target"] .price-pane[data-pane="target"],
+    .price-card[data-mode="budget"] .price-pane[data-pane="budget"] { display: block; animation: du-step-in .2s ease-out; }
+    .price-pane .row2 { margin: 0; }
+    .price-offer-input { font-family: var(--display); font-size: 22px !important; font-weight: 800; height: 48px; }
+    .price-offer-status { margin-top: 12px; padding: 10px 12px; border-radius: 10px; background: var(--surface); border: 1px solid var(--border); font-size: 13px; font-weight: 700; box-shadow: inset 3px 0 0 currentColor; }
+    .price-offer-status:empty { display: none; }
+
+    .price-guard {
+      display: flex; align-items: center; justify-content: space-between; gap: 14px;
+      padding: 12px 14px; border-radius: 12px; border: 1px solid var(--border); margin-bottom: 12px;
+      box-shadow: inset 3px 0 0 var(--bad, #C82828);
+    }
+    .price-guard-txt { min-width: 0; }
+    .price-guard-txt label { margin-bottom: 3px; }
+    .price-guard input { width: 88px; flex-shrink: 0; text-align: right; font-size: 16px; font-weight: 800; font-variant-numeric: tabular-nums; }
+
+    .price-adv { border: 1px solid var(--border); border-radius: 12px; background: var(--surface); }
+    .price-adv > summary {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+      padding: 12px 14px; cursor: pointer; list-style: none; user-select: none;
+    }
+    .price-adv > summary::-webkit-details-marker { display: none; }
+    .price-adv > summary::after {
+      content: ""; width: 8px; height: 8px; border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted);
+      transform: rotate(45deg); margin: -4px 2px 0 auto; transition: transform .15s;
+    }
+    .price-adv[open] > summary::after { transform: rotate(-135deg); margin-top: 4px; }
+    .price-adv-ttl { font-size: 11px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--text-2); }
+    .price-adv-sum { font-size: 12.5px; font-weight: 600; color: var(--muted); font-variant-numeric: tabular-nums; }
+    .price-adv .row3 { padding: 2px 14px 14px; margin: 0; }
+
+    @media (max-width: 520px) {
+      .price-mode-opt { min-height: 52px; padding: 10px 10px 10px 34px; justify-content: center; }
+      .price-mode-opt::before { left: 11px; top: 50%; margin-top: -8px; }
+      .price-mode-ttl { font-size: 13px; line-height: 1.25; }
+      .price-mode-sub { display: none; }
+      .price-guard { flex-wrap: wrap; }
+      .price-guard input { width: 100%; text-align: left; }
+      .price-adv > summary { flex-wrap: wrap; }
+    }
+
     /* Pannello "Analisi live": testata navy, numeri da tabellone */
     .kpi-panel .card { padding: 0 0 16px; overflow: hidden; }
     .kpi-panel .card > .card-title {
@@ -2954,7 +3018,7 @@
             <span id="jsDot" style="width:7px;height:7px;border-radius:50%;background:#ccc;display:inline-block;flex-shrink:0"></span>
             <span id="jsTxt">...</span>
             <span style="opacity:.35">|</span>
-            <span id="buildTxt">build v155</span>
+            <span id="buildTxt">build v156</span>
           </div>
           <button type="button" id="btnAppReload" class="app-reload" title="Aggiorna l'app all'ultima versione" aria-label="Aggiorna l'app">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.3-4.9L4 8"/><path d="M4 3v5h5"/><path d="M4 13a8 8 0 0 0 14.3 4.9L20 16"/><path d="M20 21v-5h-5"/></svg>
@@ -3434,15 +3498,32 @@
             <!-- Step 2: Prezzi -->
             <div class="step-content" data-step="2">
 
-            <!-- Prezzo & Margine -->
-            <div class="card" style="margin-bottom:14px">
+            <!-- Prezzo & Margine
+                 La scelta che conta è COME si fissa il prezzo: dal margine
+                 target o dal budget che il club ha già in testa. È il primo
+                 controllo della scheda (segmentato, pilota #useOffer che resta
+                 la fonte di verità) e mostra solo i campi di quella modalità.
+                 Acconto, buffer e IVA cambiano di rado: stanno in un pannello
+                 richiudibile con il riepilogo dei valori. -->
+            <div class="card price-card" id="priceCard" data-mode="target" style="margin-bottom:14px">
               <div class="card-title">Prezzo &amp; Margine</div>
 
-              <div class="form-section">
-                <div class="section-lbl">Target e modalità</div>
+              <div class="price-mode" role="radiogroup" aria-label="Come fissi il prezzo">
+                <button type="button" class="price-mode-opt active" data-pmode="target" role="radio" aria-checked="true">
+                  <span class="price-mode-ttl">Dal margine target</span>
+                  <span class="price-mode-sub">Il prezzo lo calcola l'app dal costo</span>
+                </button>
+                <button type="button" class="price-mode-opt" data-pmode="budget" role="radio" aria-checked="false">
+                  <span class="price-mode-ttl">Dal budget del club</span>
+                  <span class="price-mode-sub">Parti dal prezzo che il club vuole spendere</span>
+                </button>
+              </div>
+              <input type="checkbox" id="useOffer" hidden>
+
+              <div class="price-pane" data-pane="target">
                 <div class="row2">
                   <div>
-                    <label>Margine target</label>
+                    <label for="margin">Margine target</label>
                     <select id="margin">
                       <option value="0.30">Promotional 30%</option>
                       <option value="0.35">Promotional 35%</option>
@@ -3454,65 +3535,60 @@
                       <option value="0.72">Limited 72%</option>
                       <option value="0.75">Limited Drop 75%</option>
                     </select>
-                    <div class="hint">Target sul netto (imponibile).</div>
+                    <div class="hint">Sul netto (imponibile).</div>
                   </div>
                   <div>
-                    <label>Margine minimo accettabile %</label>
-                    <input id="minMargin" value="35" inputmode="decimal" autocomplete="off">
-                    <div class="hint">Il margine sotto cui non scendi mai. Definisce il prezzo minimo di trattativa.</div>
-                  </div>
-                  <div>
-                    <label>Sconto trattativa %</label>
+                    <label for="discount">Sconto trattativa %</label>
                     <input id="discount" value="0" inputmode="decimal" autocomplete="off">
-                    <div class="hint">Sconto sul prezzo finale (solo modalità "target").</div>
+                    <div class="hint">Sul prezzo finale calcolato a target.</div>
                   </div>
                 </div>
               </div>
 
-              <div class="form-section">
-                <div class="section-lbl">Prezzo proposto (budget club)</div>
+              <div class="price-pane" data-pane="budget">
                 <div class="row2">
                   <div>
-                    <label>Prezzo proposto per atleta</label>
-                    <input id="offerPrice" placeholder="es. 79,00" inputmode="decimal" autocomplete="off">
-                    <div class="hint">Budget club. Se attivi, calcolo sostenibilità su questo prezzo.</div>
+                    <label for="offerPrice">Prezzo proposto per atleta €</label>
+                    <input id="offerPrice" class="price-offer-input" placeholder="es. 79,00" inputmode="decimal" autocomplete="off">
+                    <div class="hint">Il budget del club: l'app ti dice se è sostenibile.</div>
                   </div>
                   <div>
-                    <label>Usa prezzo proposto</label>
+                    <label>IVA nel prezzo</label>
                     <div class="toggle">
-                      <input type="checkbox" id="useOffer">
+                      <input type="checkbox" id="priceIncludesVAT" checked>
                       <div>
-                        <div class="toggle-lbl">Attiva</div>
-                        <div class="hint" style="margin:0">Se OFF: prezzo calcolato a target</div>
+                        <div class="toggle-lbl">Prezzo IVA inclusa</div>
+                        <div class="hint" style="margin:0">OFF: il prezzo scritto è l'imponibile</div>
                       </div>
                     </div>
                   </div>
                 </div>
-                <div style="margin-top:10px">
-                  <label>Budget include IVA</label>
-                  <div class="toggle">
-                    <input type="checkbox" id="priceIncludesVAT" checked>
-                    <div>
-                      <div class="toggle-lbl">Attivo</div>
-                      <div class="hint" style="margin:0">Se ON: il prezzo inserito è lordo (IVA inclusa)</div>
-                    </div>
-                  </div>
-                </div>
-                <div id="offerStatusBox" class="hint" style="margin-top:8px;font-size:13px;font-weight:700"></div>
+                <div id="offerStatusBox" class="price-offer-status"></div>
               </div>
 
-              <div class="form-section">
-                <div class="section-lbl">Acconto, buffer e IVA</div>
+              <div class="price-guard">
+                <div class="price-guard-txt">
+                  <label for="minMargin">Margine minimo accettabile %</label>
+                  <div class="hint" style="margin:0">Il paletto sotto cui non scendi mai: da qui nasce il prezzo minimo di trattativa.</div>
+                </div>
+                <input id="minMargin" value="35" inputmode="decimal" autocomplete="off">
+              </div>
+
+              <details class="price-adv" id="priceAdv">
+                <summary>
+                  <span class="price-adv-ttl">Acconto, buffer e IVA</span>
+                  <span class="price-adv-sum" id="priceAdvSum"></span>
+                </summary>
                 <div class="row3">
                   <div>
-                    <label>Acconto %</label>
+                    <label for="depositPct">Acconto %</label>
                     <input id="depositPct" value="60" inputmode="decimal" autocomplete="off">
-                    <div class="hint">Obiettivo: coprire produzione senza anticipare.</div>
+                    <div class="hint">Obiettivo: coprire la produzione senza anticipare.</div>
                   </div>
                   <div>
-                    <label>Buffer sicurezza %</label>
+                    <label for="bufferPct">Buffer sicurezza %</label>
                     <input id="bufferPct" value="5" inputmode="decimal" autocomplete="off">
-                    <div class="hint">Cuscinetto su costo (imprevisti, extra).</div>
+                    <div class="hint">Cuscinetto sul costo (imprevisti, extra).</div>
                   </div>
                   <div>
                     <label>IVA</label>
@@ -3526,7 +3602,7 @@
                     <input type="hidden" id="vat" value="22">
                   </div>
                 </div>
-              </div>
+              </details>
 
             </div><!-- /Prezzo card -->
 
@@ -4718,7 +4794,7 @@ if("serviceWorker" in navigator) {
   };
   sbloccaAuthSeIncastrata();
 
-  const BUILD = "v155";
+  const BUILD = "v156";
   const buildTxt = document.getElementById("buildTxt");
   if(buildTxt) buildTxt.textContent = "build " + BUILD;
   // Stessa versione anche in fondo alla dashboard, l'unico punto dove si legge
@@ -6076,7 +6152,40 @@ if("serviceWorker" in navigator) {
     return Math.ceil(unit - 1e-9);
   };
 
+  /* Step Prezzi: il selettore "Dal margine target / Dal budget del club"
+     è solo una faccia di #useOffer, che resta la fonte di verità (lo
+     scrivono anche caricamento kit, reset e flusso iPhone). Si riallinea a
+     ogni calc(), così non può mai mostrare una modalità diversa da quella
+     usata nei conti. */
+  const priceCard   = document.getElementById("priceCard");
+  const priceAdvSum = document.getElementById("priceAdvSum");
+  const syncPriceUI = () => {
+    const mode = useOffer.checked ? "budget" : "target";
+    if(priceCard && priceCard.getAttribute("data-mode") !== mode){
+      priceCard.setAttribute("data-mode", mode);
+      priceCard.querySelectorAll("[data-pmode]").forEach(b => {
+        const on = b.getAttribute("data-pmode") === mode;
+        b.classList.toggle("active", on);
+        b.setAttribute("aria-checked", String(on));
+      });
+    }
+    if(priceAdvSum){
+      const val = (el, d) => (String(el?.value ?? "").trim() || d);
+      priceAdvSum.textContent = `Acconto ${val(depositPct, "0")}% · Buffer ${val(bufferPct, "0")}% · ${applyVAT.checked ? "IVA 22%" : "IVA 0% (estero)"}`;
+    }
+  };
+  priceCard?.querySelectorAll("[data-pmode]").forEach(btn => btn.addEventListener("click", () => {
+    const budget = btn.getAttribute("data-pmode") === "budget";
+    if(useOffer.checked === budget) return;
+    useOffer.checked = budget;
+    syncPriceUI();
+    useOffer.dispatchEvent(new Event("change", { bubbles: true }));
+    if(budget && !toNum(offerPrice.value)) offerPrice.focus();
+  }));
+  syncPriceUI();
+
   const calc = () => {
+    syncPriceUI();
     const q       = toNum(qtyEst.value);
     const qtyBase = q > 0 ? q : 1;
 
