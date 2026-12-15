@@ -2471,6 +2471,86 @@
       #arList .ar-open { flex: 1; justify-content: center; max-width: 160px; }
     }
 
+    /* ═══ Articoli (catalogo) ═══ */
+    .cat-head-acts { display: flex; gap: 8px; align-items: center; }
+    .cat-tools { position: relative; }
+    .cat-tools > summary {
+      list-style: none; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+      padding: 9px 14px; border-radius: 10px; border: 1px solid var(--border-2); background: var(--surface);
+      font-size: 13.5px; font-weight: 700; color: var(--text); user-select: none;
+    }
+    .cat-tools > summary::-webkit-details-marker { display: none; }
+    .cat-tools[open] > summary { border-color: var(--text); }
+    .cat-tools-menu {
+      position: absolute; right: 0; top: calc(100% + 6px); z-index: 30; min-width: 290px;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+      box-shadow: 0 10px 30px rgba(0,29,57,.16); padding: 6px; display: flex; flex-direction: column;
+    }
+    .cat-tools-menu button {
+      display: block; width: 100%; text-align: left; background: transparent; border: none; border-radius: 8px;
+      padding: 9px 10px; font-size: 13.5px; font-weight: 700; color: var(--text); min-height: 0;
+    }
+    .cat-tools-menu button:hover { background: var(--surface-2); }
+    .cat-tools-menu button small { display: block; font-size: 11.5px; font-weight: 500; color: var(--muted); margin-top: 1px; }
+    .cat-list-head { display: flex; align-items: center; justify-content: space-between; gap: 10px 16px; flex-wrap: wrap; margin-bottom: 14px; }
+    .cat-list-head input { flex: 0 1 380px; min-width: 220px; margin: 0; }
+
+    .cat-cov { display: grid; grid-template-columns: auto minmax(120px, 1fr) auto; gap: 6px 14px; align-items: center;
+      padding: 10px 12px; margin: 0 0 12px; border-radius: 10px; background: var(--surface-2); }
+    .cat-cov-txt { font-size: 13px; color: var(--text); white-space: nowrap; }
+    .cat-cov-txt span { color: var(--muted); }
+    .cat-cov-bar { height: 8px; border-radius: 99px; background: var(--bad-bg); overflow: hidden; }
+    .cat-cov-bar span { display: block; height: 100%; border-radius: 99px; background: var(--good); }
+    .cat-cov.is-full .cat-cov-bar { background: var(--good-bg); }
+    .cat-cov-flt {
+      border: 1px solid var(--bad-bd); background: var(--surface); color: var(--bad); font-weight: 700; font-size: 12.5px;
+      padding: 5px 11px; border-radius: 99px; min-height: 0; white-space: nowrap;
+    }
+    .cat-cov-flt.active { background: var(--bad); border-color: var(--bad); color: #FFFFFF; }
+    .cat-cov-note { grid-column: 1 / -1; font-size: 11.5px; color: var(--muted); }
+
+    #catalogList .catalog-group[data-line="PREMIUM"] { --line-c: #0A4174; }
+    #catalogList .catalog-group[data-line="BASIC"]   { --line-c: #5B6B80; }
+    #catalogList .catalog-group[data-line="LS24"]    { --line-c: #D46A1C; }
+    #catalogList .catalog-group[data-line="ALTRO"]   { --line-c: #7A6A9E; }
+    .cat-line-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--line-c, var(--muted)); flex-shrink: 0; }
+    #catalogList .catalog-item {
+      display: grid; grid-template-columns: minmax(0, 1fr) 150px auto; gap: 14px; align-items: center;
+      padding: 10px 4px; border-bottom: 1px solid var(--border);
+    }
+    #catalogList .catalog-item:hover { background: var(--surface-2); }
+    #catalogList .catalog-item-name { font-size: 14.5px; }
+    .cat-cost { display: flex; flex-direction: column; align-items: flex-end; text-align: right; }
+    .cat-cost-val { font-family: var(--display); font-weight: 800; font-size: 17px; font-variant-numeric: tabular-nums; color: var(--text); }
+    .is-nocost .cat-cost-val { color: var(--muted); }
+    .cat-src { font-size: 11px; font-weight: 600; color: var(--good); white-space: nowrap; }
+    .cat-src.warn { color: #9A4A0C; } .cat-src.bad { color: var(--bad); }
+    #catalogList .catalog-item-actions { display: flex; align-items: center; gap: 2px; }
+    .content-area .cat-ico {
+      width: 32px; height: 32px; min-height: 0; padding: 0; border-radius: 8px; flex: none;
+      display: inline-flex; align-items: center; justify-content: center;
+      background: transparent; border: 1px solid transparent; color: var(--text-2); font-size: 14px; font-weight: 800;
+    }
+    .content-area .cat-ico:hover { border-color: var(--border-2); background: var(--surface); }
+    .content-area .cat-ico.is-del { color: var(--bad); }
+    .cat-ico-gap { width: 32px; flex: none; }
+    .content-area .cat-add { margin-left: 6px; padding: 6px 12px; font-size: 12.5px; font-weight: 700; min-height: 0; }
+    @media (max-width: 640px) {
+      .cat-head-acts { width: 100%; }
+      .cat-head-acts > * { flex: 1; }
+      .cat-tools > summary { justify-content: center; width: 100%; }
+      .cat-tools-menu { left: 0; right: auto; min-width: 270px; }
+      .cat-list-head input { flex: 1 1 100%; }
+      .cat-cov { grid-template-columns: 1fr auto; }
+      .cat-cov-bar { grid-column: 1 / -1; grid-row: 2; }
+      .cat-cov-txt { white-space: normal; }
+      .cat-cov-txt span { display: none; }
+      #catalogList .catalog-item { grid-template-columns: minmax(0, 1fr) auto; gap: 6px 10px; padding: 12px 2px; }
+      #catalogList .catalog-item-info { grid-column: 1 / -1; }
+      .cat-cost { align-items: flex-start; text-align: left; }
+      .content-area .cat-add { min-height: 36px; }
+    }
+
     /* Pannello "Analisi live": testata navy, numeri da tabellone */
     .kpi-panel .card { padding: 0 0 16px; overflow: hidden; }
     .kpi-panel .card > .card-title {
@@ -3323,7 +3403,7 @@
             <span id="jsDot" style="width:7px;height:7px;border-radius:50%;background:#ccc;display:inline-block;flex-shrink:0"></span>
             <span id="jsTxt">...</span>
             <span style="opacity:.35">|</span>
-            <span id="buildTxt">build v164</span>
+            <span id="buildTxt">build v165</span>
           </div>
           <button type="button" id="btnAppReload" class="app-reload" title="Aggiorna l'app all'ultima versione" aria-label="Aggiorna l'app">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.3-4.9L4 8"/><path d="M4 3v5h5"/><path d="M4 13a8 8 0 0 0 14.3 4.9L20 16"/><path d="M20 21v-5h-5"/></svg>
@@ -4316,12 +4396,19 @@
           <div class="dash-header">
             <div>
               <div class="dash-welcome">Catalogo Articoli</div>
-              <div class="dash-sub">Gestisci il tuo catalogo personale. Aggiungi articoli al kit con un tap.</div>
+              <div class="dash-sub">I capi che metti nei kit, con il costo da Production Sheet o il prezzo d'acquisto.</div>
             </div>
-            <div style="display:flex;gap:8px;flex-wrap:wrap">
-              <button class="secondary" id="btnRefreshPS" title="Rilegge subito le schede costo e i tessuti da Production Sheet">⟳ Aggiorna da Production Sheet</button>
-              <button class="secondary" id="btnRecoverCatalog" title="Ricrea il catalogo dagli articoli dei kit salvati">↺ Recupera dai kit</button>
-              <button class="secondary" id="btnImportListino" title="Rivedi e importa le righe del listino costi">⇩ Importa listino</button>
+            <!-- Le tre azioni di manutenzione si usano di rado: stanno in un
+                 menu, così in testata resta solo "+ Articolo". -->
+            <div class="cat-head-acts">
+              <details class="cat-tools" id="catTools">
+                <summary class="secondary">Strumenti <span aria-hidden="true">▾</span></summary>
+                <div class="cat-tools-menu">
+                  <button type="button" id="btnRefreshPS" title="Rilegge subito le schede costo e i tessuti da Production Sheet">⟳ Aggiorna da Production Sheet<small>Rilegge schede costo e tessuti</small></button>
+                  <button type="button" id="btnRecoverCatalog" title="Ricrea il catalogo dagli articoli dei kit salvati">↺ Recupera dai kit<small>Ricrea il catalogo dagli articoli usati</small></button>
+                  <button type="button" id="btnImportListino" title="Rivedi e importa le righe del listino costi">⇩ Importa listino<small>Rivedi e importa il listino costi</small></button>
+                </div>
+              </details>
               <button class="primary" id="btnAddCatalogItem">+ Articolo</button>
             </div>
           </div>
@@ -4429,8 +4516,10 @@
 
           <!-- Catalog list -->
           <div class="card" style="margin-bottom:16px">
-            <div class="card-title">I miei articoli</div>
-            <input type="search" id="catalogSearch" placeholder="Cerca per nome, codice o nome della scheda in Production Sheet…" autocomplete="off" style="margin-bottom:12px">
+            <div class="cat-list-head">
+              <div class="card-title" style="margin:0">I miei articoli</div>
+              <input type="search" id="catalogSearch" placeholder="Cerca per nome, codice o scheda in Production Sheet…" autocomplete="off">
+            </div>
             <div id="catalogList">
               <div class="hint" id="catalogEmpty">Nessun articolo nel catalogo. Premi "+ Articolo" per aggiungerne uno, oppure "↺ Recupera dai kit" per ricostruirlo dagli articoli usati nei kit salvati.</div>
             </div>
@@ -5108,7 +5197,7 @@ if("serviceWorker" in navigator) {
   };
   sbloccaAuthSeIncastrata();
 
-  const BUILD = "v164";
+  const BUILD = "v165";
   const buildTxt = document.getElementById("buildTxt");
   if(buildTxt) buildTxt.textContent = "build " + BUILD;
   // Stessa versione anche in fondo alla dashboard, l'unico punto dove si legge
@@ -13460,6 +13549,7 @@ ${P.steps.map(st => `<tr><td>${st.when}</td><td>${pct(st.pct)}</td><td>${eur(st.
   /* Ricerca nella pagina Articoli: nome, codice e nome della scheda in
      Production Sheet. Con una ricerca le linee si aprono da sole; senza,
      tornano come le aveva lasciate l'utente. */
+  let catOnlyNoCost = false;   // filtro "solo senza costo"
   const applyCatalogSearch = () => {
     const listEl = document.getElementById("catalogList");
     if(!listEl) return;
@@ -13469,15 +13559,17 @@ ${P.steps.map(st => `<tr><td>${st.when}</td><td>${pct(st.pct)}</td><td>${eur(st.
       if(!head) return;   // la riga di riepilogo in cima
       let visibili = 0;
       group.querySelectorAll(".catalog-item").forEach(card => {
-        const show = !txt || (card.getAttribute("data-name") || "").includes(txt);
+        const show = (!txt || (card.getAttribute("data-name") || "").includes(txt))
+          && (!catOnlyNoCost || card.classList.contains("is-nocost"));
         card.style.display = show ? "" : "none";
         if(show) visibili++;
       });
       group.querySelectorAll(".catalog-subgroup").forEach(sg => {
-        sg.style.display = !txt || [...sg.querySelectorAll(".catalog-item")].some(c => c.style.display !== "none") ? "" : "none";
+        sg.style.display = !(txt || catOnlyNoCost) || [...sg.querySelectorAll(".catalog-item")].some(c => c.style.display !== "none") ? "" : "none";
       });
       group.style.display = visibili ? "" : "none";
-      group.classList.toggle("collapsed", !txt && !catalogOpen.has(head.getAttribute("data-line")));
+      // Con un filtro attivo le linee si aprono da sole sui risultati
+      group.classList.toggle("collapsed", !txt && !catOnlyNoCost && !catalogOpen.has(head.getAttribute("data-line")));
     });
   };
   document.getElementById("catalogSearch")?.addEventListener("input", applyCatalogSearch);
@@ -13498,28 +13590,45 @@ ${P.steps.map(st => `<tr><td>${st.when}</td><td>${pct(st.pct)}</td><td>${eur(st.
       } else {
         if(emptyEl) emptyEl.style.display = "none";
         // Avanzamento della migrazione dei costi verso Production Sheet
+        // Barra al posto della frase: quanti hanno un costo vero, e un filtro
+        // per vedere solo quelli da sistemare.
         const nPs = catalog.filter(a => costFor(a)).length;
-        listEl.insertAdjacentHTML("afterbegin", `<div class="catalog-group hint" style="margin:0 0 10px">
-          Costo verificato (<b>Production Sheet</b> o <b>prezzo d'acquisto</b>): ${nPs} di ${catalog.length} articoli${catalog.length > nPs ? ` · <b style="color:var(--bad)">${catalog.length - nPs} senza costo</b>: nel kit entrano a costo provvisorio finché non crei la scheda (o non metti il prezzo d'acquisto)` : ""}.</div>`);
+        const nNo = catalog.length - nPs;
+        if(!nNo) catOnlyNoCost = false;
+        listEl.insertAdjacentHTML("afterbegin", `<div class="catalog-group cat-cov${nNo ? "" : " is-full"}">
+          <div class="cat-cov-txt"><b>${nPs} di ${catalog.length}</b> con costo verificato <span>(Production Sheet o prezzo d'acquisto)</span></div>
+          <div class="cat-cov-bar"><span style="width:${(nPs / catalog.length * 100).toFixed(1)}%"></span></div>
+          ${nNo ? `<button type="button" class="cat-cov-flt${catOnlyNoCost ? " active" : ""}" id="catNoCostFlt" aria-pressed="${catOnlyNoCost}">${nNo} senza costo${catOnlyNoCost ? " · mostra tutti" : ""}</button>
+          <div class="cat-cov-note">Nel kit entrano a costo provvisorio finché non c'è la scheda costo (o il prezzo d'acquisto).</div>` : ""}
+        </div>`);
+        document.getElementById("catNoCostFlt")?.addEventListener("click", () => { catOnlyNoCost = !catOnlyNoCost; renderArticoli(); });
 
+        // Costo in una colonna sua, con la fonte sotto: prima era "Costo: —"
+        // in coda ai dettagli e un badge che diceva la stessa cosa.
+        const ICO_EDIT = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>';
+        const ICO_DIST = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg>';
         const rowHtml = (art, line) => {
-          const priceStr = costFor(art) ? `Costo: ${eur(catBase(art))}` : "Costo: —";
+          const c = costFor(art);
           const label = catalogLabel(art);
           const meta  = [catalogMeta(art), otherLinesTxt(art, line)].filter(Boolean).join(" · ");
           const inKit = items.filter(it => it.article === label).length;
           const inKitBadge = inKit > 0 ? ` <span class="cat-badge" style="background:var(--good);color:#fff">nel kit ×${inKit}</span>` : "";
-          const distintaBadge = catSrcBadge(art) + (art.fromPS ? ' <span class="cat-badge" title="Scheda costo nuova in Production Sheet: controlla linea e categoria">nuovo</span>' : "");
+          const newBadge = art.fromPS ? ' <span class="cat-badge" title="Scheda costo nuova in Production Sheet: controlla linea e categoria">nuovo</span>' : "";
           const psNome = psNomeDiverso(art);
-          return `<div class="catalog-item" data-name="${esc(artSearchText(art))}">
+          const src = c?.src === "ps" ? (c.verifica ? `<span class="cat-src warn">Production Sheet · da verificare</span>` : `<span class="cat-src">Production Sheet</span>`)
+            : c?.src === "acq" ? `<span class="cat-src">prezzo d'acquisto</span>`
+            : `<span class="cat-src bad">${isAcquisto(art) ? "senza prezzo d'acquisto" : "senza scheda costo"}</span>`;
+          return `<div class="catalog-item${c ? "" : " is-nocost"}" data-name="${esc(artSearchText(art))}">
             <div class="catalog-item-info">
-              <div class="catalog-item-name">${esc(label)}${inKitBadge}${distintaBadge}</div>
-              <div class="catalog-item-prices">${meta ? esc(meta) + " · " : ""}${priceStr}${psNome ? ` · in Production Sheet: «${esc(psNome)}»` : ""}</div>
+              <div class="catalog-item-name">${esc(label)}${inKitBadge}${newBadge}</div>
+              <div class="catalog-item-prices">${meta ? esc(meta) : ""}${psNome ? `${meta ? " · " : ""}in Production Sheet: «${esc(psNome)}»` : ""}</div>
             </div>
+            <div class="cat-cost"><span class="cat-cost-val">${c ? eur(catBase(art)) : "—"}</span>${src}</div>
             <div class="catalog-item-actions">
-              <button class="primary" style="font-size:12px;padding:5px 10px" data-cid="${art.id}" data-cline="${esc(line)}" data-cact="add">+ Kit</button>
-              ${art.fromPS ? "" : `<button class="secondary" style="font-size:12px;padding:5px 8px" data-cid="${art.id}" data-cact="costo">Distinta</button>`}
-              <button class="secondary" style="font-size:12px;padding:5px 8px" data-cid="${art.id}" data-cact="edit">Modifica</button>
-              ${art.fromPS ? "" : `<button class="ghost" style="font-size:12px;padding:5px 8px;color:var(--bad)" data-cid="${art.id}" data-cact="del">✕</button>`}
+              <button type="button" class="cat-ico" data-cid="${art.id}" data-cact="edit" title="Modifica" aria-label="Modifica ${esc(label)}">${ICO_EDIT}</button>
+              ${art.fromPS ? `<span class="cat-ico-gap"></span>` : `<button type="button" class="cat-ico" data-cid="${art.id}" data-cact="costo" title="Distinta di costo" aria-label="Distinta di costo">${ICO_DIST}</button>`}
+              ${art.fromPS ? `<span class="cat-ico-gap"></span>` : `<button type="button" class="cat-ico is-del" data-cid="${art.id}" data-cact="del" title="Elimina dal catalogo" aria-label="Elimina ${esc(label)}">✕</button>`}
+              <button type="button" class="primary cat-add" data-cid="${art.id}" data-cline="${esc(line)}" data-cact="add">+ Kit</button>
             </div>
           </div>`;
         };
@@ -13528,7 +13637,8 @@ ${P.steps.map(st => `<tr><td>${st.when}</td><td>${pct(st.pct)}</td><td>${eur(st.
         catalogTree(catalog).forEach(g => {
           const group = document.createElement("div");
           group.className = "catalog-group" + (catalogOpen.has(g.line) ? "" : " collapsed");
-          group.innerHTML = `<button type="button" class="catalog-group-head" data-line="${g.line}">${CARET_SVG}<span class="catalog-group-title">${esc(LINE_LABEL[g.line])}</span><span class="catalog-group-count">${g.count}</span></button>`
+          group.dataset.line = g.line;
+          group.innerHTML = `<button type="button" class="catalog-group-head" data-line="${g.line}">${CARET_SVG}<span class="cat-line-dot" aria-hidden="true"></span><span class="catalog-group-title">${esc(LINE_LABEL[g.line])}</span><span class="catalog-group-count">${g.count}</span></button>`
             + g.subs.map(sg => `<div class="catalog-subgroup"><div class="catalog-sub-head">${esc(sg.label)}</div>${sg.arts.map(a => rowHtml(a, g.line)).join("")}</div>`).join("");
           listEl.appendChild(group);
         });
@@ -13855,6 +13965,9 @@ ${P.steps.map(st => `<tr><td>${st.when}</td><td>${pct(st.pct)}</td><td>${eur(st.
   const _btnRecoverCatalog = document.getElementById("btnRecoverCatalog");
   if(_btnRecoverCatalog) _btnRecoverCatalog.addEventListener("click", recoverCatalogFromKits);
   document.getElementById("btnRefreshPS")?.addEventListener("click", () => refreshDaPS(true));
+  // Il menu Strumenti si chiude dopo la scelta o cliccando fuori
+  document.querySelectorAll("#catTools .cat-tools-menu button").forEach(b => b.addEventListener("click", () => document.getElementById("catTools")?.removeAttribute("open")));
+  document.addEventListener("click", (e) => { const t = document.getElementById("catTools"); if(t?.open && !t.contains(e.target)) t.removeAttribute("open"); });
 
   /* ─── Costo articolo: distinta di costo di un singolo capo ───
      Le voci ricalcano il listino costi usato finora fuori dall'app (tessuto,
