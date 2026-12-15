@@ -2871,7 +2871,7 @@
             <span id="jsDot" style="width:7px;height:7px;border-radius:50%;background:#ccc;display:inline-block;flex-shrink:0"></span>
             <span id="jsTxt">...</span>
             <span style="opacity:.35">|</span>
-            <span id="buildTxt">build v153</span>
+            <span id="buildTxt">build v154</span>
           </div>
           <button type="button" id="btnAppReload" class="app-reload" title="Aggiorna l'app all'ultima versione" aria-label="Aggiorna l'app">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.3-4.9L4 8"/><path d="M4 3v5h5"/><path d="M4 13a8 8 0 0 0 14.3 4.9L20 16"/><path d="M20 21v-5h-5"/></svg>
@@ -3893,6 +3893,10 @@
               <label class="lbl">Nome / descrizione <span style="font-weight:400;color:var(--muted)">(opz. — utile per articoli LS24)</span></label>
               <input type="text" id="catalogName" placeholder="es. Maglia Pro Team" autocomplete="off">
             </div>
+            <div class="field" style="margin-bottom:12px">
+              <label class="lbl">Descrizione per il cliente <span style="font-weight:400;color:var(--muted)">(opz. — è quella che va in Order App e nei documenti del club; vuota = il nome sopra)</span></label>
+              <input type="text" id="catalogDescCliente" placeholder="es. T-Shirt Tecnica" autocomplete="off">
+            </div>
             <label style="display:flex;gap:8px;align-items:center;margin-bottom:8px;font-size:13px;font-weight:600;cursor:pointer">
               <input type="checkbox" id="catalogAcquisto" style="width:auto"> Capo acquistato finito (es. LS24): il costo è il prezzo d'acquisto
             </label>
@@ -4631,7 +4635,7 @@ if("serviceWorker" in navigator) {
   };
   sbloccaAuthSeIncastrata();
 
-  const BUILD = "v153";
+  const BUILD = "v154";
   const buildTxt = document.getElementById("buildTxt");
   if(buildTxt) buildTxt.textContent = "build " + BUILD;
   // Stessa versione anche in fondo alla dashboard, l'unico punto dove si legge
@@ -8097,7 +8101,8 @@ ${tabQtaPDF ? `<div class="sec scala">
       return {
         id: String(a.id),
         code: String(a.code).trim(),
-        description: label,
+        description: String(a.descCliente || "").trim() || label,
+        client_description: !!String(a.descCliente || "").trim(),
         category: oaCategoryOf({ article: label, tipo: a.tipo || "", line: linee[0], categoria: artCat(a) }),
         line: linee.includes("LS24") ? "LS24" : oaLineOf({ line: linee[0] }),
       };
@@ -9534,6 +9539,10 @@ ${tabQtaPDF ? `<div class="sec scala">
 
   // Linea e categoria come in Order App (tabella concordata con Marco).
   const oaLineOf = (it) => { const l = itemLine(it); return l === "BASIC" ? "Basic" : l === "LS24" ? "LS24" : "Premium"; };
+  // Nome che legge il cliente: la descrizione per il cliente dell'articolo di
+  // catalogo, se c'è (es. "T-Shirt Tecnica" e non il nome del fornitore).
+  // Letta dal catalogo, così vale anche per i kit fatti prima del campo.
+  const oaDescOf = (it) => String(catalogFor(it)?.descCliente || "").trim() || String(it.article || "").trim() || "Articolo";
   const oaCategoryOf = (it) => {
     const t = String(it.tipo || "").trim().toLowerCase();
     const a = String(it.article || "").toLowerCase();
@@ -9567,7 +9576,7 @@ ${tabQtaPDF ? `<div class="sec scala">
     const staff = Math.max(0, Math.floor(toNum(staffOmaggio?.value)));
     const articles = items.filter(it => toNum(it.qty) > 0).map(it => ({
       kbId: it.id,
-      description: String(it.article || "").trim() || "Articolo",
+      description: oaDescOf(it),
       category: oaCategoryOf(it),
       line: oaLineOf(it),
       qty: Math.round(toNum(it.qty)),
@@ -9904,7 +9913,7 @@ ${tabQtaPDF ? `<div class="sec scala">
     if(!e || !(q > 0) || !(e.revenueNet > 0)) return null;
     const staff = Math.max(0, Math.floor(toNum(p.staffOmaggio)));
     const articles = (p.items || []).filter(it => toNum(it.qty) > 0).map(it => ({
-      kbId: it.id, description: String(it.article || "").trim() || "Articolo",
+      kbId: it.id, description: oaDescOf(it),
       category: oaCategoryOf(it), line: oaLineOf(it), qty: Math.round(toNum(it.qty)), gift: !!it.isGift,
     }));
     if(!articles.length) return null;
@@ -12948,6 +12957,7 @@ ${P.steps.map(st => `<tr><td>${st.when}</td><td>${pct(st.pct)}</td><td>${eur(st.
             document.getElementById("catalogTipo").value      = CATALOG_TIPI.includes(art.tipo) ? art.tipo : CATALOG_TIPI[0];
             document.getElementById("catalogGenere").value    = CATALOG_GENERI.includes(art.genere) ? art.genere : "Unisex";
             document.getElementById("catalogName").value      = art.name || "";
+            document.getElementById("catalogDescCliente").value = art.descCliente || "";
             setCatSelect("catalogCategoria", artCat(art));
             setLineChecks("catalogLinee", artLines(art));
             document.getElementById("catalogBase").value      = art.base || "";
@@ -13002,6 +13012,7 @@ ${P.steps.map(st => `<tr><td>${st.when}</td><td>${pct(st.pct)}</td><td>${eur(st.
     document.getElementById("catalogTipo").value      = CATALOG_TIPI[0];
     document.getElementById("catalogGenere").value    = "Unisex";
     document.getElementById("catalogName").value      = "";
+    document.getElementById("catalogDescCliente").value = "";
     setCatSelect("catalogCategoria", "");
     setLineChecks("catalogLinee", ["PREMIUM"]);
     document.getElementById("catalogBase").value      = "";
@@ -13024,6 +13035,7 @@ ${P.steps.map(st => `<tr><td>${st.when}</td><td>${pct(st.pct)}</td><td>${eur(st.
     const tipo      = document.getElementById("catalogTipo").value || CATALOG_TIPI[0];
     const genere    = document.getElementById("catalogGenere").value || "Unisex";
     const name      = document.getElementById("catalogName").value.trim();
+    const descCliente = document.getElementById("catalogDescCliente").value.trim();
     const categoria = catSelValue("catalogCategoria");
     const linee     = getLineChecks("catalogLinee");
     const base      = parseFloat(document.getElementById("catalogBase").value)  || 0;
@@ -13033,12 +13045,12 @@ ${P.steps.map(st => `<tr><td>${st.when}</td><td>${pct(st.pct)}</td><td>${eur(st.
     const catalog   = getCatalog();
     // Scheda nuova da Production Sheet: salvandola diventa un articolo vero
     if(editId && editId.startsWith("ps:")) {
-      catalog.push({ id: uid(), code, tipo, genere, name, linee, categoria, acquisto, base: acquisto ? base : 0, extra: 0 });
+      catalog.push({ id: uid(), code, tipo, genere, name, descCliente, linee, categoria, acquisto, base: acquisto ? base : 0, extra: 0 });
     } else if(editId) {
       const idx = catalog.findIndex(a => a.id === editId);
       if(idx >= 0) {
         const prev = catalog[idx];
-        catalog[idx] = { ...prev, code, tipo, genere, name, linee, categoria, acquisto, base, extra };
+        catalog[idx] = { ...prev, code, tipo, genere, name, descCliente, linee, categoria, acquisto, base, extra };
         // Ritoccando base/extra a mano la distinta non somma più: tenerla
         // significherebbe mostrare un badge "distinta" che dice il falso.
         if(prev.costParts && (toNum(prev.base) !== base || toNum(prev.extra) !== extra)) {
@@ -13046,7 +13058,7 @@ ${P.steps.map(st => `<tr><td>${st.when}</td><td>${pct(st.pct)}</td><td>${eur(st.
         }
       }
     } else {
-      catalog.push({ id: uid(), code, tipo, genere, name, linee, categoria, acquisto, base, extra });
+      catalog.push({ id: uid(), code, tipo, genere, name, descCliente, linee, categoria, acquisto, base, extra });
     }
     setCatalog(catalog);
     document.getElementById("catalogForm").style.display = "none";
