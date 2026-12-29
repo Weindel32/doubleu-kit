@@ -3154,6 +3154,40 @@
     .ao-cov.warn .ao-cov-key:not(.mk) { background: var(--warn); } .ao-cov.bad .ao-cov-key:not(.mk) { background: var(--bad); }
     .ao-cov-key.mk { width: 0; height: 12px; border-radius: 0; background: none; border-left: 2px solid var(--text); }
     .ao-cov-key.mk.sec { border-left-color: var(--brand-orange, #E87C2B); }
+    /* Spedizioni reali: su desktop una tabella, su telefono una scheda per invio */
+    .ao-sh-link { padding: 12px 14px; border: 1px dashed var(--border-2, var(--border)); border-radius: 12px; font-size: 14px; }
+    .ao-sh-pick { margin: 10px 0 4px; max-width: 420px; }
+    .ao-sh-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; font-size: 14px; }
+    .ao-sh-head button { padding: 5px 10px; font-size: 12.5px; }
+    .ao-sh-list { display: grid; }
+    .ao-sh-row { display: grid; grid-template-columns: 150px minmax(0, 1fr) minmax(0, 1.4fr) 120px 180px 32px; gap: 8px; align-items: center; padding: 7px 0; border-bottom: 1px solid var(--border); }
+    .ao-sh-th { font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); padding: 4px 0; }
+    .ao-sh-th span:nth-child(4) { text-align: right; }
+    .ao-sh-row label { margin: 0; min-width: 0; }
+    .ao-sh-row label > span { display: none; }
+    .ao-sh-row input, .ao-sh-row select { width: 100%; min-width: 0; margin: 0; padding: 7px 9px; font-size: 13.5px; }
+    .ao-sh-row .ao-sh-amt { text-align: right; font-variant-numeric: tabular-nums; }
+    .ao-sh-st { grid-column: 1 / -1; font-size: 12px; font-weight: 600; color: var(--muted); }
+    .ao-sh-st:empty { display: none; }
+    .ao-sh-st.ok { color: var(--good); } .ao-sh-st.err { color: var(--bad); } .ao-sh-st.wait { color: var(--warn); }
+    .ao-sh-st button { margin-left: 6px; padding: 4px 10px; font-size: 12px; }
+    .ao-sh-add { margin-top: 10px; font-size: 13px; padding: 7px 14px; }
+    .ao-sh-sum { margin-top: 14px; }
+    .ao-sh-eur { display: block; font-family: inherit; font-size: 12.5px; font-weight: 600; color: var(--muted); text-align: right; }
+    @media (max-width: 860px) {
+      .ao-sh-th { display: none; }
+      .ao-sh-list { gap: 10px; }
+      .ao-sh-row { grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr) 44px; gap: 10px; padding: 12px; border: 1px solid var(--border); border-radius: 12px; }
+      .ao-sh-row label > span { display: block; font-size: 11.5px; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
+      .ao-sh-row label:nth-child(2) { grid-column: 2 / -1; }
+      .ao-sh-row .w { grid-column: 1 / 3; grid-row: 2; }
+      .ao-sh-row label:nth-child(5) { grid-column: 2 / -1; }
+      /* 16px: sotto questa misura Safari su iPhone ingrandisce la pagina al tocco */
+      .ao-sh-row input, .ao-sh-row select, .ao-sh-pick select { font-size: 16px; min-height: 44px; }
+      .ao-sh-row input[type="date"] { -webkit-appearance: none; appearance: none; }
+      .content-area .ao-sh-row .ao-plan-del { grid-column: 3; grid-row: 2; align-self: end; width: 44px; min-width: 44px; max-width: 44px; height: 44px; }
+      .ao-sh-add { width: 100%; justify-content: center; text-align: center; }
+    }
     .rz-val.ao-pos { color: var(--good); } .rz-val.ao-neg { color: var(--bad); }
     /* Tabella usata dal confronto con Order App */
     .ao-pay-tbl { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; margin-top: 10px; }
@@ -3636,7 +3670,7 @@
             <span id="jsDot" style="width:7px;height:7px;border-radius:50%;background:#ccc;display:inline-block;flex-shrink:0"></span>
             <span id="jsTxt">...</span>
             <span style="opacity:.35">|</span>
-            <span id="buildTxt">build v172</span>
+            <span id="buildTxt">build v173</span>
           </div>
           <button type="button" id="btnAppReload" class="app-reload" title="Aggiorna l'app all'ultima versione" aria-label="Aggiorna l'app">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.3-4.9L4 8"/><path d="M4 3v5h5"/><path d="M4 13a8 8 0 0 0 14.3 4.9L20 16"/><path d="M20 21v-5h-5"/></svg>
@@ -5327,8 +5361,10 @@
                   <li>Leggi il <b>Conto dell'ordine</b>: fatturato, costi, profitto e margine complessivo, colorato per stato.</li>
                   <li>Se serve <b>simula</b> prezzi e quantità: i builder originali non vengono toccati. «Ripristina prezzi e quantità» torna ai valori dei builder.</li>
                   <li>Nella sezione <b>Incasso</b> imposti il piano di pagamento (acconto ed eventuali rate fino al saldo) e vedi se ciò che incassi copre i costi di produzione.</li>
+                  <li>A fine ordine registri in <b>Spedizioni reali</b> quanto hai pagato i corrieri: una riga per invio, importo <b>netto IVA</b>, a carico tuo o del cliente. Ogni riga si salva da sola e sta nelle spese dell'ordine (fase Trasporti), le stesse di Production Sheet: quelle inserite lì compaiono qui. L'ordine è quello dei builder; se manca o sono più d'uno lo scegli tu e resta nell'analisi salvata.</li>
                   <li><b>Salva analisi</b> per ritrovarla nella lista. <b>Allinea Order App</b> riscrive il preventivo in Order App con prezzi, quantità e omaggi dei builder (taglie, colori e righe aggiunte a mano restano) e porta le condizioni nella trattativa. Order App riceve solo quello che è nei builder: con una simulazione aperta l'allineamento si ferma. <b>Stampa / PDF</b> per averlo su carta.</li>
                 </ol>
+                <p><b>Come leggere le spedizioni.</b> «Recuperato dal cliente» è l'addebito di spedizione dell'ordine in Order App, al massimo quanto hai speso nelle righe a carico del cliente. Il resto è <b>a tuo carico</b> e riduce il «margine dopo». Se un builder aveva già una spedizione stimata, la quota reale la <b>sostituisce</b>. Se compare «Da addebitare al cliente», l'addebito va inserito in Order App. È un consuntivo: prezzi, minimo di trattativa, sconto, omaggi e acconto non cambiano, e nulla arriva al cliente.</p>
                 <div class="gd-ex">
                   <div class="gd-ex-ttl">Esempio</div>
                   <p class="gd-ex-foot" style="margin:0">DOUBLEU Tennis Club ordina il «Kit Agonisti» (60 × 61 €) e un «Kit Scuola» (120 kit a margine 42%). Analisi ordine mostra il margine <b>medio pesato</b> dei due: se lo Scuola trascina il totale sotto target lo vedi subito, e puoi provare a ritoccarne il prezzo nella simulazione prima di toccare il builder.</p>
@@ -5739,7 +5775,7 @@ if("serviceWorker" in navigator) {
   };
   sbloccaAuthSeIncastrata();
 
-  const BUILD = "v172";
+  const BUILD = "v173";
   const buildTxt = document.getElementById("buildTxt");
   if(buildTxt) buildTxt.textContent = "build " + BUILD;
   // Stessa versione anche in fondo alla dashboard, l'unico punto dove si legge
@@ -10348,6 +10384,7 @@ ${tabQtaPDF ? `<div class="sec scala">
     updateClientLink();
     if(currentView === "dashboard") renderDashboard();
     if(currentView === "impostazioni") renderOaSettings();
+    aoShipOaChanged();
   };
 
   /* ─── Campo Cliente: scelta dall'anagrafica ─── */
@@ -11958,7 +11995,7 @@ ${tabQtaPDF ? `<div class="sec scala">
      vivono nell'analisi aperta (aoCur) finché non si salva; i numeri si
      ricalcolano sempre dai builder, con avviso se sono cambiati dopo. */
   let aoMode = "list";          // "list" | "edit"
-  let aoCur  = null;            // { id, name, groupKey, sel: [nomi]|null, sim: {}, fp: {}, dirty }
+  let aoCur  = null;            // { id, name, groupKey, sel: [nomi]|null, sim: {}, fp: {}, orderId, dirty }
   let aoSaved = [];             // righe di order_analyses
   let aoSavedLoaded = false;
   let aoGroupKey = null;
@@ -12124,6 +12161,8 @@ ${tabQtaPDF ? `<div class="sec scala">
           <section class="rz-block"><div class="rz-block-ttl">Conto dell'ordine</div><div id="aoRest"></div></section>
           <section class="rz-block"><div class="rz-block-ttl">Omaggi staff</div><div id="aoGift"></div><div id="aoConc"></div></section>
         </div>
+        <div class="rz-section">Spedizioni reali <span class="ao-sec-hint">consuntivo: non cambia prezzi né preventivi</span></div>
+        <div id="aoShip"></div>
         <div id="aoPay"></div>
         <div class="hint" style="margin-top:10px">La simulazione resta salvata per questo club e non modifica i builder. Il valore di partenza è quello dei builder salvati.</div>
       </div>`;
@@ -12145,6 +12184,7 @@ ${tabQtaPDF ? `<div class="sec scala">
     out.querySelectorAll("[data-ao-price]").forEach(el => el.addEventListener("input", () => onEdit(+el.dataset.aoPrice, "price", el)));
     aoRenderGiftBlock();
     aoRenderPayBlock();
+    aoRenderShip();
     aoRecalc();
   };
 
@@ -12531,6 +12571,407 @@ ${tabQtaPDF ? `<div class="sec scala">
     aoCtx.B = B; aoCtx.S = S;
     aoRenderGiftSum();
     aoRenderPaySum();
+    aoRenderShipSum();
+  };
+
+  /* ─── Spedizioni reali (consuntivo) ───
+     I costi stanno in "SpesaOrdine", la tabella delle spese di Production
+     Sheet: qui si leggono e si scrivono solo le righe con fase "Trasporti"
+     (lo impone anche il database). È un dato di fine ordine: non entra in
+     aoCompute, quindi prezzi, minimo di trattativa, sconto, acconto, omaggi e
+     impronta dei builder non cambiano. Ogni riga si salva da sola; quello che
+     non si riesce a salvare resta scritto qui e si può riprovare. */
+  const SHIP_COLS = "id,ordineOrderAppId,data,fornitore,descrizione,importo,fattura,iva,aCaricoCliente,createdAt";
+  const aoShipStore = {};    // id ordine → { rows, ed, st, busy, load, oa, … }: vive finché l'app è aperta
+  const aoShipOrders = {};   // chiave del club → { st, list }: ordini fra cui scegliere
+  const aoShipSt = (id) => aoShipStore[id] || (aoShipStore[id] = {
+    id, rows: null, load: "idle", err: "", wr: 0, ed: {}, st: {}, busy: {}, tried: {}, oa: { st: "idle", charged: null, info: null } });
+  const shipToday = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+  const shipDate = (s) => /^\d{4}-\d{2}-\d{2}/.test(s || "") ? s.slice(0, 10).split("-").reverse().join("/") : (s || "—");
+  const cents = (v) => Math.round(v * 100) / 100;
+  // Importo scritto a mano: "12,50", "12.50", "1.250,00", "1.250". null se non è un numero.
+  const shipParse = (v) => {
+    let s = String(v ?? "").replace(/[\s€]/g, "");
+    if(/^\d{1,3}(\.\d{3})+(,\d*)?$/.test(s)) s = s.replace(/\./g, "");
+    s = s.replace(",", ".");
+    return /^(\d+\.?\d*|\.\d+)$/.test(s) ? cents(parseFloat(s)) : null;
+  };
+
+  /* Conto delle spedizioni, separato da aoCompute.
+     charged = orders.shipping di Order App, già IVA compresa nel totale: si usa
+     com'è. null = non si è potuto leggere: il recupero non si dà per certo e i
+     numeri sono il caso peggiore (tutto a carico nostro).
+     est = spedizione già stimata nei builder: è dentro il costo, quindi la
+     quota reale la sostituisce. */
+  const aoShipCalc = ({ rows, charged, rev, prof, est }) => {
+    const total = cents(rows.reduce((a, r) => a + toNum(r.importo), 0));
+    const cust  = cents(rows.reduce((a, r) => a + (r.aCaricoCliente ? toNum(r.importo) : 0), 0));
+    const known = charged !== null || cust <= 0.005;
+    const recovered = charged === null ? 0 : cents(Math.max(0, Math.min(charged, cust)));
+    const mine = cents(total - recovered);
+    const profAfter = rows.length ? prof + est - mine : prof;
+    return { n: rows.length, total, cust, charged, known, recovered, mine, est: rows.length ? est : 0,
+      due: charged === null ? 0 : cents(Math.max(0, cust - charged)),
+      inc: rev > 0 ? mine / rev : 0, profBefore: prof, before: rev > 0 ? prof / rev : 0,
+      profAfter, after: rev > 0 ? profAfter / rev : 0 };
+  };
+
+  /* Ordine dell'analisi: quello dei builder, se è uno solo ed esiste ancora in
+     Order App; altrimenti quello scelto a mano (aoCur.orderId). */
+  const aoShipLink = () => {
+    const ids = [...new Set(aoCtx.rows.map(r => r.k.payload?.oaQuote?.id).filter(Boolean))];
+    const gone = (id) => aoShipStore[id]?.oa.st === "missing";
+    if(ids.length === 1 && !gone(ids[0])) return { ids, id: ids[0], auto: true };
+    const man = aoCur?.orderId || null;
+    return { ids, id: man && !gone(man) ? man : null, auto: false, gone: [...new Set([...ids, man])].filter(x => x && gone(x)) };
+  };
+  const aoShipSaved = (s) => (s?.rows || []).filter(r => !r._new);
+  const aoShipNow = () => {
+    if(!aoCtx?.S) return null;
+    const link = aoShipLink(), s = link.id ? aoShipSt(link.id) : null;
+    const C = s?.rows ? aoShipCalc({ rows: aoShipSaved(s), charged: s.oa.st === "ok" ? s.oa.charged : null,
+      rev: aoCtx.S.rev, prof: aoCtx.S.prof, est: aoCtx.rows.reduce((a, r) => a + r.sim.ship, 0) }) : null;
+    return { link, s, C };
+  };
+
+  const aoShipLoadRows = async (id) => {
+    const s = aoShipSt(id);
+    if(s.load === "loading") return;
+    s.load = "loading"; s.err = "";
+    aoRenderShip();
+    try {
+      let wr, data;
+      // Se intanto è stata salvata una riga, la lettura può essere già vecchia
+      do {
+        wr = s.wr;
+        const r = await oaTimeout(supabase.from("SpesaOrdine").select(SHIP_COLS)
+          .eq("ordineOrderAppId", id).eq("fase", "Trasporti").order("data").order("createdAt"), 12000);
+        if(r.error) throw r.error;
+        data = r.data || [];
+      } while(wr !== s.wr);
+      s.rows = [...data, ...(s.rows || []).filter(r => r._new && !data.some(x => x.id === r.id))];
+      Object.keys(s.ed).forEach(k => { if(!s.rows.some(r => r.id === k)) delete s.ed[k]; });
+      s.load = "ok";
+    } catch(e) {
+      console.error("Spedizioni reali:", e);
+      s.load = "err";
+      s.err = /aCaricoCliente/.test(e?.message || "") ? "Manca l'aggiornamento del database per le spedizioni."
+        : "Spedizioni non caricate: controlla la connessione.";
+    }
+    aoRenderShip();
+  };
+  // Spedizione addebitata al cliente in Order App
+  const aoShipLoadOa = async (id) => {
+    const s = aoShipSt(id);
+    if(s.oa.st === "loading") return;
+    if(!oa || !oaEmail) { s.oa = { ...s.oa, st: "off", charged: null }; aoRenderShipSum(); return; }
+    s.oa = { ...s.oa, st: "loading" };
+    aoRenderShipSum();
+    let missing = false;
+    try {
+      // Con la sessione scaduta Order App risponde "nessuna riga": non vuol dire che l'ordine non c'è
+      const { data: ses } = await oaTimeout(oa.auth.getSession(), 8000);
+      if(!ses?.session) throw new Error("sessione Order App assente");
+      const { data, error } = await oaTimeout(oa.from("orders").select("id,client,status,lost,standby,date,shipping").eq("id", id).maybeSingle(), 12000);
+      if(error) throw error;
+      missing = !data;
+      s.oa = data ? { st: "ok", charged: cents(Math.max(0, toNum(data.shipping))), info: data } : { st: "missing", charged: null, info: null };
+    } catch(e) {
+      console.error("Spedizione Order App:", e);
+      s.oa = { ...s.oa, st: "err", charged: null };
+    }
+    if(missing) aoRenderShip(); else aoRenderShipSum();
+  };
+  // Ordini del club in Order App, per la scelta a mano (tutti gli stati)
+  const aoShipLoadOrders = async (g) => {
+    const c = aoShipOrders[g.key] = { st: "loading", list: aoShipOrders[g.key]?.list || [] };
+    try {
+      if(!oa || !oaEmail) { c.st = "off"; return; }
+      const { data: ses } = await oaTimeout(oa.auth.getSession(), 8000);
+      if(!ses?.session) throw new Error("sessione Order App assente");
+      const cols = "id,client,status,lost,standby,date";
+      const reqs = [oa.from("orders").select(cols).ilike("client", String(g.label).trim().replace(/[\\%_]/g, x => "\\" + x)).order("id", { ascending: false }).limit(50)];
+      if(g.key.startsWith("c:")) reqs.push(oa.from("orders").select(cols).eq("client_id", g.key.slice(2)).order("id", { ascending: false }).limit(50));
+      const byId = new Map();
+      (await oaTimeout(Promise.all(reqs), 12000)).forEach(r => { if(r.error) throw r.error; (r.data || []).forEach(o => byId.set(o.id, o)); });
+      c.list = [...byId.values()].sort((a, b) => String(b.id).localeCompare(String(a.id)));
+      c.st = "ok";
+    } catch(e) { console.error("Ordini del club:", e); c.st = "err"; }
+    finally { aoRenderShip(); }
+  };
+  // Riaprendo un'analisi si rilegge tutto; quanto scritto e non salvato resta
+  const aoShipStale = () => {
+    Object.values(aoShipStore).forEach(s => {
+      if(s.load !== "loading") s.load = "idle";
+      if(s.oa.st !== "loading") s.oa.st = "idle";
+      if(s.rows) s.rows = s.rows.filter(r => !r._new || s.tried[r.id] || s.ed[r.id]);   // righe aggiunte e lasciate vuote
+    });
+    Object.keys(aoShipOrders).forEach(k => { if(aoShipOrders[k].st !== "loading") delete aoShipOrders[k]; });
+  };
+  // Order App collegato o tornato raggiungibile mentre l'analisi è aperta
+  const aoShipOaChanged = () => {
+    if(currentView !== "ordine" || aoMode !== "edit" || !aoCtx) return;
+    Object.values(aoShipStore).forEach(s => { if(s.oa.st === "off" || s.oa.st === "err") s.oa.st = "idle"; });
+    Object.keys(aoShipOrders).forEach(k => { if(["off", "err"].includes(aoShipOrders[k].st)) delete aoShipOrders[k]; });
+    aoRenderShip();
+  };
+
+  // Campi cambiati di una riga rispetto a quella salvata; bad = motivo per cui non si può salvare
+  const aoShipDiff = (row, ed) => {
+    const patch = {}; let bad = "";
+    const txt = (v) => String(v ?? "").trim() || null;
+    if("data" in ed && ed.data !== row.data) { if(/^\d{4}-\d{2}-\d{2}$/.test(ed.data)) patch.data = ed.data; else bad = "Manca la data"; }
+    if("fornitore" in ed && txt(ed.fornitore) !== txt(row.fornitore)) patch.fornitore = txt(ed.fornitore);
+    if("descrizione" in ed && txt(ed.descrizione) !== txt(row.descrizione)) patch.descrizione = txt(ed.descrizione);
+    if("aCaricoCliente" in ed && ed.aCaricoCliente !== !!row.aCaricoCliente) patch.aCaricoCliente = ed.aCaricoCliente;
+    if("importo" in ed) {
+      const v = shipParse(ed.importo);
+      if(v === null || v <= 0) bad = String(ed.importo).trim() ? "Importo non valido" : "Manca l'importo";
+      else if(row.importo === null || Math.abs(v - toNum(row.importo)) >= 0.005) patch.importo = v;
+    } else if(row._new) bad = "Manca l'importo";
+    return { patch, bad, dirty: !!bad || Object.keys(patch).length > 0 };
+  };
+  const aoShipPending = (s) => (s?.rows || []).filter(r => s.ed[r.id] && Object.keys(s.ed[r.id]).length && aoShipDiff(r, s.ed[r.id]).dirty);
+
+  /* Salva una riga: solo i campi cambiati, così quelli gestiti da Production
+     Sheet (fattura, IVA, riferimento, quantità…) restano com'erano. Una riga
+     nuova ha già il suo id: riprovando dopo un timeout non si duplica. */
+  const aoShipSave = (id, rid) => {
+    const s = aoShipSt(id);
+    if(s.busy[rid]) return s.busy[rid];
+    const run = async () => {
+      for(;;) {
+        const row = (s.rows || []).find(r => r.id === rid);
+        if(!row) return;
+        const sent = { ...(s.ed[rid] || {}) };
+        const { patch, bad, dirty } = aoShipDiff(row, sent);
+        if(bad) { s.st[rid] = { k: "wait", t: `${bad}: non ancora salvata` }; return; }
+        if(!dirty) { delete s.ed[rid]; if(s.st[rid]?.k !== "ok") delete s.st[rid]; return; }
+        s.st[rid] = { k: "busy", t: "Salvataggio…" };
+        aoShipRowState(id, rid);
+        try {
+          const now = new Date().toISOString();
+          s.tried[rid] = true; s.wr++;
+          const q = row._new
+            ? supabase.from("SpesaOrdine").upsert({ id: rid, ordineOrderAppId: id, fase: "Trasporti", data: row.data, fornitore: null, descrizione: null,
+                fattura: true, iva: 22, aCaricoCliente: false, ...patch, updatedAt: now }, { onConflict: "id" }).select(SHIP_COLS)
+            : supabase.from("SpesaOrdine").update({ ...patch, updatedAt: now }).eq("id", rid).eq("ordineOrderAppId", id).eq("fase", "Trasporti").select(SHIP_COLS);
+          const { data, error } = await oaTimeout(q, 12000);
+          if(error) throw error;
+          if(!data?.length) { s.st[rid] = { k: "err", t: "Non salvata: la riga non esiste più (forse eliminata da Production Sheet)" }; return; }
+          s.wr++;
+          const i = s.rows.findIndex(r => r.id === rid);
+          if(i >= 0) s.rows[i] = data[0];
+          const ed = s.ed[rid] || {};
+          Object.keys(sent).forEach(k => { if(ed[k] === sent[k]) delete ed[k]; });
+          s.st[rid] = { k: "ok", t: "Salvata ✓" };
+          if(!Object.keys(ed).length) { delete s.ed[rid]; return; }
+        } catch(e) {
+          console.error("Salvataggio spedizione:", e);
+          s.st[rid] = { k: "err", t: "Non salvata" };
+          toast("Spedizione non salvata: quello che hai scritto resta qui, riprova", "err", 6000);
+          return;
+        }
+      }
+    };
+    s.busy[rid] = run().finally(() => { delete s.busy[rid]; aoShipRowState(id, rid); aoRenderShipSum(); });
+    return s.busy[rid];
+  };
+  // Prima di uscire: prova a salvare quello che manca, poi avvisa se resta qualcosa
+  const aoShipConfirmLeave = async () => {
+    const pend = () => Object.values(aoShipStore).flatMap(s => aoShipPending(s).map(r => [s.id, r.id]));
+    await Promise.all(pend().map(([a, b]) => aoShipSave(a, b)));
+    const n = pend().length;
+    return !n || await appConfirm({ title: "Spedizioni non salvate",
+      body: `<p>${n === 1 ? "Una spedizione non è salvata" : `${n} spedizioni non sono salvate`}: manca un dato o la connessione.</p><p class="acb-note">Riaprendo l'analisi le ritrovi, ma si perdono se ricarichi o chiudi l'app.</p>`,
+      ok: "Esci lo stesso", cancel: "Resta" });
+  };
+  const aoShipDelete = async (id, rid) => {
+    const s = aoShipSt(id), row = s.rows.find(r => r.id === rid);
+    if(!row) return;
+    const drop = () => { s.rows = s.rows.filter(r => r.id !== rid); delete s.ed[rid]; delete s.st[rid]; aoRenderShip(); };
+    if(row._new && !s.tried[rid] && !Object.keys(s.ed[rid] || {}).length) { drop(); return; }
+    const v = row._new ? shipParse(s.ed[rid]?.importo) : toNum(row.importo);
+    const chi = s.ed[rid]?.fornitore ?? row.fornitore;
+    if(!await appConfirm({ title: "Elimina spedizione",
+      body: `<p>Eliminare la spedizione del <strong>${esc(shipDate(s.ed[rid]?.data ?? row.data))}</strong>${chi ? ` con ${esc(chi)}` : ""}${v ? ` da <strong>${eur(v)}</strong>` : ""}?</p>${row._new ? "" : `<p class="acb-note">Sparisce anche dalle spese di ${esc(id)} in Production Sheet.</p>`}`,
+      ok: "Elimina" })) return;
+    if(s.busy[rid]) await s.busy[rid];
+    if(s.tried[rid] || !row._new) {
+      try {
+        s.wr++;
+        const { error } = await oaTimeout(supabase.from("SpesaOrdine").delete().eq("id", rid).eq("ordineOrderAppId", id).eq("fase", "Trasporti"), 12000);
+        if(error) throw error;
+        s.wr++;
+      } catch(e) { console.error("Elimina spedizione:", e); toast("Spedizione non eliminata: riprova", "err", 5000); return; }
+    }
+    drop();
+    toast("Spedizione eliminata", "ok");
+  };
+
+  // Stato e campi di una riga, senza ridisegnarla: chi sta scrivendo non perde il fuoco
+  const aoShipRowState = (id, rid) => {
+    const box = document.getElementById("aoShip");
+    const el = box?.dataset.order === id ? box.querySelector(`[data-sh="${CSS.escape(rid)}"]`) : null;
+    if(!el) return;
+    const s = aoShipSt(id), row = s.rows.find(r => r.id === rid), st = s.st[rid];
+    const out = el.querySelector(".ao-sh-st");
+    out.className = `ao-sh-st ${st?.k || ""}`;
+    out.innerHTML = st ? `${esc(st.t)}${st.k === "err" ? ` <button type="button" class="ghost" data-sh-retry>Riprova</button>` : ""}` : "";
+    out.querySelector("[data-sh-retry]")?.addEventListener("click", () => aoShipSave(id, rid));
+    const imp = el.querySelector('[data-f="importo"]');
+    if(row && !("importo" in (s.ed[rid] || {})) && document.activeElement !== imp) imp.value = shipAmt(row.importo);
+  };
+  const shipAmt = (v) => v === null || v === undefined ? "" : toNum(v).toFixed(2).replace(".", ",");
+
+  const aoRenderShip = () => {
+    const box = document.getElementById("aoShip");
+    if(!box || !aoCtx || !aoCur) return;
+    const link = aoShipLink(), id = link.id;
+    box.dataset.order = id || "";
+    if(!id) {
+      const c = aoShipOrders[aoCtx.g.key];
+      const list = [...(c?.list || [])];
+      link.ids.filter(x => !link.gone.includes(x) && !list.some(o => o.id === x)).forEach(x => list.unshift({ id: x }));
+      const label = (o) => [o.id, o.status ? QUOTE_STATUS(o).label : "", o.date || ""].filter(Boolean).join(" · ");
+      box.innerHTML = `<div class="ao-sh-link">
+          <b>${link.gone.length ? `${link.gone.map(esc).join(", ")} non esiste più in Order App.` : link.ids.length > 1 ? `I builder appartengono a più ordini (${link.ids.map(esc).join(", ")}).` : "Nessun ordine collegato."}</b>
+          <div class="hint">Le spedizioni si registrano sull'ordine di Order App: scegli quale. Finché manca, qui non si salva nulla.</div>
+          ${list.length ? `<div class="ao-sh-pick"><select id="aoShipPick" aria-label="Ordine di Order App"><option value="">Scegli l'ordine…</option>${list.map(o => `<option value="${esc(o.id)}">${esc(label(o))}</option>`).join("")}</select></div>` : ""}
+          ${!c || c.st === "loading" ? `<div class="hint">Lettura degli ordini del club…</div>`
+            : c.st === "off" ? `<div class="hint">Order App non è collegato: collegalo da Impostazioni per vedere gli ordini del club.</div>`
+            : c.st === "err" ? `<div class="oa-qc-warn">Order App non raggiungibile: ordini del club non letti. <button type="button" class="ghost" id="aoShipOrdRetry">Riprova</button></div>`
+            : !list.length ? `<div class="hint">In Order App non ci sono ordini di ${esc(aoCtx.g.label)}.</div>` : ""}
+        </div>`;
+      box.querySelector("#aoShipPick")?.addEventListener("change", (e) => {
+        if(!e.target.value) return;
+        aoCur.orderId = e.target.value; aoCur.dirty = true;
+        toast(`Collegato a ${aoCur.orderId}: salva l'analisi per ricordarlo`, "ok", 4500);
+        aoRenderShip();
+      });
+      box.querySelector("#aoShipOrdRetry")?.addEventListener("click", () => { delete aoShipOrders[aoCtx.g.key]; aoRenderShip(); });
+      if(!c) aoShipLoadOrders(aoCtx.g);
+      return;
+    }
+    const s = aoShipSt(id);
+    const val = (r, f) => s.ed[r.id] && f in s.ed[r.id] ? s.ed[r.id][f] : f === "importo" ? shipAmt(r.importo) : r[f];
+    const inOrder = aoCtx.kits.filter(k => k.payload?.oaQuote?.id === id);
+    const out = inOrder.filter(k => !aoCtx.rows.some(r => r.k === k)).length;
+    const others = link.ids.filter(x => x !== id);
+    box.innerHTML = `<div class="ao-sh-head"><div><b>${esc(id)}</b> <span id="aoShipOaTag"></span></div>
+        <div>${link.auto ? "" : `<button type="button" class="ghost" id="aoShipChange">Cambia ordine</button>`}<button type="button" class="ghost" id="aoShipReload">Aggiorna</button></div></div>
+      ${others.length ? `<div class="hint">Contano solo le spedizioni di ${esc(id)}: nell'analisi ci sono anche builder di ${others.map(esc).join(", ")}.</div>` : ""}
+      ${out ? `<div class="hint">${out} builder di ${esc(id)} non ${out === 1 ? "è incluso" : "sono inclusi"} nell'analisi: le spedizioni sono di tutto l'ordine, l'incidenza risulta più alta.</div>` : ""}
+      ${s.load === "err" ? `<div class="oa-qc-warn">${esc(s.err)} <button type="button" class="ghost" id="aoShipRetry">Riprova</button></div>` : ""}
+      ${!s.rows ? (s.load === "err" ? "" : `<div class="hint">Lettura delle spedizioni…</div>`) : `
+      <div class="ao-sh-list">
+        ${s.rows.length ? `<div class="ao-sh-row ao-sh-th"><span>Data</span><span>Corriere</span><span>Descrizione</span><span>Netto IVA</span><span>A carico</span><span></span></div>` : `<div class="hint">Nessuna spedizione registrata.</div>`}
+        ${s.rows.map(r => `<div class="ao-sh-row" data-sh="${esc(r.id)}">
+          <label><span>Data</span><input type="date" data-f="data" value="${esc(val(r, "data"))}"></label>
+          <label><span>Corriere</span><input data-f="fornitore" autocomplete="off" maxlength="120" placeholder="Es. Mailbox" value="${esc(val(r, "fornitore"))}"></label>
+          <label class="w"><span>Descrizione</span><input data-f="descrizione" autocomplete="off" maxlength="300" placeholder="Es. Tute" value="${esc(val(r, "descrizione"))}"></label>
+          <label><span>Netto IVA</span><input class="ao-sh-amt" data-f="importo" inputmode="decimal" autocomplete="off" placeholder="0,00" value="${esc(val(r, "importo"))}"></label>
+          <label><span>A carico</span><select data-f="aCaricoCliente"><option value="0">A carico mio</option><option value="1"${val(r, "aCaricoCliente") ? " selected" : ""}>A carico del cliente</option></select></label>
+          <button type="button" class="ghost ao-plan-del" data-sh-del aria-label="Elimina la spedizione">✕</button>
+          <div class="ao-sh-st" role="status"></div>
+        </div>`).join("")}
+      </div>
+      <button type="button" class="secondary ao-sh-add" id="aoShipAdd">+ Aggiungi spedizione</button>`}
+      <div id="aoShipSum"></div>`;
+    box.querySelector("#aoShipChange")?.addEventListener("click", async () => {
+      if(!await aoShipConfirmLeave()) return;
+      aoCur.orderId = null; aoCur.dirty = true; aoRenderShip();
+    });
+    box.querySelector("#aoShipReload")?.addEventListener("click", () => { aoShipLoadRows(id); aoShipLoadOa(id); });
+    box.querySelector("#aoShipRetry")?.addEventListener("click", () => aoShipLoadRows(id));
+    box.querySelector("#aoShipAdd")?.addEventListener("click", () => {
+      const rid = crypto.randomUUID ? crypto.randomUUID() : uid();
+      s.rows.push({ id: rid, _new: true, data: shipToday(), fornitore: null, descrizione: null, importo: null, aCaricoCliente: false });
+      aoRenderShip();
+      box.querySelector(`[data-sh="${rid}"] [data-f="fornitore"]`)?.focus();
+    });
+    box.querySelectorAll("[data-sh]").forEach(el => {
+      const rid = el.dataset.sh;
+      el.querySelectorAll("[data-f]").forEach(inp => {
+        const f = inp.dataset.f;
+        const read = () => {
+          (s.ed[rid] = s.ed[rid] || {})[f] = f === "aCaricoCliente" ? inp.value === "1" : inp.value;
+          if(!s.busy[rid]) { s.st[rid] = { k: "wait", t: "Da salvare" }; aoShipRowState(id, rid); }
+        };
+        inp.addEventListener("input", read);
+        inp.addEventListener("change", async () => {
+          read();
+          if(s.busy[rid]) await s.busy[rid];
+          aoShipSave(id, rid);
+        });
+      });
+      el.querySelector("[data-sh-del]").addEventListener("click", () => aoShipDelete(id, rid));
+      aoShipRowState(id, rid);
+    });
+    aoRenderShipSum();
+    if(s.load === "idle") aoShipLoadRows(id);
+    if(s.oa.st === "idle") aoShipLoadOa(id);
+  };
+
+  // Avvisi, uguali a schermo e in stampa
+  const aoShipNotes = ({ s, C }) => {
+    const out = [];
+    if(s.oa.st === "off" || s.oa.st === "err") out.push(`${s.oa.st === "off" ? "Order App non è collegato" : "Order App non è raggiungibile"}: non so se al cliente è stata addebitata una spedizione.${C.cust > 0 ? " I numeri qui sotto sono il caso peggiore, con tutto a tuo carico." : ""}`);
+    if(C.due > 0.005) out.push(`Da addebitare al cliente: ${eur(C.due)}. Finché non è addebitata in Order App, la differenza resta a tuo carico.`);
+    if(C.charged > 0.005 && C.cust <= 0.005) out.push(`In Order App sono addebitati al cliente ${eur(C.charged)} di spedizione, ma nessuna riga è a carico del cliente: controlla la scelta${C.n ? "" : " quando registri le spedizioni"}.`);
+    return out;
+  };
+  const aoRenderShipSum = () => {
+    const box = document.getElementById("aoShipSum");
+    const now = box && aoShipNow();
+    if(!now?.s) return;
+    const { s, C, link } = now, S = aoCtx.S;
+    const tag = document.getElementById("aoShipOaTag");
+    if(tag && s.oa.info) { const q = QUOTE_STATUS(s.oa.info); tag.innerHTML = `<span class="oa-q oa-q-${q.cls || "none"}">${esc(q.label)}</span>`; }
+    if(!C) { box.innerHTML = ""; return; }
+    const wait = s.oa.st === "loading" || s.oa.st === "idle";
+    const notes = wait ? "" : aoShipNotes(now).map(t => `<div class="oa-qc-warn">⚠ ${esc(t)}</div>`).join("");
+    const nPend = aoShipPending(s).length;
+    const pend = nPend ? `<div class="hint">${nPend} ${nPend === 1 ? "riga ha modifiche non salvate" : "righe hanno modifiche non salvate"}: i totali contano solo i valori salvati.</div>` : "";
+    if(!C.n) { box.innerHTML = notes + pend; return; }
+    const pct = (v) => (v * 100).toFixed(1) + "%";
+    const st = C.after + 5e-4 >= S.target ? "good" : C.after + 5e-4 >= S.mMin ? "warn" : "bad";
+    const unsure = !C.known;
+    const inPrice = C.est > 0 && aoCtx.rows.some(r => r.sim.ship > 0 && r.k.payload.shipAbsorbed === false);
+    const row = (cls, op, lbl, note, val) => `<div class="rz-row${cls}"><div class="rz-lbl"><span class="rz-op">${op}</span>${lbl}${note ? `<small>${note}</small>` : ""}</div><div class="rz-val">${val}</div></div>`;
+    box.innerHTML = `${notes}${pend}<div class="rz-grid ao-sh-sum">
+      <div class="rz-pl">
+        ${row("", "", "Totale spedizioni", `${C.n} ${C.n === 1 ? "invio" : "invii"} · netto IVA`, eur(C.total))}
+        ${row("", "−", "Recuperato dal cliente", unsure ? (wait ? "Lettura da Order App…" : "Addebito in Order App non verificato")
+          : C.charged === null ? "Nessuna riga a carico del cliente" : `Addebitati in Order App ${eur(C.charged)}`, unsure ? "—" : eur(C.recovered))}
+        ${row(" rz-row-sub-total", "=", "A mio carico", `${unsure ? "fino al " : ""}${pct(C.inc)} del fatturato netto`, (unsure ? "max " : "") + eur(C.mine))}
+      </div>
+      <div class="rz-pl">
+        ${row("", "", "Margine prima", C.est > 0 ? `Comprende ${eur(C.est)} di spedizione stimata nei builder` : "Senza spedizioni reali", `${pct(C.before)}<small class="ao-sh-eur">${eur(C.profBefore)}</small>`)}
+        <div class="rz-row rz-row-total" data-st="${st}"><div class="rz-lbl">Margine dopo le spedizioni<small>${unsure ? "almeno · " : ""}${eur(C.profAfter)} · ${C.est > 0 ? "la quota reale sostituisce la stima" : `${C.profAfter - C.profBefore <= 0 ? "−" : "+"}${eur(Math.abs(C.profAfter - C.profBefore))}`}</small></div><div class="rz-val">${pct(C.after)}</div></div>
+        ${inPrice ? `<div class="hint" style="margin-top:6px">Un builder recupera la spedizione nel prezzo del kit: quel ricavo è già nel fatturato, non è un addebito a parte.</div>` : ""}
+      </div>
+    </div>`;
+  };
+  // Blocco per la stampa interna: solo righe salvate
+  const aoShipPrintHtml = (pct) => {
+    const now = aoShipNow();
+    if(!now?.s) return "";
+    const { s, C, link } = now;
+    if(!C) return `<div class="blk"><h2>Spedizioni reali · ${esc(link.id)}</h2><div class="warn">Spedizioni non caricate al momento della stampa: il dato può mancare.</div></div>`;
+    if(!C.n) return "";
+    const notes = aoShipNotes(now);
+    if(s.oa.st === "loading" || s.oa.st === "idle") notes.push("Addebito in Order App non ancora letto al momento della stampa.");
+    return `<div class="blk"><h2>Spedizioni reali · ${esc(link.id)}</h2>
+<table><thead><tr><th>Data</th><th style="text-align:left">Corriere</th><th style="text-align:left">Descrizione</th><th>A carico</th><th>Netto IVA</th></tr></thead><tbody>
+${aoShipSaved(s).map(r => `<tr><td>${esc(shipDate(r.data))}</td><td class="wrap">${esc(r.fornitore || "—")}</td><td class="wrap">${esc(r.descrizione || "—")}</td><td>${r.aCaricoCliente ? "Cliente" : "Mio"}</td><td>${eur(r.importo)}</td></tr>`).join("")}
+</tbody></table>
+<div class="grid" style="margin-top:7px">
+  <div class="box"><div class="l">Totale spedizioni</div><div class="v">${eur(C.total)}</div><div class="n">Recuperato ${C.known ? eur(C.recovered) : "non verificato"}</div></div>
+  <div class="box key"><div class="l">A mio carico</div><div class="v">${C.known ? "" : "max "}${eur(C.mine)}</div><div class="n">${pct(C.inc)} del fatturato netto</div></div>
+  <div class="box"><div class="l">Margine prima</div><div class="v">${pct(C.before)}</div><div class="n">${eur(C.profBefore)}${C.est > 0 ? ` · con ${eur(C.est)} stimati` : ""}</div></div>
+  <div class="box key"><div class="l">Margine dopo${C.known ? "" : " (almeno)"}</div><div class="v">${pct(C.after)}</div><div class="n">${eur(C.profAfter)}</div></div>
+</div>${notes.map(t => `<div class="warn" style="margin-top:5px">${esc(t)}</div>`).join("")}</div>`;
   };
 
   // Documento interno: contiene costi e margini, non va al cliente
@@ -12627,6 +13068,7 @@ ${[G.maxValue, G.staffMix].filter(Boolean).map(o => `<tr><td>${o.title}</td><td>
 <table><thead><tr><th>Quando</th><th>%</th><th>Importo</th><th>Incassato totale</th></tr></thead><tbody>
 ${P.steps.map(st => `<tr><td>${st.when}</td><td>${pct(st.pct)}</td><td>${eur(st.amount)}</td><td>${eur(st.cum)}</td></tr>`).join("")}
 </tbody></table></div>
+${aoShipPrintHtml(pct)}
 <div class="footer"><span>doubleu kit — analisi ordine · uso interno, non inviare al cliente</span><span>${date}</span></div>
 </body></html>`;
     // Stessa stampa in iframe del builder: su iPhone una nuova scheda ricaricava l'app
@@ -13044,6 +13486,7 @@ ${P.steps.map(st => `<tr><td>${st.when}</td><td>${pct(st.pct)}</td><td>${eur(st.
   };
 
   const aoStartEdit = (cur) => {
+    aoShipStale();
     aoCur = cur;
     aoMode = "edit";
     const input = document.getElementById("aoClub");
@@ -13054,19 +13497,20 @@ ${P.steps.map(st => `<tr><td>${st.when}</td><td>${pct(st.pct)}</td><td>${eur(st.
   };
   const aoOpenSaved = (row) => aoStartEdit({ id: row.id, name: row.name, groupKey: row.club_key,
     sel: Array.isArray(row.data?.builders) ? row.data.builders : null, sim: row.data?.sim || {}, fp: row.data?.fp || {},
-    gifts: row.data?.gifts || {}, pay: row.data?.pay || null, dirty: false });
+    gifts: row.data?.gifts || {}, pay: row.data?.pay || null, orderId: row.data?.orderId || null, dirty: false });
   const aoConfirmLeave = async () => !aoCur?.dirty || await appConfirm({ title: "Analisi non salvata",
     body: `<p>Le modifiche a questa analisi non sono salvate.</p>`, ok: "Esci senza salvare", cancel: "Resta" });
 
   document.getElementById("aoNew")?.addEventListener("click", () => aoStartEdit({ id: null, name: "", groupKey: null, sel: null, sim: {}, fp: {}, gifts: {}, dirty: false }));
   document.getElementById("aoBack")?.addEventListener("click", async () => {
-    if(!await aoConfirmLeave()) return;
+    if(!await aoShipConfirmLeave() || !await aoConfirmLeave()) return;
     aoMode = "list"; aoCur = null;
     renderAnalisiOrdine();
   });
   document.getElementById("aoSave")?.addEventListener("click", async () => {
     if(!aoCtx || !aoCur) { toast("Scegli un club e almeno un builder", "warn"); return; }
     if(!supabase) { toast("Serve la connessione per salvare l'analisi", "warn"); return; }
+    if(!await aoShipConfirmLeave()) return;
     const dflt = aoCur.name || `${aoCtx.g.label} – ${new Date().toLocaleDateString("it-IT")}`;
     const name = await aoAskName(dflt);
     if(name === null) return;
@@ -13088,6 +13532,8 @@ ${P.steps.map(st => `<tr><td>${st.when}</td><td>${pct(st.pct)}</td><td>${eur(st.
         gifts: Object.fromEntries(Object.entries(aoCur.gifts || {}).filter(([, g]) => g.on)
           .map(([id, g]) => [id, { ...g, qty: aoCtx.GQ?.qty?.[id] ?? g.qty ?? 0 }])),
         pay: { dep: aoCur.pay?.dep ?? null, rate: (aoCur.pay?.rate || []).filter(r => r.pct > 0) },
+        // Ordine scelto a mano per le spedizioni reali (null: vale quello dei builder)
+        orderId: aoCur.orderId || null,
         totals: aoCtx.S ? { margin: aoCtx.S.margin, profit: aoCtx.S.prof, invoice: aoCtx.S.inv } : null } };
     const q = aoCur.id ? supabase.from("order_analyses").update(rowData).eq("id", aoCur.id).select().single()
                        : supabase.from("order_analyses").insert(rowData).select().single();
@@ -13102,8 +13548,8 @@ ${P.steps.map(st => `<tr><td>${st.when}</td><td>${pct(st.pct)}</td><td>${eur(st.
     const v = normName(input?.value || "");
     const g = aoGroups().find(x => normName(x.label) === v);
     if(!aoCur) return;
-    if(g && g.key !== aoCur.groupKey) { aoCur.groupKey = g.key; aoCur.sel = null; aoCur.sim = {}; aoCur.fp = {}; aoCur.gifts = {}; aoCur.pay = null; aoCur.dirty = true; renderAnalisiOrdine(); }
-    else if(!v && aoCur.groupKey) { aoCur.groupKey = null; renderAnalisiOrdine(); }
+    if(g && g.key !== aoCur.groupKey) { aoCur.groupKey = g.key; aoCur.sel = null; aoCur.sim = {}; aoCur.fp = {}; aoCur.gifts = {}; aoCur.pay = null; aoCur.orderId = null; aoCur.dirty = true; renderAnalisiOrdine(); }
+    else if(!v && aoCur.groupKey) { aoCur.groupKey = null; aoCur.orderId = null; renderAnalisiOrdine(); }
   };
   document.getElementById("aoClub")?.addEventListener("input", aoPickClub);
   document.getElementById("aoClub")?.addEventListener("change", aoPickClub);
@@ -15348,7 +15794,7 @@ tr:last-child td{border-bottom:none}
       });
       // Chiudendo o ricaricando la pagina il browser chiede conferma
       window.addEventListener("beforeunload", (e) => {
-        if(!appReloading && hasUnsavedChanges()) { e.preventDefault(); e.returnValue = ""; }
+        if(!appReloading && (hasUnsavedChanges() || Object.values(aoShipStore).some(x => aoShipPending(x).length))) { e.preventDefault(); e.returnValue = ""; }
       });
       // Dopo "Aggiorna": dice se la versione è cambiata o era già l'ultima
       try {
