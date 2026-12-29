@@ -1543,6 +1543,14 @@
     .kit-art-row-detail { font-size: 12px; color: var(--muted); }
     .kit-art-row-subtot { font-size: 14px; font-weight: 800; color: var(--text); }
 
+    /* ─── Schermata d'avvio ─── */
+    #bootSplash {
+      position: fixed; inset: 0; z-index: 100000; background: var(--bg);
+      display: flex; align-items: center; justify-content: center; transition: opacity .16s ease-out;
+    }
+    #bootSplash.is-out { opacity: 0; pointer-events: none; }
+    #bootSplash .sb-mark { transform: scale(1.5); }
+
     /* ─── Auth Overlay ─── */
     #authOverlay {
       position: fixed; inset: 0; z-index: 1000;
@@ -3420,6 +3428,24 @@
 </head>
 
 <body>
+  <!-- Schermata d'avvio: con un accesso salvato copre login, dashboard vuota e
+       ridisegni finché kit e club non sono pronti (toglie bootFine). Il tempo
+       massimo qui sotto vale anche se il resto dello script non parte. -->
+  <div id="bootSplash" role="status" aria-label="Apertura in corso"><div class="sb-mark">DU</div></div>
+  <script>
+    (function(){
+      var el = document.getElementById("bootSplash"), ok = false;
+      try { ok = Object.keys(localStorage).some(function(k){ return k.indexOf("sb-") === 0 && k.indexOf("-auth-token") > 0; }); } catch(_) {}
+      window.bootFine = function(){
+        if(!el) return;
+        var x = el; el = null;
+        x.classList.add("is-out");
+        setTimeout(function(){ x.remove(); }, 200);
+      };
+      if(!ok) { el.remove(); el = null; }
+      else setTimeout(window.bootFine, 8000);
+    })();
+  </script>
   <div id="toastWrap"></div>
 
   <!-- Avviso modifiche non salvate -->
@@ -3670,7 +3696,7 @@
             <span id="jsDot" style="width:7px;height:7px;border-radius:50%;background:#ccc;display:inline-block;flex-shrink:0"></span>
             <span id="jsTxt">...</span>
             <span style="opacity:.35">|</span>
-            <span id="buildTxt">build v173</span>
+            <span id="buildTxt">build v174</span>
           </div>
           <button type="button" id="btnAppReload" class="app-reload" title="Aggiorna l'app all'ultima versione" aria-label="Aggiorna l'app">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.3-4.9L4 8"/><path d="M4 3v5h5"/><path d="M4 13a8 8 0 0 0 14.3 4.9L20 16"/><path d="M20 21v-5h-5"/></svg>
@@ -5775,7 +5801,7 @@ if("serviceWorker" in navigator) {
   };
   sbloccaAuthSeIncastrata();
 
-  const BUILD = "v173";
+  const BUILD = "v174";
   const buildTxt = document.getElementById("buildTxt");
   if(buildTxt) buildTxt.textContent = "build " + BUILD;
   // Stessa versione anche in fondo alla dashboard, l'unico punto dove si legge
@@ -6094,6 +6120,8 @@ if("serviceWorker" in navigator) {
   };
 
   let cloudProjects = [];
+  let avvioInCorso = true;     // fino alla prima lettura di kit, club e preventivi
+  let kitAnnunciati = null;    // numero di kit dell'ultimo avviso "kit caricati"
   // true quando l'ultima lettura dal cloud non è riuscita: serve a non dire
   // "Nessun kit salvato" a chi i kit ce li ha ma non è riuscito a leggerli.
   let cloudLoadFailed = false;
@@ -8332,7 +8360,8 @@ ${tabQtaPDF ? `<div class="sec scala">
     const loadingEl = document.getElementById("dashCloudLoading");
     const errorEl   = document.getElementById("dashCloudError");
     const refreshBtn= document.getElementById("btnRefreshCloud");
-    if(loadingEl) loadingEl.style.display = "";
+    // Con i kit già a schermo si aggiorna in silenzio: la riga di caricamento spostava la pagina
+    if(loadingEl && !cloudProjects.length) loadingEl.style.display = "";
     if(errorEl)   errorEl.style.display   = "none";
     try {
       // Un primo tentativo può cadere per motivi passeggeri (rete che si
@@ -8402,6 +8431,7 @@ ${tabQtaPDF ? `<div class="sec scala">
         riprovaQuandoTornaLaRete();
         return;
       }
+      const eraFallito = cloudLoadFailed;
       cloudLoadFailed = false;
       // Il pulsante compare solo dopo un errore: se ora la lettura è riuscita
       // va tolto, altrimenti resta lì a suggerire un guasto che non c'è più.
@@ -8411,12 +8441,15 @@ ${tabQtaPDF ? `<div class="sec scala">
       cloudCatalogRow  = all.find(p => p.name === CLOUD_CATALOG_NAME)  || cloudCatalogRow;
       cloudSettingsRow = all.find(p => p.name === CLOUD_SETTINGS_NAME) || cloudSettingsRow;
       cloudProjects = all.filter(p => !SPECIAL_ROW_NAMES.includes(p.name));
-      if(typeof oaRefreshQuotes === "function") setTimeout(oaRefreshQuotes, 0);
+      if(!avvioInCorso) setTimeout(oaRefreshQuotes, 0);
       setTimeout(completaRisultati, 1500);
       mergeCatalogFromCloud();
       applyCloudSettings();
-      if(cloudProjects.length > 0) toast(`☁ ${cloudProjects.length} kit caricati`, "ok");
-      else toast("☁ Nessun kit nel cloud", "warn");
+      if(eraFallito || kitAnnunciati !== cloudProjects.length) {
+        kitAnnunciati = cloudProjects.length;
+        if(cloudProjects.length > 0) toast(`☁ ${cloudProjects.length} kit caricati`, "ok");
+        else toast("☁ Nessun kit nel cloud", "warn");
+      }
       // Una lettura lenta (o quella di riserva) arriva quando la dashboard è
       // già stata disegnata vuota: senza ridisegnarla i kit resterebbero
       // caricati in memoria ma invisibili.
@@ -10362,7 +10395,7 @@ ${tabQtaPDF ? `<div class="sec scala">
       if(c.error || p.error) throw (c.error || p.error);
       oaClients   = c.data || [];
       oaProspects = p.data || [];
-      setTimeout(oaRefreshQuotes, 0);
+      if(!avvioInCorso) setTimeout(oaRefreshQuotes, 0);   // all'avvio li legge una volta initApp
       oaSyncProductsSoon();
     } catch(e) {
       console.error("Order App load:", e);
@@ -13698,6 +13731,8 @@ ${aoShipPrintHtml(pct)}
   };
 
   const dashLocalBadge = `<span class="dash-local" title="Non ancora sul cloud: esiste solo su questo dispositivo"><svg width="11" height="11" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="2" y="4" width="16" height="11" rx="1.5"/><line x1="6" y1="17" x2="14" y2="17"/><line x1="10" y1="15" x2="10" y2="17"/></svg>solo su questo dispositivo</span>`;
+  let dashHtml = null;   // HTML della lista a schermo
+  let dashRows = [];     // kit nell'ordine della lista
   const renderDashboard = () => {
     const store     = getStore();
     const localKits = Object.entries(store)
@@ -13799,7 +13834,7 @@ ${aoShipPrintHtml(pct)}
       if(table) table.style.display = "none";
       // Va svuotata anche la lista card usata su telefono, altrimenti dopo aver
       // cancellato l'ultimo kit le vecchie card restano sullo schermo.
-      tbody.innerHTML = "";
+      tbody.innerHTML = ""; dashHtml = null;
       const cardListEmpty = document.getElementById("dashCardList");
       if(cardListEmpty) cardListEmpty.innerHTML = "";
       return;
@@ -13808,7 +13843,7 @@ ${aoShipPrintHtml(pct)}
     if(table) table.style.display = "";
 
     let rowIdx = 0;
-    tbody.innerHTML = groups.map(g => {
+    const html = groups.map(g => {
       // La riga del club usa le stesse colonne dei kit: nome e numero di
       // varianti sotto Kit, range sotto Importo, ultima modifica, ordini.
       const head = g.grouped ? (() => {
@@ -13829,6 +13864,13 @@ ${aoShipPrintHtml(pct)}
       })() : "";
       return head + g.kits.map(kit => dashRowHtml(kit, rowIdx++, g)).join("");
     }).join("");
+    /* Stessa lista di prima: non si ridisegna, altrimenti a ogni lettura del
+       cloud lo schermo lampeggia. I pulsanti leggono dashRows, che è sempre
+       quella nuova. Le card del telefono nascono dagli stessi dati. */
+    dashRows = rows;
+    if(html === dashHtml) return;
+    dashHtml = html;
+    tbody.innerHTML = html;
     tbody.querySelectorAll(".dash-group-toggle").forEach(bindGroupToggle);
     tbody.querySelectorAll("tr.dash-group").forEach(tr => tr.addEventListener("click", (e) => {
       if(!e.target.closest(".dash-group-toggle, .dash-oa-send")) tr.querySelector(".dash-group-toggle")?.click();
@@ -13872,7 +13914,7 @@ ${aoShipPrintHtml(pct)}
     }));
     tbody.querySelectorAll("[data-act='load']").forEach(btn => {
       btn.addEventListener("click", () => {
-        const kit = rows[parseInt(btn.getAttribute("data-row"))];
+        const kit = dashRows[parseInt(btn.getAttribute("data-row"))];
         if(kit.source === "cloud") {
           const proj = cloudProjects.find(p => p.id === kit.cloudId);
           if(proj) { activeCloudId = proj.id; applyPayload(proj.data); markSaveBase("cloud"); toast("Kit cloud caricato ☁", "ok"); }
@@ -13888,12 +13930,12 @@ ${aoShipPrintHtml(pct)}
     });
 
     tbody.querySelectorAll("button[data-act='stato']").forEach(btn => {
-      btn.addEventListener("click", () => apriMenuStato(btn, (v) => cambiaStatoDaDashboard(rows[parseInt(btn.getAttribute("data-row"))], v)));
+      btn.addEventListener("click", () => apriMenuStato(btn, (v) => cambiaStatoDaDashboard(dashRows[parseInt(btn.getAttribute("data-row"))], v)));
     });
 
     tbody.querySelectorAll("[data-act='del']").forEach(btn => {
       btn.addEventListener("click", async () => {
-        const kit = rows[parseInt(btn.getAttribute("data-row"))];
+        const kit = dashRows[parseInt(btn.getAttribute("data-row"))];
         if(!confirm(`Eliminare "${kit.name}"?`)) return;
         if(kit.source === "cloud" && supabase) {
           const { error } = await supabase.from("projects").delete().eq("id", kit.cloudId);
@@ -13912,7 +13954,7 @@ ${aoShipPrintHtml(pct)}
 
     tbody.querySelectorAll("[data-act='sync']").forEach(btn => {
       btn.addEventListener("click", async () => {
-        const kit = rows[parseInt(btn.getAttribute("data-row"))];
+        const kit = dashRows[parseInt(btn.getAttribute("data-row"))];
         const fail = (msg) => { toast(msg, "err", 6000); btn.disabled = false; btn.textContent = "✕ Riprova"; btn.style.color = "var(--bad)"; };
         btn.disabled = true;
         btn.textContent = "☁ …";
@@ -13981,7 +14023,7 @@ ${aoShipPrintHtml(pct)}
 
         cardList.querySelectorAll("[data-ca='load']").forEach(btn => {
           btn.addEventListener("click", () => {
-            const kit = rows[parseInt(btn.getAttribute("data-ci"))];
+            const kit = dashRows[parseInt(btn.getAttribute("data-ci"))];
             if(kit.source === "cloud") {
               const proj = cloudProjects.find(p => p.id === kit.cloudId);
               if(proj) { activeCloudId = proj.id; applyPayload(proj.data); markSaveBase("cloud"); toast("Kit cloud caricato ☁", "ok"); }
@@ -13997,12 +14039,12 @@ ${aoShipPrintHtml(pct)}
         });
 
         cardList.querySelectorAll("button[data-ca='stato']").forEach(btn => {
-          btn.addEventListener("click", () => apriMenuStato(btn, (v) => cambiaStatoDaDashboard(rows[parseInt(btn.getAttribute("data-ci"))], v)));
+          btn.addEventListener("click", () => apriMenuStato(btn, (v) => cambiaStatoDaDashboard(dashRows[parseInt(btn.getAttribute("data-ci"))], v)));
         });
 
         cardList.querySelectorAll("[data-ca='del']").forEach(btn => {
           btn.addEventListener("click", async () => {
-            const kit = rows[parseInt(btn.getAttribute("data-ci"))];
+            const kit = dashRows[parseInt(btn.getAttribute("data-ci"))];
             if(!confirm(`Eliminare "${kit.name}"?`)) return;
             if(kit.source === "cloud" && supabase) {
               const { error } = await supabase.from("projects").delete().eq("id", kit.cloudId);
@@ -14021,7 +14063,7 @@ ${aoShipPrintHtml(pct)}
 
         cardList.querySelectorAll("[data-ca='sync']").forEach(btn => {
           btn.addEventListener("click", async () => {
-            const kit = rows[parseInt(btn.getAttribute("data-ci"))];
+            const kit = dashRows[parseInt(btn.getAttribute("data-ci"))];
             const fail = (msg) => { toast(msg, "err", 6000); btn.disabled = false; btn.textContent = "✕"; btn.style.color = "var(--bad)"; };
             btn.disabled = true;
             btn.textContent = "…";
@@ -15645,7 +15687,7 @@ tr:last-child td{border-bottom:none}
         new ResizeObserver(() => document.documentElement.style.setProperty("--sbar-h", sbBar.offsetHeight + "px")).observe(sbBar);
       }
       if(oa) oa.auth.onAuthStateChange((ev) => { if(ev === "SIGNED_OUT" && oaEmail) { oaEmail = null; oaChanged(); } });
-      oaLoad();
+      const oaPronto = oaLoad();
       projectName.addEventListener("input", updateSidebarKit);
 
       const dateEl = document.getElementById("topbarDate");
@@ -15862,13 +15904,21 @@ tr:last-child td{border-bottom:none}
       updateStepUI();
       showView("dashboard");
       setJS(true, "JS OK");
-      await loadProjectsFromCloud();
+      /* La dashboard si mostra quando kit, club e stato dei preventivi sono
+         arrivati: prima si vedeva vuota e poi ridisegnata più volte. Con la
+         rete lenta si apre comunque dopo 2,5 s e il resto si aggiorna dopo. */
+      const kitPronti = loadProjectsFromCloud();
+      const tuttoPronto = Promise.allSettled([kitPronti, oaPronto])
+        .then(() => oaRefreshQuotes()).finally(() => { avvioInCorso = false; });
+      Promise.race([tuttoPronto, new Promise(ok => setTimeout(ok, 2500))]).finally(() => window.bootFine?.());
+      await kitPronti;
       await loadMateriali();
       await loadCostiProduzione();
       renderArticoli(); // la lista era già stata disegnata col solo catalogo
       render();         // anche il kit aperto: il costo del capo viene da Production Sheet
       renderDashboard();
     } catch(err) {
+      window.bootFine?.();
       console.error(err);
       setJS(false, "ERRORE JS");
       alert("Errore JS: controlla che hai incollato TUTTO il file index.html.");
@@ -15885,6 +15935,7 @@ tr:last-child td{border-bottom:none}
   const loginBtn    = document.getElementById("loginBtn");
 
   const showAuthOverlay = () => {
+    window.bootFine?.();
     if(authOverlay) authOverlay.style.display = "flex";
     if(appShell)    appShell.style.display    = "none";
   };
